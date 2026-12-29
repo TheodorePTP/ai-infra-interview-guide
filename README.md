@@ -198,8 +198,6 @@
 
 ## 一、显存与计算量估算（Q1–Q9）
 
-*核心：16 B/参数、6ND、KV 公式、激活公式、roofline 拐点与 MFU。先刷 Q1、Q2、Q3、Q5、Q9。*
-
 <a id="q1"></a>
 
 ### Q1. 【必考】70B 模型全参数训练需要多少显存？ZeRO-1/2/3 各能省到多少？
@@ -302,8 +300,6 @@
 <a id="s2"></a>
 
 ## 二、并行策略与分布式训练（Q10–Q20）
-
-*核心：DP / TP / PP / ZeRO 各切什么、通信什么；1F1B 与气泡；3D 并行 rank 排布。先刷 Q10、Q11、Q13、Q14。*
 
 <a id="q10"></a>
 
@@ -436,8 +432,6 @@
 
 ## 三、推理基础与指标（Q21–Q29）
 
-*核心：prefill vs decode、TTFT/TPOT/ITL、PagedAttention、投机解码、前缀缓存。先刷 Q21、Q22、Q23、Q25、Q26。*
-
 <a id="q21"></a>
 
 ### Q21. 【必考】prefill 与 decode 的计算特性差异？为什么一个 compute-bound、一个 memory-bound？
@@ -540,8 +534,6 @@
 <a id="s4"></a>
 
 ## 四、KV Cache 与注意力优化（Q30–Q40）
-
-*核心：MHA/MQA/GQA/MLA 的 KV 大小、FlashAttention、RoPE 外推、KV 量化与 offload。先刷 Q30、Q31。*
 
 <a id="q30"></a>
 
@@ -676,8 +668,6 @@
 <a id="s5"></a>
 
 ## 五、推理引擎与调度（Q41–Q52）
-
-*核心：vLLM 模块与请求生命周期、continuous batching、抢占、CUDA Graph、PD 分离。先刷 Q41、Q42。*
 
 <a id="q41"></a>
 
@@ -821,8 +811,6 @@
 
 ## 六、量化与低精度（Q53–Q62）
 
-*核心：PTQ vs QAT、GPTQ/AWQ/SmoothQuant、FP8 E4M3/E5M2、INT4/FP4 与量化 kernel。先刷 Q53、Q54、Q55、Q56。*
-
 <a id="q53"></a>
 
 ### Q53. 【必考】量化有哪些路线？PTQ 与 QAT 的区别？
@@ -939,8 +927,6 @@
 <a id="s7"></a>
 
 ## 七、MoE、稀疏与长上下文（Q63–Q74）
-
-*核心：总参 vs 激活参数、负载均衡、all-to-all、MLA/FP8 训练、DSA/NSA、长上下文组合拳。先刷 Q63、Q64、Q66。*
 
 <a id="q63"></a>
 
@@ -1084,8 +1070,6 @@
 
 ## 八、通信、网络与集群（Q75–Q85）
 
-*核心：四种集合通信、Ring/Tree、NVLink/IB/RoCE、RDMA、busbw、通信重叠、千卡容错。先刷 Q75、Q76。*
-
 <a id="q75"></a>
 
 ### Q75. 【必考】All-Reduce、All-Gather、Reduce-Scatter、All-to-All 分别用在哪？
@@ -1210,8 +1194,6 @@
 <a id="s9"></a>
 
 ## 九、Kernel 与 GPU 性能调优（Q86–Q96）
-
-*核心：优化流程、warp divergence / bank conflict、tensor core、FlashAttention 优化点、nsys/Nsight、TMA/wgmma。先刷 Q86、Q87、Q89。*
 
 <a id="q86"></a>
 
@@ -1340,8 +1322,6 @@
 <a id="s10"></a>
 
 ## 十、前沿热点与工程实践（Q97–Q107）
-
-*核心：PD 分离、RLHF/GRPO infra、Agentic RL、DeepSeek-V3 创新、降本维度、DiT 与 Agent 沙箱。先刷 Q97、Q102。*
 
 <a id="q97"></a>
 
@@ -1473,8 +1453,6 @@
 <a id="s11"></a>
 
 ## 十一、手撕代码（Q108–Q119）
-
-*12 段全部可运行：9 段 Python 带自测（`python code/xxx.py` 直接跑），3 段 CUDA/C++ 附编译说明。先刷 Q108、Q109。*
 
 <a id="q108"></a>
 
@@ -2199,8 +2177,6 @@ if __name__ == "__main__":
 
 ## 十二、系统设计（Q120–Q128）
 
-*统一四段式：需求与容量估算 → 架构 → 关键取舍 → 2 个追问；先自己算再对照。先刷 Q120。*
-
 <a id="q120"></a>
 
 ### Q120. 【必考】设计一个支持多租户的在线推理服务。
@@ -2349,8 +2325,6 @@ if __name__ == "__main__":
 
 ## 十三、排查 Case（Q129–Q139）
 
-*统一排查树：止损 → 划边界 → 分层查（硬件 / 通信 / 框架 / 数据）→ 工具 → 回归。先刷 Q129–Q133。*
-
 <a id="q129"></a>
 
 ### Q129. 【必考】训练吞吐突然掉了 30%，怎么排查？
@@ -2481,8 +2455,6 @@ if __name__ == "__main__":
 <a id="s14"></a>
 
 ## 十四、数据与训练工程（Q140–Q150）
-
-*核心：packing、DataLoader、loss mask、分桶、去重配比、checkpoint 一致性、RL rollout 数据、合成数据。以高频题为主，常作为工程细节被追问。*
 
 <a id="q140"></a>
 
