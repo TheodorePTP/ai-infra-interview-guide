@@ -33,6 +33,7 @@
 5. Markdown 写法：
    - 加粗标签统一写成 `**答：** 内容`（闭合的 `**` 后面**必须留一个空格**）。闭合 `**` 紧挨中文标点、后面又直接接文字时，CommonMark 判定不能闭合，GitHub 会把 `**` 原样显示出来。
    - 追问写成 `<sub>![追问](assets/badges/follow.svg)</sub> **问题**`（标签是仓库自带的 SVG 小图，有编号的用 `follow-1.svg` / `follow-2.svg`，不要改回 `<kbd>` 或 emoji；外层的 `<sub>` 不能省——`<img>` 按基线对齐，不包 `<sub>` 胶囊会比问句高出一截），与它的答案用**行尾两个空格**（Markdown 硬换行）连成同一段，段间距与行距一致、更紧凑；与上一段之间空一行；题与题之间用 `---` 分隔。
+   - 系统设计题的四段式小节名写成 `<sub>![架构](assets/badges/sec-arch.svg)</sub> `（灰色胶囊，与正文粗体区分开）。现有 8 枚：需求与容量估算 `sec-req-cap`、架构 `sec-arch`、关键取舍 `sec-tradeoff`、需求与目标 `sec-req-goal`、需求与收益估算 `sec-req-benefit`、需求与指标 `sec-req-metric`、容量模型 `sec-cap-model`、容量估算 `sec-cap`；新标签照 `assets/badges/sec-arch.svg` 复制一枚（宽 = 字数 × 11 + 24，深浅色各一套配色），不要写成 `**【架构】**` 粗体。
    - 不要用 emoji 和装饰符号。
 
 ## 代码约定

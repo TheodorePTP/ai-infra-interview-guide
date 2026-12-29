@@ -2196,9 +2196,9 @@ if __name__ == "__main__":
 
 ### Q120. 【必考】设计一个支持多租户的在线推理服务。
 
-**答：** **【需求与容量估算】** 200 租户、总 300 QPS、平均输入 2K / 输出 300 token；SLO：TTFT P99 不超过 1.5s、TPOT P99 不超过 80ms（约 12.5 token/s）。折算需求：prefill 300×2K = 600K token/s，decode 300×300 = 90K token/s。按 70B、TP=2、H800 估：prefill 每 token 约 2N = 140 GFLOPs，单卡有效算力 400 TFLOPS → 约 2850 token/s，600K 需要约 210 卡；decode 受带宽限制，单卡 batch 128 时约 2.5K token/s，90K 需要约 36 卡。合计约 250 卡，prefill 占七成，所以优化重点是缓存命中与分块 prefill。  
-**【架构】** 接入网关（鉴权、租户配额、限流、按模型与长度路由）→ 调度层（全局队列、按租户权重公平排队、SLO 感知优先级、长请求 chunked prefill 可被打断）→ 推理池（按 模型×精度 分池；PD 分离时 prefill 池与 decode 池独立扩缩）→ KV 与前缀缓存（按租户命名空间隔离，块级 LRU）→ 存储（权重与 LoRA 放本地 NVMe 或共享存储）→ 观测（TTFT/TPOT/排队时长/显存水位/缓存命中率，按租户打标）。  
-**【关键取舍】** ①隔离 vs 利用率：物理分池隔离最好但利用率低，共享实例加令牌桶限流、KV 配额与命名空间隔离利用率高，按租户等级混合。②PD 分离 vs 混部：长输入多时分离能保护 TPOT，代价是 KV 传输与两套池的弹性复杂度。③批大小 vs 延迟：连续 batching 的批上限由 SLO 反推，SLO 宽松的租户进低优先级大 batch 池填谷。④扩缩容粒度：整副本加载权重是分钟级，必须预留缓冲池。
+**答：** <sub>![需求与容量估算](assets/badges/sec-req-cap.svg)</sub> 200 租户、总 300 QPS、平均输入 2K / 输出 300 token；SLO：TTFT P99 不超过 1.5s、TPOT P99 不超过 80ms（约 12.5 token/s）。折算需求：prefill 300×2K = 600K token/s，decode 300×300 = 90K token/s。按 70B、TP=2、H800 估：prefill 每 token 约 2N = 140 GFLOPs，单卡有效算力 400 TFLOPS → 约 2850 token/s，600K 需要约 210 卡；decode 受带宽限制，单卡 batch 128 时约 2.5K token/s，90K 需要约 36 卡。合计约 250 卡，prefill 占七成，所以优化重点是缓存命中与分块 prefill。  
+<sub>![架构](assets/badges/sec-arch.svg)</sub> 接入网关（鉴权、租户配额、限流、按模型与长度路由）→ 调度层（全局队列、按租户权重公平排队、SLO 感知优先级、长请求 chunked prefill 可被打断）→ 推理池（按 模型×精度 分池；PD 分离时 prefill 池与 decode 池独立扩缩）→ KV 与前缀缓存（按租户命名空间隔离，块级 LRU）→ 存储（权重与 LoRA 放本地 NVMe 或共享存储）→ 观测（TTFT/TPOT/排队时长/显存水位/缓存命中率，按租户打标）。  
+<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①隔离 vs 利用率：物理分池隔离最好但利用率低，共享实例加令牌桶限流、KV 配额与命名空间隔离利用率高，按租户等级混合。②PD 分离 vs 混部：长输入多时分离能保护 TPOT，代价是 KV 传输与两套池的弹性复杂度。③批大小 vs 延迟：连续 batching 的批上限由 SLO 反推，SLO 宽松的租户进低优先级大 batch 池填谷。④扩缩容粒度：整副本加载权重是分钟级，必须预留缓冲池。
 
 <sub>![追问 1](assets/badges/follow-1.svg)</sub> **多租户怎么防 noisy neighbor？**  
 **答：** 三层：准入控制（按租户 token 速率限流、并发上限）、调度隔离（权重公平排队，超配额降级到低优先级池，长请求分块让短请求可插入）、资源隔离（KV 缓存按租户配额与 LRU 隔离、显存水位保护，必要时物理分池）。
@@ -2212,9 +2212,9 @@ if __name__ == "__main__":
 
 ### Q121. 【高频】设计 PD 分离的推理集群。
 
-**答：** **【需求与容量估算】** 输入 4K、输出 500、100 QPS：prefill 400K token/s、decode 50K token/s。prefill 卡数 = 400K / 2850 ≈ 140 卡（70B、H800、400 TFLOPS 有效算力）。decode 按带宽算：每 token 的 KV = 2×80 层×8 头×128 维×2B ≈ 0.33MB，4K 上下文单序列 1.34GB；每卡 3.35TB/s 带宽下约 2500 token/s → 50K 需要 20 卡。卡数比约 7:1，且随输入输出比动态变化。  
-**【架构】** Router（按长度、缓存命中分派）→ Prefill 池（大 TP、chunked prefill、追求算力利用率）→ KV 传输层（NIXL / Mooncake，RDMA 多网卡聚合，逐层或逐块发送，先发首层让 decode 尽早开跑）→ Decode 池（大 batch、小 TP、多 DP 副本、CUDA Graph）→ KV 存储（前缀缓存，可选 CPU/NVMe 分层）→ 观测（TTFT 拆成排队 + prefill + 传输三段，TPOT 单列）。  
-**【关键取舍】** ①分离收益：prefill 吃算力、decode 吃带宽，最优并行与批处理完全不同，分离后互不干扰；代价是 KV 传输与两套池的弹性调度。②传输 vs 重算：2.68GB（8K 输入）以 20GB/s 要 130ms，输入越长传输越贵，需要多网卡并发与分层传输掩盖。③池配比：按 1:2 到 1:4 动态调，负载突变时靠预留与 spillover 兜底。④前缀缓存放 prefill 侧收益最大（省的是 prefill），decode 侧只省不了多少。
+**答：** <sub>![需求与容量估算](assets/badges/sec-req-cap.svg)</sub> 输入 4K、输出 500、100 QPS：prefill 400K token/s、decode 50K token/s。prefill 卡数 = 400K / 2850 ≈ 140 卡（70B、H800、400 TFLOPS 有效算力）。decode 按带宽算：每 token 的 KV = 2×80 层×8 头×128 维×2B ≈ 0.33MB，4K 上下文单序列 1.34GB；每卡 3.35TB/s 带宽下约 2500 token/s → 50K 需要 20 卡。卡数比约 7:1，且随输入输出比动态变化。  
+<sub>![架构](assets/badges/sec-arch.svg)</sub> Router（按长度、缓存命中分派）→ Prefill 池（大 TP、chunked prefill、追求算力利用率）→ KV 传输层（NIXL / Mooncake，RDMA 多网卡聚合，逐层或逐块发送，先发首层让 decode 尽早开跑）→ Decode 池（大 batch、小 TP、多 DP 副本、CUDA Graph）→ KV 存储（前缀缓存，可选 CPU/NVMe 分层）→ 观测（TTFT 拆成排队 + prefill + 传输三段，TPOT 单列）。  
+<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①分离收益：prefill 吃算力、decode 吃带宽，最优并行与批处理完全不同，分离后互不干扰；代价是 KV 传输与两套池的弹性调度。②传输 vs 重算：2.68GB（8K 输入）以 20GB/s 要 130ms，输入越长传输越贵，需要多网卡并发与分层传输掩盖。③池配比：按 1:2 到 1:4 动态调，负载突变时靠预留与 spillover 兜底。④前缀缓存放 prefill 侧收益最大（省的是 prefill），decode 侧只省不了多少。
 
 <sub>![追问 1](assets/badges/follow-1.svg)</sub> **PD 分离什么时候反而更差？**  
 **答：** 输入短、QPS 低时 KV 传输与调度开销占比高，且两池容易负载不均（prefill 空闲而 decode 排队），利用率低于混部；小模型 KV 小、算力需求低，分离收益也不明显。
@@ -2228,9 +2228,9 @@ if __name__ == "__main__":
 
 ### Q122. 【高频】设计前缀缓存感知的路由与调度。
 
-**答：** **【需求与收益估算】** 目标是在不造成热点实例的前提下最大化前缀缓存命中率，省掉重复 prefill。收益估算：70B TP2 的 prefill 约 2850 token/s（单实例约 5700 token/s），8K 系统提示词命中一次省约 1.4s TTFT；命中率从 20% 提到 70%，TTFT P50 可降一半以上。  
-**【架构】** ①块级索引：按 64 token 一块做链式哈希（父块哈希加本块 token），全局路由表记录「块哈希 → 实例列表」，本地缓存用 LRU 加引用计数；②路由打分：请求进来先算前缀块哈希序列，查表得候选实例，按 score = α×命中块数 − β×排队长度 − γ×显存水位 选实例，全部不命中时回退到最少连接；③亲和维持：会话粘性，同一会话固定实例；④扩缩容联动：热门前缀多副本预热（cache warming），缩容先 drain；⑤失效：权重版本号进哈希 key，旧条目惰性过期。  
-**【关键取舍】** ①命中率 vs 均衡：纯亲和会让共享同一 system prompt 的流量全打到少数实例造成雪崩，所以热门前缀要多副本预热并按命中收益与排队成本加权。②索引规模：百万级块哈希的全局表内存与更新延迟高，可退化为本地 LRU 加全局布隆过滤器近似。③一致性 vs 时效：路由表异步更新会漏命中，强一致代价高。
+**答：** <sub>![需求与收益估算](assets/badges/sec-req-benefit.svg)</sub> 目标是在不造成热点实例的前提下最大化前缀缓存命中率，省掉重复 prefill。收益估算：70B TP2 的 prefill 约 2850 token/s（单实例约 5700 token/s），8K 系统提示词命中一次省约 1.4s TTFT；命中率从 20% 提到 70%，TTFT P50 可降一半以上。  
+<sub>![架构](assets/badges/sec-arch.svg)</sub> ①块级索引：按 64 token 一块做链式哈希（父块哈希加本块 token），全局路由表记录「块哈希 → 实例列表」，本地缓存用 LRU 加引用计数；②路由打分：请求进来先算前缀块哈希序列，查表得候选实例，按 score = α×命中块数 − β×排队长度 − γ×显存水位 选实例，全部不命中时回退到最少连接；③亲和维持：会话粘性，同一会话固定实例；④扩缩容联动：热门前缀多副本预热（cache warming），缩容先 drain；⑤失效：权重版本号进哈希 key，旧条目惰性过期。  
+<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①命中率 vs 均衡：纯亲和会让共享同一 system prompt 的流量全打到少数实例造成雪崩，所以热门前缀要多副本预热并按命中收益与排队成本加权。②索引规模：百万级块哈希的全局表内存与更新延迟高，可退化为本地 LRU 加全局布隆过滤器近似。③一致性 vs 时效：路由表异步更新会漏命中，强一致代价高。
 
 <sub>![追问 1](assets/badges/follow-1.svg)</sub> **为什么用链式哈希而不是整段哈希？**  
 **答：** 前缀是逐块增长的，链式哈希让「前 k 块」的哈希只依赖前缀本身，可任意长度截断匹配，也天然支持树状分支（多轮对话共享历史），整段哈希做不到增量匹配。
@@ -2244,9 +2244,9 @@ if __name__ == "__main__":
 
 ### Q123. 【进阶】设计模型版本的灰度发布与回滚。
 
-**答：** **【需求与指标】** 升级对象包括权重、tokenizer、推理框架、量化格式；要求按租户或流量比例灰度，指标不达标自动回滚，RTO 小于 5 分钟且不丢请求。关键约束：tokenizer 或权重变化会让前缀缓存与 KV 全部失效，必须版本化隔离。  
-**【架构】** ①版本对象：权重 + tokenizer + 引擎配置（并行度、量化、CUDA Graph）+ 前缀缓存命名空间 + 灰度规则，整体打版本号；②流量调度：网关按租户白名单、百分比、请求特征分流；影子流量复制请求到新版本只记录不返回；③发布流程：1% → 5% → 20% → 100%，每步同时看业务指标（评测集、采纳率）、系统指标（TTFT/TPOT P99、错误率、OOM、显存）、成本；④自动回滚：错误率或 TPOT P99 劣化超过阈值、评测分下降即自动切回；⑤状态处理：蓝绿部署，旧版本保留到观察期结束，在途请求 drain；⑥观测：所有指标与日志按版本打标。  
-**【关键取舍】** ①蓝绿（两倍资源、回滚秒级）vs 滚动（省资源、回滚慢且新旧混跑）；②影子流量能验证性能与稳定性，但验证不了生成质量，需要离线评测加人工抽检；③量化或精度变更必须带精度回归；④缓存命名空间按版本隔离，切换时要预热新版本的热门前缀。
+**答：** <sub>![需求与指标](assets/badges/sec-req-metric.svg)</sub> 升级对象包括权重、tokenizer、推理框架、量化格式；要求按租户或流量比例灰度，指标不达标自动回滚，RTO 小于 5 分钟且不丢请求。关键约束：tokenizer 或权重变化会让前缀缓存与 KV 全部失效，必须版本化隔离。  
+<sub>![架构](assets/badges/sec-arch.svg)</sub> ①版本对象：权重 + tokenizer + 引擎配置（并行度、量化、CUDA Graph）+ 前缀缓存命名空间 + 灰度规则，整体打版本号；②流量调度：网关按租户白名单、百分比、请求特征分流；影子流量复制请求到新版本只记录不返回；③发布流程：1% → 5% → 20% → 100%，每步同时看业务指标（评测集、采纳率）、系统指标（TTFT/TPOT P99、错误率、OOM、显存）、成本；④自动回滚：错误率或 TPOT P99 劣化超过阈值、评测分下降即自动切回；⑤状态处理：蓝绿部署，旧版本保留到观察期结束，在途请求 drain；⑥观测：所有指标与日志按版本打标。  
+<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①蓝绿（两倍资源、回滚秒级）vs 滚动（省资源、回滚慢且新旧混跑）；②影子流量能验证性能与稳定性，但验证不了生成质量，需要离线评测加人工抽检；③量化或精度变更必须带精度回归；④缓存命名空间按版本隔离，切换时要预热新版本的热门前缀。
 
 <sub>![追问 1](assets/badges/follow-1.svg)</sub> **回滚为什么不能只切流量？**  
 **答：** 新旧版本可能共享前缀缓存、KV offload 与 LoRA 存储，tokenizer 或权重变了而缓存没变会返回错乱结果；回滚必须同时切权重、tokenizer 与缓存命名空间，并隔离旧缓存。
@@ -2260,9 +2260,9 @@ if __name__ == "__main__":
 
 ### Q124. 【高频】设计 RLHF 与 GRPO 训练系统。
 
-**答：** **【需求与容量估算】** 以 7B 策略、GRPO 为例：每步 512 prompt × 8 条采样 × 平均 2K token = 8.2M token 生成。7B 在单卡上 rollout 约 3–5K token/s，8.2M / 4K ≈ 2050 卡·秒，8 卡要跑约 256s；训练侧 8 卡 FSDP，6ND = 6×7e9×8.2e6 ≈ 3.4e17 FLOPs，按 8×400 TFLOPS 有效算约 107s。rollout 占七成以上，是主要瓶颈。  
-**【架构】** Prompt 队列 → Rollout 引擎（vLLM/SGLang，n 采样，返回 token id、logprob、reward 特征）→ 奖励与验证（规则 verifier、reward model、代码沙箱执行）→ 训练引擎（FSDP/Megatron，算 ratio、clip、KL、熵后更新）→ 权重同步（训练完把权重 reshard 并广播到推理引擎，同时让旧 KV 失效）→ 监控（reward、KL、clip ratio、长度分布、熵、通过率）。  
-**【关键取舍】** ①colocate（训练与推理共用 GPU，省卡但每步要切权重与卸载显存，切换 10–60s）vs 分离部署（吞吐高但卡多）；②同步 on-policy（等全部采样完再更新，稳定）vs 异步 off-policy（流水化但策略滞后，需重要性采样或 clip 修正）；③采样温度与长度控制影响稳定性；④长尾：单条超长生成拖慢整批，需要 max_len 截断、长度分桶与动态 batching。
+**答：** <sub>![需求与容量估算](assets/badges/sec-req-cap.svg)</sub> 以 7B 策略、GRPO 为例：每步 512 prompt × 8 条采样 × 平均 2K token = 8.2M token 生成。7B 在单卡上 rollout 约 3–5K token/s，8.2M / 4K ≈ 2050 卡·秒，8 卡要跑约 256s；训练侧 8 卡 FSDP，6ND = 6×7e9×8.2e6 ≈ 3.4e17 FLOPs，按 8×400 TFLOPS 有效算约 107s。rollout 占七成以上，是主要瓶颈。  
+<sub>![架构](assets/badges/sec-arch.svg)</sub> Prompt 队列 → Rollout 引擎（vLLM/SGLang，n 采样，返回 token id、logprob、reward 特征）→ 奖励与验证（规则 verifier、reward model、代码沙箱执行）→ 训练引擎（FSDP/Megatron，算 ratio、clip、KL、熵后更新）→ 权重同步（训练完把权重 reshard 并广播到推理引擎，同时让旧 KV 失效）→ 监控（reward、KL、clip ratio、长度分布、熵、通过率）。  
+<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①colocate（训练与推理共用 GPU，省卡但每步要切权重与卸载显存，切换 10–60s）vs 分离部署（吞吐高但卡多）；②同步 on-policy（等全部采样完再更新，稳定）vs 异步 off-policy（流水化但策略滞后，需重要性采样或 clip 修正）；③采样温度与长度控制影响稳定性；④长尾：单条超长生成拖慢整批，需要 max_len 截断、长度分桶与动态 batching。
 
 <sub>![追问 1](assets/badges/follow-1.svg)</sub> **权重同步为什么是瓶颈？**  
 **答：** 训练侧权重是 FSDP 或 Megatron 分片（如 8 卡各 1/8），推理引擎要按 TP 布局加载，需 all-gather、重切分、序列化传输；7B BF16 约 14GB，跨节点 200Gb/s 约 1s，再加重新加载与 CUDA Graph 重捕获，每步 10–30s。
@@ -2276,9 +2276,9 @@ if __name__ == "__main__":
 
 ### Q125. 【高频】设计千卡训练任务的容错与断点续训。
 
-**答：** **【需求与目标】** 1024 卡训 70B，每步约 10s，千卡规模按每天 1–3 次故障估；目标：单次恢复小于 10 分钟，有效训练时间占比大于 95%。70B 的优化器状态加权重约 1.1TB，是 checkpoint 成本的主要来源。  
-**【架构】** ①健康检查：DCGM 周期诊断、NCCL watchdog、每 rank 每步上报 step 与时间戳的心跳；②故障检测与定位：超时后收集各 rank 最后完成的 step、日志、Xid、dmesg，判定是掉卡、网络、存储还是代码 hang，坏节点进隔离池；③checkpoint：异步分层（GPU→pinned CPU 内存→共享存储如 3FS/NFS），每 200 步约 33 分钟一次，各 rank 并行写自己的 shard，保存优化器、调度器、RNG 与数据状态；④恢复：从最近 checkpoint 拉起，按新拓扑重排 rank（弹性训练允许卡数变化），重建并行组与数据分片；⑤容错：热备节点替换、同节点进程重启、任务级重调度；⑥一致性：按「全局 step 加样本 id」确定性采样，避免重复或漏样本。  
-**【关键取舍】** ①checkpoint 频率 vs 开销：1.1TB 写 10GB/s 要近 2 分钟，异步 checkpoint 可把开销压到 5% 左右，但要额外 CPU 内存。②热备（分钟级恢复、常驻成本）vs 重调度（省钱、慢）。③弹性 vs 确定性：卡数变化要重新缩放 batch 与学习率，收敛需要验证。
+**答：** <sub>![需求与目标](assets/badges/sec-req-goal.svg)</sub> 1024 卡训 70B，每步约 10s，千卡规模按每天 1–3 次故障估；目标：单次恢复小于 10 分钟，有效训练时间占比大于 95%。70B 的优化器状态加权重约 1.1TB，是 checkpoint 成本的主要来源。  
+<sub>![架构](assets/badges/sec-arch.svg)</sub> ①健康检查：DCGM 周期诊断、NCCL watchdog、每 rank 每步上报 step 与时间戳的心跳；②故障检测与定位：超时后收集各 rank 最后完成的 step、日志、Xid、dmesg，判定是掉卡、网络、存储还是代码 hang，坏节点进隔离池；③checkpoint：异步分层（GPU→pinned CPU 内存→共享存储如 3FS/NFS），每 200 步约 33 分钟一次，各 rank 并行写自己的 shard，保存优化器、调度器、RNG 与数据状态；④恢复：从最近 checkpoint 拉起，按新拓扑重排 rank（弹性训练允许卡数变化），重建并行组与数据分片；⑤容错：热备节点替换、同节点进程重启、任务级重调度；⑥一致性：按「全局 step 加样本 id」确定性采样，避免重复或漏样本。  
+<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①checkpoint 频率 vs 开销：1.1TB 写 10GB/s 要近 2 分钟，异步 checkpoint 可把开销压到 5% 左右，但要额外 CPU 内存。②热备（分钟级恢复、常驻成本）vs 重调度（省钱、慢）。③弹性 vs 确定性：卡数变化要重新缩放 batch 与学习率，收敛需要验证。
 
 <sub>![追问 1](assets/badges/follow-1.svg)</sub> **为什么 checkpoint 要分片并行写？**  
 **答：** 单机写 1.1TB 受 NFS 单流带宽限制要十几分钟；每 rank 写自己的 shard 并行可达数十 GB/s，且与 FSDP/ZeRO 分片天然对齐，恢复时也并行读。
@@ -2292,9 +2292,9 @@ if __name__ == "__main__":
 
 ### Q126. 【高频】设计一个 Agent 推理服务。
 
-**答：** **【需求与容量估算】** 多轮会话平均 8 轮、每轮平均 3 次工具调用、上下文 8K–32K，前缀高度重复（system prompt、工具 schema、历史），要求首 token 小于 1s、轮间间隔小于 3s。估算：工具调用等待通常 1–5s，若期间占着 batch 槽位，有效 GPU 利用率会掉一半，所以必须支持挂起。  
-**【架构】** ①会话层：会话状态存储（消息历史、工具结果）加会话亲和路由（同会话固定实例以复用 KV）；②推理池：continuous batching + prefix caching + chunked prefill，模型输出 JSON 或函数名 → 解析 → 调工具 → 结果拼回上下文进下一轮；③工具执行层：沙箱（代码执行）、HTTP 工具、RAG 检索，带超时、重试与并发限制；④上下文管理：历史摘要、滑窗、KV 驱逐、工具结果截断；⑤缓存：system 与工具 schema 全局共享，历史按会话链式哈希，KV 可 offload 到 CPU；⑥观测：轮次延迟分解、工具错误率、token 消耗。  
-**【关键取舍】** ①会话亲和 vs 负载均衡：亲和提高命中但会形成热点，需要会话迁移（KV 重算或 offload 搬迁）。②工具等待阻塞：不挂起就浪费算力与显存，挂起要管理 KV 换出与重新入队。③长上下文 vs 成本：每轮重放全历史，必须靠前缀缓存加增量 KV。④结构化输出约束保证可解析但拖慢 decode。
+**答：** <sub>![需求与容量估算](assets/badges/sec-req-cap.svg)</sub> 多轮会话平均 8 轮、每轮平均 3 次工具调用、上下文 8K–32K，前缀高度重复（system prompt、工具 schema、历史），要求首 token 小于 1s、轮间间隔小于 3s。估算：工具调用等待通常 1–5s，若期间占着 batch 槽位，有效 GPU 利用率会掉一半，所以必须支持挂起。  
+<sub>![架构](assets/badges/sec-arch.svg)</sub> ①会话层：会话状态存储（消息历史、工具结果）加会话亲和路由（同会话固定实例以复用 KV）；②推理池：continuous batching + prefix caching + chunked prefill，模型输出 JSON 或函数名 → 解析 → 调工具 → 结果拼回上下文进下一轮；③工具执行层：沙箱（代码执行）、HTTP 工具、RAG 检索，带超时、重试与并发限制；④上下文管理：历史摘要、滑窗、KV 驱逐、工具结果截断；⑤缓存：system 与工具 schema 全局共享，历史按会话链式哈希，KV 可 offload 到 CPU；⑥观测：轮次延迟分解、工具错误率、token 消耗。  
+<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①会话亲和 vs 负载均衡：亲和提高命中但会形成热点，需要会话迁移（KV 重算或 offload 搬迁）。②工具等待阻塞：不挂起就浪费算力与显存，挂起要管理 KV 换出与重新入队。③长上下文 vs 成本：每轮重放全历史，必须靠前缀缓存加增量 KV。④结构化输出约束保证可解析但拖慢 decode。
 
 <sub>![追问 1](assets/badges/follow-1.svg)</sub> **工具调用期间 GPU 在干什么？**  
 **答：** 不做挂起时该请求仍占 batch 槽位与 KV 显存却不产生 token；正确做法是移出运行队列、KV 标记换出或保留，工具返回后重新入队，prefill 只需增量 token。
@@ -2308,9 +2308,9 @@ if __name__ == "__main__":
 
 ### Q127. 【加分】设计一个支持 100 万 token 上下文的推理服务。
 
-**答：** **【容量估算】** 1M token 的 KV（80 层、GQA 8 头×128 维、BF16）= 2×80×8×128×1e6×2B ≈ 327GB，单机 8×80GB 都放不下，必须 CP 切分（8 卡各约 41GB）或稀疏化 / FP8 量化减半。算力上：线性投影约 2×L×d_model²×层数 量级，而全注意力是 2×L²×d_model×层数，1M 时约 1.3e18 FLOPs，是线性投影的几十倍，所以 attention 才是瓶颈。  
-**【架构】** ①接入层：长度校验、租户配额，路由到长上下文专用池与普通请求隔离；②引擎层：CP（Ulysses/Ring）把单请求摊到 8 卡，chunked prefill 把 1M 切成 8K–32K 的块分批 prefill 并流式返回首 token；③KV 管理：分层缓存 HBM→CPU→NVMe，块级 LRU 加前缀哈希复用，稀疏或滑窗加 sink 控制增长；④调度：长请求独立队列加配额，防饿死短请求；⑤观测：TTFT 按首 chunk 计、TPOT 随长度劣化曲线、显存与换出带宽。  
-**【关键取舍】** ①全注意力质量最好但 1M 下不可承受，稀疏（块稀疏、滑窗加 sink）省一个量级但要求训练侧对齐；②CP 让单请求吃满 8 卡但 batch 变小、吞吐下降，只适合少量超长请求；③1M 的 prefill 算力是 8K 的 125 倍，必须靠前缀缓存命中摊薄，必要时提供离线批处理档位。
+**答：** <sub>![容量估算](assets/badges/sec-cap.svg)</sub> 1M token 的 KV（80 层、GQA 8 头×128 维、BF16）= 2×80×8×128×1e6×2B ≈ 327GB，单机 8×80GB 都放不下，必须 CP 切分（8 卡各约 41GB）或稀疏化 / FP8 量化减半。算力上：线性投影约 2×L×d_model²×层数 量级，而全注意力是 2×L²×d_model×层数，1M 时约 1.3e18 FLOPs，是线性投影的几十倍，所以 attention 才是瓶颈。  
+<sub>![架构](assets/badges/sec-arch.svg)</sub> ①接入层：长度校验、租户配额，路由到长上下文专用池与普通请求隔离；②引擎层：CP（Ulysses/Ring）把单请求摊到 8 卡，chunked prefill 把 1M 切成 8K–32K 的块分批 prefill 并流式返回首 token；③KV 管理：分层缓存 HBM→CPU→NVMe，块级 LRU 加前缀哈希复用，稀疏或滑窗加 sink 控制增长；④调度：长请求独立队列加配额，防饿死短请求；⑤观测：TTFT 按首 chunk 计、TPOT 随长度劣化曲线、显存与换出带宽。  
+<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①全注意力质量最好但 1M 下不可承受，稀疏（块稀疏、滑窗加 sink）省一个量级但要求训练侧对齐；②CP 让单请求吃满 8 卡但 batch 变小、吞吐下降，只适合少量超长请求；③1M 的 prefill 算力是 8K 的 125 倍，必须靠前缀缓存命中摊薄，必要时提供离线批处理档位。
 
 <sub>![追问 1](assets/badges/follow-1.svg)</sub> **为什么说 1M 上下文 attention 是瓶颈？**  
 **答：** attention 计算量随 L² 增长，decode 每步还要读 327GB KV，远超单卡 3.35TB/s 的带宽，必须靠 CP 切分加稀疏或分层，否则单步就要百毫秒级。
@@ -2324,9 +2324,9 @@ if __name__ == "__main__":
 
 ### Q128. 【进阶】设计一个跨集群的推理容量调度与弹性伸缩系统。
 
-**答：** **【容量模型】** 把请求换算成 token 吞吐：单卡 prefill 约 有效算力 / (2N)，70B 在 H800 上约 2850 token/s；单卡 decode 约 2.5K token/s（batch 128）。于是卡数需求 ≈ QPS × (输入 token / 2850 + 输出 token / 2500)，按模型、精度、长度档位建容量表，再留 15% 余量。  
-**【架构】** ①指标采集：每实例 QPS、排队时长、KV 命中率、GPU 利用率、显存水位，10s 粒度；②预测：历史周期加实时排队，做 5–15 分钟需求预测；③决策：按副本粒度扩缩（扩容要镜像与权重预热，缩容先 drain 等在途结束），路由按版本、前缀亲和、负载与成本加权；④多集群：按地域、成本、容量做 spillover，注意合规与跨域延迟；⑤兜底：限流、缩短 max_tokens、关投机解码、切小模型、429 降级。  
-**【关键取舍】** ①预测式扩容（提前 10 分钟，抗冷启动）vs 反应式（省资源但滞后）；②70B TP8 一扩就是 8 卡，粒度大易震荡，需要预留池缓冲；③跨集群 spillover 增加延迟与合规成本；④成本 vs SLA：低优先级批处理填谷，高峰让位在线请求。
+**答：** <sub>![容量模型](assets/badges/sec-cap-model.svg)</sub> 把请求换算成 token 吞吐：单卡 prefill 约 有效算力 / (2N)，70B 在 H800 上约 2850 token/s；单卡 decode 约 2.5K token/s（batch 128）。于是卡数需求 ≈ QPS × (输入 token / 2850 + 输出 token / 2500)，按模型、精度、长度档位建容量表，再留 15% 余量。  
+<sub>![架构](assets/badges/sec-arch.svg)</sub> ①指标采集：每实例 QPS、排队时长、KV 命中率、GPU 利用率、显存水位，10s 粒度；②预测：历史周期加实时排队，做 5–15 分钟需求预测；③决策：按副本粒度扩缩（扩容要镜像与权重预热，缩容先 drain 等在途结束），路由按版本、前缀亲和、负载与成本加权；④多集群：按地域、成本、容量做 spillover，注意合规与跨域延迟；⑤兜底：限流、缩短 max_tokens、关投机解码、切小模型、429 降级。  
+<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①预测式扩容（提前 10 分钟，抗冷启动）vs 反应式（省资源但滞后）；②70B TP8 一扩就是 8 卡，粒度大易震荡，需要预留池缓冲；③跨集群 spillover 增加延迟与合规成本；④成本 vs SLA：低优先级批处理填谷，高峰让位在线请求。
 
 <sub>![追问 1](assets/badges/follow-1.svg)</sub> **为什么不能像普通服务那样按利用率做 HPA？**  
 **答：** 推理副本启动是分钟级（加载权重、捕获 CUDA Graph、warmup），按利用率反应必然滞后并震荡；应按排队时长与预测 token 需求提前扩，缩容用 drain。
@@ -2632,7 +2632,7 @@ if __name__ == "__main__":
 ```
 ai-infra-interview-guide/
 ├── README.md          # 150 题正文 + 知识地图 + 目录（本文件）
-├── assets/            # 知识地图（SVG）+ 追问标签（assets/badges/*.svg），均浅色/深色自适应
+├── assets/            # 知识地图（SVG）+ 标签小图（assets/badges/*.svg：追问、小节），均浅色/深色自适应
 ├── code/              # 12 段手撕代码 + 自测（9 段 Python 可直接跑）
 ├── CONTRIBUTING.md    # 题目格式与 PR 约定
 ├── CHANGELOG.md       # 版本记录
