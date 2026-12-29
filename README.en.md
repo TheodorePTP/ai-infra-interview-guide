@@ -20,12 +20,11 @@ Each question follows the same structure:
 
 ## What else is in the README (Chinese)
 
-Beyond the 150 Q&A, the top of [README.md](README.md) carries a set of study aids:
+Beyond the 150 Q&A, the top of [README.md](README.md) carries these study aids:
 
 | Section | What it gives you | Anchor |
 |---|---|---|
 | Knowledge map | 4-layer mermaid map of the 14 topics | `README.md#map` |
-| How to use | Three study routes (1-day sprint → 3-week deep dive) | `README.md#howto` |
 | Topic index | All 14 topics with question ranges, counts and must-know counts | `README.md#toc` |
 | Tags | What 必考 / 高频 / 进阶 / 加分 mean and how many of each | `README.md#tags` |
 | 40 must-know quick list | The 40 must-know questions as a jump list | `README.md#mustknow` |
@@ -53,14 +52,6 @@ Beyond the 150 Q&A, the top of [README.md](README.md) carries a set of study aid
 
 **Tags:** 【必考】Must-know 40 · 【高频】High-frequency 73 · 【进阶】Advanced 27 · 【加分】Bonus 10.
 
-## Why this repo
-
-- **Pure AI Infra, no algorithm trivia.** Memory estimation, parallelism, KV cache, serving schedulers, quantization, MoE, collectives, CUDA kernels, failure triage, system design, data pipelines.
-- **Prioritized.** A curated [40 must-know quick list](README.md#必考-40-题速查) with a one-line memory hook per question — enough for a 1–2 day sprint.
-- **Quantitative.** Every estimate can be recomputed from first principles (roofline ridge point 295 FLOPs/Byte on H100, KV cache formula, pipeline bubble formula, 6ND training FLOPs).
-- **Runnable.** 9 of 12 coding answers ship a `__main__` self-test that passes on CPU-only PyTorch; the 3 CUDA/C++ files are static-reviewed and come with compile instructions.
-- **Real-world.** 11 debugging cases (loss spikes, NCCL hangs, Xid errors, throughput drops, eval regressions) + 9 system designs + 11 data/training engineering questions.
-
 ## Code
 
 ```bash
@@ -83,13 +74,6 @@ python code/mha.py        # runs the self-test, prints "mha ok"
 | `code/reduce_sum.cu` | CUDA reduction: grid-stride + warp shuffle + atomic add |
 | `code/softmax_warp.cu` | CUDA softmax: one warp per row |
 | `code/spsc_ring_buffer.hpp` | Lock-free single-producer/single-consumer ring buffer (acquire-release) |
-
-## How to use it
-
-1. **Sprint (1–2 days):** the 40 must-know questions with their memory hooks.
-2. **Full pass (1–2 weeks):** go topic by topic — cover the key points, answer the follow-up yourself, then read the answer.
-3. **Deep dive (3–4 weeks):** write your own capacity estimation for the 9 system-design questions, run all 12 coding files, memorise the debugging trees.
-4. **One hour before the interview:** review tags, memory hooks and topic titles only.
 
 ## Contributing & License
 
