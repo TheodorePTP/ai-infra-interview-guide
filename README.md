@@ -195,7 +195,7 @@
 
 ### Q1. 【必考】70B 模型全参数训练需要多少显存？ZeRO-1/2/3 各能省到多少？
 
-**记忆点：** 70B 全参 = 16B/参数：静态 1120GB；ZeRO-1 切优化器（4+12/N）、ZeRO-2 再切梯度（2+12/N）、ZeRO-3 再切参数（16/N）。
+> *记忆点：70B 全参 = 16B/参数：静态 1120GB；ZeRO-1 切优化器（4+12/N）、ZeRO-2 再切梯度（2+12/N）、ZeRO-3 再切参数（16/N）。*
 
 **答：** Adam + BF16 混合精度每参数约 16B：权重 2B、梯度 2B、FP32 主权重 4B、一阶与二阶动量各 4B。70B 仅静态状态就要约 1120GB，单卡 80GB 至少要 16 张卡才放得下，实际还要加激活、通信缓冲与碎片，常用 32–64 卡。切分后每参数显存：ZeRO-1 约 4 + 12/N（切优化器状态），ZeRO-2 约 2 + 12/N（再切梯度），ZeRO-3 约 16/N（再切参数）。
 
@@ -208,7 +208,7 @@
 
 ### Q2. 【必考】训练 70B 模型、1T token 需要多少 FLOPs？用 1000 张 H100 要多久？
 
-**记忆点：** 6ND：训练算力 = 6 × 参数量 × token 数；时间 = 6ND /（卡数 × 峰值算力 × MFU）。
+> *记忆点：6ND：训练算力 = 6 × 参数量 × token 数；时间 = 6ND /（卡数 × 峰值算力 × MFU）。*
 
 **答：** 训练 FLOPs ≈ 6ND = 6 × 70e9 × 1e12 = 4.2e23。H100 BF16 稠密约 990 TFLOPS，按 MFU 45% 有效约 445 TFLOPS，单卡需约 9.4e8 秒（约 30 年），1000 卡约 11 天，2000 卡约 5.5 天。通用公式：T = 6ND / (卡数 × 峰值算力 × MFU)。
 
@@ -221,7 +221,7 @@
 
 ### Q3. 【必考】KV Cache 显存怎么算？70B、GQA 8 组、128 维、80 层、BF16，32K 上下文占多少？
 
-**记忆点：** KV = 2 × 层数 × KV 头数 × head_dim × 序列长度 × 字节；70B、GQA 8 头、128 维、80 层、BF16 约 0.33MB/token，32K 约 10.7GB。
+> *记忆点：KV = 2 × 层数 × KV 头数 × head_dim × 序列长度 × 字节；70B、GQA 8 头、128 维、80 层、BF16 约 0.33MB/token，32K 约 10.7GB。*
 
 **答：** 2（K 和 V）× 层数 × KV 头数 × head_dim × 序列长度 × batch × 字节数。代入：2 × 80 × 8 × 128 × 32768 × 2B ≈ 10.7GB/请求，每 token 约 0.31MB。
 
@@ -245,7 +245,7 @@
 
 ### Q5. 【必考】batch=1、seq=2048 时，prefill 和 decode 各自慢在哪？用 roofline 解释。
 
-**记忆点：** prefill 算力受限（注意力 O(s²)）、decode 带宽受限（每步读全权重加 KV）；H100 的拐点约 295 FLOPs/Byte。
+> *记忆点：prefill 算力受限（注意力 O(s²)）、decode 带宽受限（每步读全权重加 KV）；H100 的拐点约 295 FLOPs/Byte。*
 
 **答：** prefill 一次算 s 个 token，矩阵乘 M 维大，算术强度高，是算力受限；decode 每步只算 1 个 token，每 token 要把 70B 的 BF16 权重（约 140GB）读一遍，3.35TB/s 下理论约 42ms/token，即单请求约 24 tok/s 的上限，是带宽受限。decode 算术强度约 1 FLOP/Byte，远低于 H100 的拐点约 295 FLOPs/Byte。
 
@@ -291,7 +291,7 @@
 
 ### Q9. 【必考】MFU 怎么算？为什么常见只有 35%–50%？
 
-**记忆点：** MFU = 6ND /（卡数 × 峰值算力 × 时间），大模型训练典型 35%–50%，损失在通信、重计算、气泡与访存。
+> *记忆点：MFU = 6ND /（卡数 × 峰值算力 × 时间），大模型训练典型 35%–50%，损失在通信、重计算、气泡与访存。*
 
 **答：** MFU = 实际吞吐 × 6N ÷ 峰值算力（dense 模型）。损耗来自通信等待、流水线气泡、重计算带来的额外计算、小 kernel 与 launch 开销、带宽受限算子（softmax、LayerNorm）、负载不均与 straggler。LLaMA-3 405B 训练报告 MFU 约 38%–43%。
 
@@ -310,7 +310,7 @@
 
 ### Q10. 【必考】DP、TP、PP、ZeRO 各切什么、通信什么、适合什么规模？
 
-**记忆点：** TP 切层内（机内、通信密）、PP 切层间（机间、有气泡）、DP 切数据（最外层）、ZeRO 切状态（用通信换显存）。
+> *记忆点：TP 切层内（机内、通信密）、PP 切层间（机间、有气泡）、DP 切数据（最外层）、ZeRO 切状态（用通信换显存）。*
 
 **答：** DP 切数据、复制模型，all-reduce 梯度，适合单卡放得下模型；TP 切层内矩阵，每层 2 次 all-reduce，通信频繁必须放 NVLink 域；PP 切层，只在边界传激活，通信量小但有气泡，适合跨机；ZeRO 切优化器状态/梯度/参数，用通信换显存。组合通常是 TP（机内）× PP（机间）× DP（最外层）。
 
@@ -323,7 +323,7 @@
 
 ### Q11. 【必考】TP 的列并行与行并行怎么切？为什么每层需要 2 次 all-reduce？
 
-**记忆点：** 列并行切 W 的列（输出维）、行并行切 W 的行（输入维）；前向与反向各需一次 all-reduce，所以每层 2 次。
+> *记忆点：列并行切 W 的列（输出维）、行并行切 W 的行（输入维）；前向与反向各需一次 all-reduce，所以每层 2 次。*
 
 **答：** MLP 第一层按输出维列切，各卡得到部分激活；第二层按输入维行切，各卡得到部分和，需要一次 all-reduce 求和。Attention 的 QKV 投影按头列切，输出投影行切，同样一次 all-reduce。因此每个 Transformer block 共 2 次 all-reduce。
 
@@ -350,7 +350,7 @@
 
 ### Q13. 【必考】PP 的气泡怎么算？1F1B 为什么能省显存？
 
-**记忆点：** 1F1B 气泡占比约 (p−1)/(m+p−1)；1F1B 让反向尽早开始，显存降到 GPipe 的约 1/p。
+> *记忆点：1F1B 气泡占比约 (p−1)/(m+p−1)；1F1B 让反向尽早开始，显存降到 GPipe 的约 1/p。*
 
 **答：** 气泡比例约 (p−1)/(m+p−1)，p 为阶段数、m 为微批数。1F1B 在 warmup 后每做一个前向就做一个反向，使在途激活从 O(m) 降到 O(p)，气泡不变；interleaved 1F1B 把每卡拆成多个虚拟 stage，气泡进一步下降但通信次数增加。
 
@@ -363,7 +363,7 @@
 
 ### Q14. 【必考】ZeRO-1/2/3 的显存与通信如何权衡？为什么 ZeRO-3 常更慢？
 
-**记忆点：** ZeRO-1 通信 2Ψ、ZeRO-2 仍 2Ψ、ZeRO-3 为 3Ψ（多一次 all-gather 在关键路径）；显存 4+12/N → 2+12/N → 16/N。
+> *记忆点：ZeRO-1 通信 2Ψ、ZeRO-2 仍 2Ψ、ZeRO-3 为 3Ψ（多一次 all-gather 在关键路径）；显存 4+12/N → 2+12/N → 16/N。*
 
 **答：** 每参数显存 16B → ZeRO-1 约 4+12/N → ZeRO-2 约 2+12/N → ZeRO-3 约 16/N。通信量约为参数量的 1×/2×/3×：ZeRO-1 只需 reduce-scatter 梯度，ZeRO-2 加一次 all-gather，ZeRO-3 前向 all-gather、反向 all-gather、反向 reduce-scatter。ZeRO-3 把 all-gather 放进前向关键路径，无法隐藏时吞吐下降，需配合 prefetch、增大 batch 或 HSDP。
 
@@ -451,7 +451,7 @@
 
 ### Q21. 【必考】prefill 与 decode 的计算特性差异？为什么一个 compute-bound、一个 memory-bound？
 
-**记忆点：** prefill 是大 GEMM 加 O(s²) 注意力、算力密集；decode 每步读全权重与 KV、带宽密集。
+> *记忆点：prefill 是大 GEMM 加 O(s²) 注意力、算力密集；decode 每步读全权重与 KV、带宽密集。*
 
 **答：** prefill 一次处理 s 个 token，矩阵乘 M 维大、算术强度高，算力受限，决定 TTFT；decode 每步 M=1（或 batch 大小），是 GEMV 或小 GEMM，算术强度约 1，受 HBM 带宽限制，决定 TPOT。因此 prefill 优化靠 FA、大 TP、chunked prefill；decode 优化靠大 batch、低精度权重、GQA/MLA、投机解码。
 
@@ -464,7 +464,7 @@
 
 ### Q22. 【必考】TTFT、TPOT、ITL、throughput、goodput 的定义与关系？
 
-**记忆点：** TTFT 管首字（排队加 prefill）、TPOT/ITL 管每字间隔、throughput 管总量、goodput 管满足 SLO 的有效吞吐。
+> *记忆点：TTFT 管首字（排队加 prefill）、TPOT/ITL 管每字间隔、throughput 管总量、goodput 管满足 SLO 的有效吞吐。*
 
 **答：** TTFT 是首 token 延迟（含排队与 prefill）；TPOT =（总延迟 − TTFT）/（输出 token 数 − 1）；ITL 是相邻 token 间隔，决定流式体验；throughput 是总 tokens/s（输入加输出）；goodput 是满足 SLO（如 TTFT 小于 1s、TPOT 小于 50ms）的有效吞吐。吞吐与延迟通常此消彼长，要在 SLO 下取最大 goodput。
 
@@ -477,7 +477,7 @@
 
 ### Q23. 【必考】PagedAttention 解决什么问题？block table 怎么工作？
 
-**记忆点：** PagedAttention：KV 按固定块（16 或 64 token）存放，block table 做逻辑到物理映射，按需分配、前缀共享，浪费降到 4% 以内。
+> *记忆点：PagedAttention：KV 按固定块（16 或 64 token）存放，block table 做逻辑到物理映射，按需分配、前缀共享，浪费降到 4% 以内。*
 
 **答：** 按最大长度连续预分配 KV 会因未知生成长度造成严重碎片（vLLM 论文指出浪费可达 60%–80%）。PagedAttention 把 KV 切成固定大小 block（默认 16 token），逻辑块经 block table 映射到非连续物理块，按需分配，显存利用率接近 100%，并支持 copy-on-write 共享（beam search、前缀复用）。
 
@@ -501,7 +501,7 @@
 
 ### Q25. 【必考】投机解码的原理？加速比公式与失效场景？
 
-**记忆点：** 投机解码：小模型起草 k 个 token、大模型一次验证；接受率 α 时期望产出 1/(1−α) 个，加速取决于 α 与验证开销。
+> *记忆点：投机解码：小模型起草 k 个 token、大模型一次验证；接受率 α 时期望产出 1/(1−α) 个，加速取决于 α 与验证开销。*
 
 **答：** draft 模型或预测头先猜 k 个 token，target 模型并行验证并接受匹配前缀。接受率为 α 时每轮期望产出 (1−α^(k+1))/(1−α) 个 token，加速比约为 期望产出 / (1 + k·c)，c 是 draft 相对成本。失效场景：α 低、batch 很大（target 已 compute-bound，验证不省时间）、draft 成本高、高温采样导致分布偏移。
 
@@ -514,7 +514,7 @@
 
 ### Q26. 【必考】prefix caching / prompt caching 的原理与收益边界？
 
-**记忆点：** prefix caching：块级哈希缓存 KV，命中直接跳过 prefill；收益取决于前缀复用率与缓存容量，必须按租户隔离。
+> *记忆点：prefix caching：块级哈希缓存 KV，命中直接跳过 prefill；收益取决于前缀复用率与缓存容量，必须按租户隔离。*
 
 **答：** 对完全相同的前缀复用已算好的 KV，跳过 prefill。收益 ≈ 前缀长度 × 单位 prefill 成本，对长系统提示、few-shot 模板、多轮对话收益大，TTFT 可降数倍。边界：前缀必须 token 级完全一致；命中率受路由影响，需要 cache-aware 路由；缓存占显存需 LRU 淘汰；多租户要隔离配额。
 
@@ -566,7 +566,7 @@
 
 ### Q30. 【必考】MHA、MQA、GQA、MLA 的区别？各自 KV Cache 大小怎么比？
 
-**记忆点：** MHA 每头独立、MQA 共享 1 组、GQA 共享 g 组、MLA 压成 576 维 latent；KV 大小 MHA : GQA8 : MLA 约 57 : 3.5 : 1。
+> *记忆点：MHA 每头独立、MQA 共享 1 组、GQA 共享 g 组、MLA 压成 576 维 latent；KV 大小 MHA : GQA8 : MLA 约 57 : 3.5 : 1。*
 
 **答：** MHA 每个头独立 KV；MQA 所有头共享 1 组 KV（KV 降为 1/n_h，质量略降）；GQA 分 g 组共享（KV 降为 g/n_h，是当前主流折中，常见 8 组）；MLA 把 KV 联合低秩压缩为 latent（512 维）加 RoPE 键（64 维），每 token 每层 576 元素，约为 GQA 8 组的 1/3.5、MHA 的 1/57，效果接近 MHA。
 
@@ -579,7 +579,7 @@
 
 ### Q31. 【必考】FlashAttention 为什么快？online softmax 怎么推导？
 
-**记忆点：** FlashAttention：分块加 online softmax，不把 s×s 分数矩阵写回 HBM，访存从 O(s²) 降到 O(s²·d/M)，快在少读写。
+> *记忆点：FlashAttention：分块加 online softmax，不把 s×s 分数矩阵写回 HBM，访存从 O(s²) 降到 O(s²·d/M)，快在少读写。*
 
 **答：** 标准 attention 要把 s×s 分数矩阵写回 HBM，显存与访存都是 O(s²)；FA 把 Q/K/V 分块载入 SRAM，用 online softmax 维护 running max m、running sum l 与累加输出 O：m_new = max(m, max(S_block))，l_new = l·exp(m−m_new) + Σexp(S_block−m_new)，O_new = (O·exp(m−m_new) + exp(S_block−m_new)·V) / l_new。不物化 s×s 矩阵，显存降到 O(s)，访存大幅减少，反向用重计算。
 
@@ -706,7 +706,7 @@
 
 ### Q41. 【必考】vLLM 由哪些模块组成？一个请求从进入到返回经历什么？
 
-**记忆点：** vLLM = scheduler 加 block manager 加 model runner 加 KV cache 加 采样器；请求走 排队 → 调度 → prefill → decode 循环 → detokenize。
+> *记忆点：vLLM = scheduler 加 block manager 加 model runner 加 KV cache 加 采样器；请求走 排队 → 调度 → prefill → decode 循环 → detokenize。*
 
 **答：** 入口（API/Engine）→ tokenizer → scheduler（waiting/running 队列、chunked prefill、抢占）→ KV cache manager（block pool、block table、prefix cache）→ model runner（输入准备、CUDA Graph/piecewise graph、attention backend 如 FlashAttention、FlashInfer、FlashMLA）→ sampler → detokenizer → 流式返回。V1 架构把调度与执行解耦，异步调度降低 CPU 开销。
 
@@ -719,7 +719,7 @@
 
 ### Q42. 【必考】continuous batching 在引擎里如何实现？调度每一步做什么？
 
-**记忆点：** continuous batching：每步重排 batch，完成的退出、排队的插入；chunked prefill 把长 prefill 切块与 decode 混批。
+> *记忆点：continuous batching：每步重排 batch，完成的退出、排队的插入；chunked prefill 把长 prefill 切块与 decode 混批。*
 
 **答：** 每个 iteration：① 处理已完成请求，释放 KV 块；② 从 waiting 取新请求（受 max_num_seqs、max_num_batched_tokens 与 KV 可用块数约束），分配 KV 块，prefill 可切块；③ 组装 running batch（decode 加可能的 prefill chunk）；④ 执行 forward 并采样；⑤ 更新状态。
 
@@ -854,7 +854,7 @@
 
 ### Q53. 【必考】量化有哪些路线？PTQ 与 QAT 的区别？
 
-**记忆点：** PTQ 是训练后量化（校准、快、主流），QAT 是量化感知训练（STE 假量化、精度好、贵）；路线分 weight-only 与 W8A8/W4A16/W4A4。
+> *记忆点：PTQ 是训练后量化（校准、快、主流），QAT 是量化感知训练（STE 假量化、精度好、贵）；路线分 weight-only 与 W8A8/W4A16/W4A4。*
 
 **答：** PTQ（训练后）包括 GPTQ、AWQ、SmoothQuant、FP8 动态量化，成本低、精度略损；QAT（量化感知训练）在训练中模拟量化，精度更好但成本高。按对象分 weight-only（W4A16、W8A16）与 weight 加 activation（W8A8、W4A8、W4A4）；按粒度分 per-tensor、per-channel、per-group。
 
@@ -867,7 +867,7 @@
 
 ### Q54. 【必考】GPTQ 与 AWQ 的原理区别？
 
-**记忆点：** GPTQ 逐列量化并用 Hessian 补偿二阶误差；AWQ 按激活幅度找显著通道，缩放保护约 1% 的显著权重。
+> *记忆点：GPTQ 逐列量化并用 Hessian 补偿二阶误差；AWQ 按激活幅度找显著通道，缩放保护约 1% 的显著权重。*
 
 **答：** GPTQ 逐层量化，用 Hessian 近似（OBD）逐列量化权重并把当前列误差补偿到剩余列，最小化层输出重构误差；AWQ 根据激活分布找显著通道（约 1%），用 per-channel 缩放保护显著权重，不需要反向传播，更快且泛化好。
 
@@ -880,7 +880,7 @@
 
 ### Q55. 【必考】SmoothQuant 解决什么问题？
 
-**记忆点：** SmoothQuant 把激活离群值按通道比例迁移到权重（Y = X·diag(s)⁻¹ · diag(s)·W），让 W8A8 可用。
+> *记忆点：SmoothQuant 把激活离群值按通道比例迁移到权重（Y = X·diag(s)⁻¹ · diag(s)·W），让 W8A8 可用。*
 
 **答：** 激活存在 outlier 导致 per-tensor INT8 精度差；SmoothQuant 做数学等价变换，把量化难度从激活迁移到权重：Y = (X·diag(s)^-1)(diag(s)·W)，按通道选 s 平衡两侧动态范围，使 W8A8 可行且精度接近 FP16。
 
@@ -893,7 +893,7 @@
 
 ### Q56. 【必考】FP8 的 E4M3 与 E5M2 怎么选？per-tensor 与 per-block scaling 差别？
 
-**记忆点：** FP8：E4M3 精度高（前向与权重）、E5M2 动态范围大（梯度）；per-block 128×128 比 per-tensor 误差小一个量级。
+> *记忆点：FP8：E4M3 精度高（前向与权重）、E5M2 动态范围大（梯度）；per-block 128×128 比 per-tensor 误差小一个量级。*
 
 **答：** E4M3 精度高、范围小（最大 448），用于前向权重与激活；E5M2 范围大、精度低（最大 57344），用于反向梯度。per-tensor 只有一个 scale，简单但受 outlier 影响；per-block（如激活 1×128、权重 128×128）更贴近局部范围、精度更好，但要求 kernel 在 FP32 累加阶段按块应用 scale（DeepGEMM、DeepSeek-V3 的做法）。
 
@@ -981,7 +981,7 @@
 
 ### Q63. 【必考】MoE 的基本结构？总参数量与激活参数量的关系？
 
-**记忆点：** MoE：总参数是各专家之和，激活参数约为 共享 加 top-k/专家数 × 专家参数；计算按激活参数，显存按总参数。
+> *记忆点：MoE：总参数是各专家之和，激活参数约为 共享 加 top-k/专家数 × 专家参数；计算按激活参数，显存按总参数。*
 
 **答：** MoE 用多个 FFN 专家加路由器（top-k gating）替代单个 FFN。总参数量等于专家数乘单专家参数，但每个 token 只激活 top-k 个专家，计算量按激活参数算，例如 DeepSeek-V3 总参数 671B、激活 37B、top-8 加共享专家。显存按总参数（或 EP 分摊），FLOPs 按激活参数。
 
@@ -994,7 +994,7 @@
 
 ### Q64. 【必考】MoE 的负载均衡怎么做？aux loss 与 aux-loss-free 的区别？
 
-**记忆点：** aux loss 加在 router 上简单但干扰主目标；aux-loss-free 用偏置项动态调路由（DeepSeek-V3），不损性能。
+> *记忆点：aux loss 加在 router 上简单但干扰主目标；aux-loss-free 用偏置项动态调路由（DeepSeek-V3），不损性能。*
 
 **答：** aux loss（Switch Transformer）直接惩罚负载不均，但会干扰收敛、需要调系数；aux-loss-free（DeepSeek-V3）为每个专家维护 bias，只用于 top-k 选择、不改变门控权重，按负载偏差动态更新（过载减小、欠载增大），另保留极小权重的序列级平衡损失。
 
@@ -1018,7 +1018,7 @@
 
 ### Q66. 【必考】DeepSeek-V3 的 MLA 是什么？为什么能压缩 KV Cache？
 
-**记忆点：** MLA：KV 联合低秩压到 512 维，加 64 维解耦 RoPE 键，共 576 维/token/层，KV 比 MHA 小约 57 倍。
+> *记忆点：MLA：KV 联合低秩压到 512 维，加 64 维解耦 RoPE 键，共 576 维/token/层，KV 比 MHA 小约 57 倍。*
 
 **答：** MLA 把 K、V 联合低秩压缩为 latent c（512 维）加 RoPE 键（64 维）。推理时只缓存 c 与 k_pe，通过矩阵吸收把 W_UK 并入 W_Q、W_UV 并入输出投影，无需还原 K/V。KV Cache 从 2·n_h·d_h 降到每 token 每层 576 个元素，MHA 为 32768、GQA 8 组为 2048，约为 1/57 与 1/3.5，效果接近 MHA。
 
@@ -1131,7 +1131,7 @@
 
 ### Q75. 【必考】All-Reduce、All-Gather、Reduce-Scatter、All-to-All 分别用在哪？
 
-**记忆点：** AllReduce = ReduceScatter + AllGather；AllGather 收齐分片、ReduceScatter 分摊梯度、AllToAll 用于 MoE 的 token 分发。
+> *记忆点：AllReduce = ReduceScatter + AllGather；AllGather 收齐分片、ReduceScatter 分摊梯度、AllToAll 用于 MoE 的 token 分发。*
 
 **答：** All-Reduce 用于 DP 梯度同步、TP 每层输出求和；All-Gather 用于 ZeRO-3/FSDP 取参数、序列并行收集序列；Reduce-Scatter 用于 ZeRO/FSDP 梯度归约分片；All-to-All 用于 MoE token 分发与收回、Ulysses 的头与序列重排。
 
@@ -1144,7 +1144,7 @@
 
 ### Q76. 【必考】Ring 与 Tree All-Reduce 的差异？NCCL 怎么选？
 
-**记忆点：** Ring 通信量 2(N−1)/N × 数据量、带宽利用率高但延迟随 N 线性；Tree 延迟 O(log N) 适合小消息；NCCL 按消息大小与拓扑自动选。
+> *记忆点：Ring 通信量 2(N−1)/N × 数据量、带宽利用率高但延迟随 N 线性；Tree 延迟 O(log N) 适合小消息；NCCL 按消息大小与拓扑自动选。*
 
 **答：** Ring 分 reduce-scatter 与 all-gather 两阶段，带宽最优、通信量与卡数无关，但延迟随卡数线性增长，适合大消息；Tree 延迟 O(log n)，带宽利用率略低，适合小消息（如 decode 的 TP all-reduce）。NCCL 按消息大小、拓扑与卡数自动选择，也可用 NCCL_ALGO 与 NCCL_PROTO 覆盖。
 
@@ -1262,7 +1262,7 @@
 
 ### Q86. 【必考】一个 CUDA kernel 的优化流程是什么？
 
-**记忆点：** 优化流程：roofline 定瓶颈 → profile（nsys/ncu）→ 改访存（合并、共享内存、向量化）→ 提并行度（occupancy、tile）→ 减同步与 launch 开销。
+> *记忆点：优化流程：roofline 定瓶颈 → profile（nsys/ncu）→ 改访存（合并、共享内存、向量化）→ 提并行度（occupancy、tile）→ 减同步与 launch 开销。*
 
 **答：** ① 用 roofline 判断是 memory-bound 还是 compute-bound；② nsys 看时间线与 launch 开销；③ Nsight Compute 看 SOL、occupancy、warp stall、bank conflict、register spill；④ 优化访存合并与向量化（float4）、shared memory 复用与 swizzle、减少分支与同步；⑤ 调整 tile、block、warp 配置与 occupancy；⑥ 必要时上 TMA、async copy、warp specialization、persistent kernel。
 
@@ -1275,7 +1275,7 @@
 
 ### Q87. 【必考】warp divergence、bank conflict、register spill 是什么？怎么解决？
 
-**记忆点：** divergence 是分支内线程串行；bank conflict 是同 warp 访问同 bank 不同地址；spill 是寄存器溢出到 local memory。
+> *记忆点：divergence 是分支内线程串行；bank conflict 是同 warp 访问同 bank 不同地址；spill 是寄存器溢出到 local memory。*
 
 **答：** warp divergence 是同一 warp 内线程走不同分支而串行执行，靠重排数据、predication、避免数据相关分支解决；bank conflict 是 shared memory 32 个 bank 的访问冲突，靠 padding、swizzle、调整 stride 解决；register spill 是寄存器不足落到 local memory（实际走 L1/L2/HBM），靠减小 tile、减少 live 变量、限制 maxrregcount 或降低 occupancy 解决。
 
@@ -1299,7 +1299,7 @@
 
 ### Q89. 【必考】FlashAttention 在 kernel 层面的优化点有哪些？
 
-**记忆点：** FA kernel 优化：分块 tile 加 online softmax、shared memory 双缓冲、warp 分工、避免 max/sum 重算、TMA 与 wgmma 流水。
+> *记忆点：FA kernel 优化：分块 tile 加 online softmax、shared memory 双缓冲、warp 分工、避免 max/sum 重算、TMA 与 wgmma 流水。*
 
 **答：** tiling 把 Q/K/V 分块载入 SMEM，用 online softmax 维护 m、l、O，避免物化 s×s 矩阵；FA2 优化 warp 分工与循环顺序；FA3 用 warp specialization、TMA、wgmma 与 pingpong 调度实现 GEMM 与 softmax 重叠；decode 用 FlashDecoding 或 split-KV 沿 KV 维切分并行。
 
@@ -1398,7 +1398,7 @@
 
 ### Q97. 【必考】PD 分离是什么？为什么火？有哪些实现？
 
-**记忆点：** PD 分离把 prefill 与 decode 拆到不同实例，KV 经 RDMA 传输；解决 TTFT 与 TPOT 互相干扰，适合长输入、大模型、高负载。
+> *记忆点：PD 分离把 prefill 与 decode 拆到不同实例，KV 经 RDMA 传输；解决 TTFT 与 TPOT 互相干扰，适合长输入、大模型、高负载。*
 
 **答：** 把 prefill 与 decode 拆到不同实例或集群，各自按计算密集与带宽密集优化，通过 RDMA 传输 KV。好处是互不干扰（长 prefill 不再拖累 TPOT）、可独立扩缩容、各自选并行策略与硬件；挑战是 KV 传输（70B 32K 约 10GB，400G 网络约 0.2 秒）与调度配比。代表实现有 Mooncake、NVIDIA Dynamo，以及 vLLM/SGLang 的 disaggregated prefill。
 
@@ -1455,7 +1455,7 @@
 
 ### Q102. 【必考】DeepSeek-V3 与 R1 在 infra 上有哪些关键创新？
 
-**记忆点：** V3 创新：MLA、DeepSeekMoE（细粒度加无辅助损失均衡）、FP8 训练、DualPipe、DeepEP/DeepGEMM；R1 靠 GRPO 大规模 RL 与推理引擎解耦。
+> *记忆点：V3 创新：MLA、DeepSeekMoE（细粒度加无辅助损失均衡）、FP8 训练、DualPipe、DeepEP/DeepGEMM；R1 靠 GRPO 大规模 RL 与推理引擎解耦。*
 
 **答：** MLA 压缩 KV、细粒度 MoE（256 个路由专家加 1 个共享专家，top-8）与 aux-loss-free 负载均衡、FP8 训练与 DeepGEMM、DualPipe 通信计算重叠、DeepEP 低延迟 all-to-all、MTP 多 token 预测，以及 R1 的大规模 RL 训练与推理实践。
 
@@ -1535,7 +1535,7 @@
 
 ### Q108. 【必考】手写带因果 mask 的 Multi-Head Attention。
 
-**记忆点：** MHA：投影拆头 → QKᵀ/√d → 因果 mask（上三角负无穷）→ softmax → 加权 V → 合并头；mask 用负无穷不是 0。
+> *记忆点：MHA：投影拆头 → QKᵀ/√d → 因果 mask（上三角负无穷）→ softmax → 加权 V → 合并头；mask 用负无穷不是 0。*
 
 **答：** 四步：线性投影后拆头 → 缩放点积 → 加因果 mask → softmax 加权求和再合并头。注意缩放因子是 1/√d、mask 用负无穷、合并头前要 contiguous。
 
@@ -1610,7 +1610,7 @@ if __name__ == "__main__":
 
 ### Q109. 【必考】手写数值稳定的 softmax，并解释为什么要减最大值。
 
-**记忆点：** softmax 减行最大值：最大指数为 0 不上溢，分子分母同乘 exp(−m) 结果不变。
+> *记忆点：softmax 减行最大值：最大指数为 0 不上溢，分子分母同乘 exp(−m) 结果不变。*
 
 **答：** 减去当前行的最大值后，最大指数为 0，不会上溢；数学上分子分母同乘 exp(−m)，结果不变。
 
@@ -2264,7 +2264,7 @@ if __name__ == "__main__":
 
 ### Q120. 【必考】设计一个支持多租户的在线推理服务。
 
-**记忆点：** 多租户 = 准入限流 加 公平调度 加 KV 命名空间隔离 加 分池；先算清 prefill 与 decode 各需多少卡再谈架构。
+> *记忆点：多租户 = 准入限流 加 公平调度 加 KV 命名空间隔离 加 分池；先算清 prefill 与 decode 各需多少卡再谈架构。*
 
 **答：** **【需求与容量估算】** 200 租户、总 300 QPS、平均输入 2K / 输出 300 token；SLO：TTFT P99 不超过 1.5s、TPOT P99 不超过 80ms（约 12.5 token/s）。折算需求：prefill 300×2K = 600K token/s，decode 300×300 = 90K token/s。按 70B、TP=2、H800 估：prefill 每 token 约 2N = 140 GFLOPs，单卡有效算力 400 TFLOPS → 约 2850 token/s，600K 需要约 210 卡；decode 受带宽限制，单卡 batch 128 时约 2.5K token/s，90K 需要约 36 卡。合计约 250 卡，prefill 占七成，所以优化重点是缓存命中与分块 prefill。  
 **【架构】** 接入网关（鉴权、租户配额、限流、按模型与长度路由）→ 调度层（全局队列、按租户权重公平排队、SLO 感知优先级、长请求 chunked prefill 可被打断）→ 推理池（按 模型×精度 分池；PD 分离时 prefill 池与 decode 池独立扩缩）→ KV 与前缀缓存（按租户命名空间隔离，块级 LRU）→ 存储（权重与 LoRA 放本地 NVMe 或共享存储）→ 观测（TTFT/TPOT/排队时长/显存水位/缓存命中率，按租户打标）。  
@@ -2416,7 +2416,7 @@ if __name__ == "__main__":
 
 ### Q129. 【必考】训练吞吐突然掉了 30%，怎么排查？
 
-**记忆点：** 吞吐掉 30%：先判断是单步变慢（数据、通信、计算）还是步数变多（重试、重计算），再按 rank 二分找慢节点。
+> *记忆点：吞吐掉 30%：先判断是单步变慢（数据、通信、计算）还是步数变多（重试、重计算），再按 rank 二分找慢节点。*
 
 **答：** 分层排查。① 先看曲线变化的时间点，是否与某次配置改动、重启、扩缩容或数据切换对齐——先排除外部变更最快。② 系统层：GPU 时钟、功耗、温度是否降频，DCGM 有无 XID、ECC 错误。③ 通信层：NCCL 带宽是否下降、是否跨 rail、各 rank 步耗时的 P50 与 P99 是否分化出慢节点。④ 数据层：dataloader 等待时间、IO 是否变慢、样本长度分布是否变长。⑤ 框架层：是否触发重编译、是否有同步 checkpoint、显存碎片是否导致重计算策略变化。⑥ 任务层：loss spike 后是否在跳过数据、梯度裁剪是否频繁触发。
 
@@ -2429,7 +2429,7 @@ if __name__ == "__main__":
 
 ### Q130. 【必考】线上 TTFT 抖动、P99 飙升怎么查？
 
-**记忆点：** TTFT P99 抖动：拆成排队、prefill、缓存命中三段，再查长请求插队、CPU 抖动、KV 换出、网络重传。
+> *记忆点：TTFT P99 抖动：拆成排队、prefill、缓存命中三段，再查长请求插队、CPU 抖动、KV 换出、网络重传。*
 
 **答：** 先把 TTFT 拆成排队、tokenize、prefill、调度等待四段，看是哪一段涨。排队涨说明流量突增或实例不足；prefill 变长说明输入变长、prefix 命中率下降、或长请求挤占了 chunked prefill 的预算；调度等待涨看是否频繁抢占、KV 池接近满。再看 CPU 侧 tokenize 与调度是否成瓶颈、是否有重试风暴。最后用 trace 按请求还原时间线，定位到具体实例或具体请求类型。
 
@@ -2442,7 +2442,7 @@ if __name__ == "__main__":
 
 ### Q131. 【必考】推理服务 OOM 怎么定位？
 
-**记忆点：** OOM 定位：区分权重、KV、激活、碎片与缓存；查 gpu_memory_utilization、max_num_seqs、max_model_len 与块泄漏。
+> *记忆点：OOM 定位：区分权重、KV、激活、碎片与缓存；查 gpu_memory_utilization、max_num_seqs、max_model_len 与块泄漏。*
 
 **答：** 先分启动阶段还是运行阶段。启动 OOM：gpu_memory_utilization 过高、TP 不足、CUDA Graph 桶太多、权重加 KV 池超出显存。运行 OOM：KV 池耗尽且抢占失败、prefix 缓存不释放、max_model_len 设得过大、长请求突增、prefill 临时激活峰值。查 memory_summary、KV 块使用率与碎片率、请求长度分布。缓解：降 max_num_seqs 与 max_num_batched_tokens、限制 max_model_len、开 chunked prefill、调低 gpu_memory_utilization 留余量。
 
@@ -2455,7 +2455,7 @@ if __name__ == "__main__":
 
 ### Q132. 【必考】NCCL hang 或超时怎么查？
 
-**记忆点：** NCCL 超时：先看是否单卡掉线或网络降速，抓 NCCL_DEBUG=INFO 与拓扑，查 IB 计数器与 rank 心跳，最后才怀疑代码。
+> *记忆点：NCCL 超时：先看是否单卡掉线或网络降速，抓 NCCL_DEBUG=INFO 与拓扑，查 IB 计数器与 rank 心跳，最后才怀疑代码。*
 
 **答：** ① 看各 rank 日志最后一行，确认是卡在计算、数据加载还是集合通信。② 用 NCCL_DEBUG=INFO 看卡在哪个集合通信与哪个 channel。③ 查链路：IB 速率与误码计数、是否跨 rail、网卡是否掉线。④ 查 GPU：ECC、XID、掉卡。⑤ 查重叠逻辑：通信与计算重叠引入的 event 顺序、stream 依赖死锁。⑥ 看超时设置是否过短。定位后隔离复测，不要直接盲目重启掩盖根因。
 
@@ -2468,7 +2468,7 @@ if __name__ == "__main__":
 
 ### Q133. 【必考】loss spike 或 NaN 的排查流程？
 
-**记忆点：** loss spike：先看单步尖峰还是持续发散；查 lr/scale、脏数据（长度、异常样本）、梯度范数、通信错位（某 rank 数据不同）。
+> *记忆点：loss spike：先看单步尖峰还是持续发散；查 lr/scale、脏数据（长度、异常样本）、梯度范数、通信错位（某 rank 数据不同）。*
 
 **答：** ① 定性：固定同一份数据子集重跑，仍复现是数值或系统问题，换数据消失是数据问题；再换 seed、换分片对照。② 看 grad norm、逐层梯度、attention logits 范围。③ 看数值路径：loss scale 是否频繁回退、FP8 scale 是否异常、是否有溢出。④ 看数据：脏样本、超长序列、重复样本。⑤ 看系统：checkpoint 恢复后 optimizer state 与 step 是否一致、某 rank 数据是否错位、扩缩容后 batch 是否变化。⑥ 缓解：grad clip、z-loss、QK-norm、跳过坏数据、回滚到 spike 前。
 
@@ -2728,7 +2728,7 @@ ai-infra-interview-guide/
 ```markdown
 ### Qxxx. 【必考|高频|进阶|加分】题干
 
-**记忆点：** 一句话结论（必考题必填）
+> *记忆点：一句话结论（必考题必填）*
 
 **答：** 答案要点（含关键数字与公式）
 
