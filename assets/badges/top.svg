@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="68" height="18" viewBox="0 0 68 18" role="img" aria-label="回到开头">
+<svg xmlns="http://www.w3.org/2000/svg" width="46" height="18" viewBox="0 0 46 18" role="img" aria-label="回顶">
 <style>@media (prefers-color-scheme: dark){ .bg{fill:#21262D;stroke:#3D444D;} .tx{fill:#9198A1;} .st{stroke:#9198A1;} }</style>
-<rect class="bg" x="0.5" y="0.5" width="67" height="17" rx="8.5" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1"/>
-<path class="st" d="M10.2 11.4 L10.2 6.6 M7.7 9.1 L10.2 6.6 L12.7 9.1" fill="none" stroke="#57606A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="tx" x="39.4" y="12.7" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;Noto Sans SC&quot;, &quot;PingFang SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif" font-size="10" font-weight="500" fill="#57606A">回到开头</text>
+<rect class="bg" x="0.5" y="0.5" width="45" height="17" rx="8.5" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1"/>
+<path class="st" d="M9.6 11.4 L9.6 6.6 M7.1 9.1 L9.6 6.6 L12.1 9.1" fill="none" stroke="#57606A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="tx" x="28.8" y="12.7" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;Noto Sans SC&quot;, &quot;PingFang SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif" font-size="10" font-weight="500" fill="#57606A">回顶</text>
 </svg>
