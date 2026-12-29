@@ -25,9 +25,7 @@ Beyond the 150 Q&A, the top of [README.md](README.md) carries these study aids:
 | Section | What it gives you | Anchor |
 |---|---|---|
 | Knowledge map | 4-layer map of the 14 topics (SVG, light/dark aware) | `README.md#map` |
-| Topic index | All 14 topics with question ranges, counts and must-know counts | `README.md#toc` |
-| Tags | What 必考 / 高频 / 进阶 / 加分 mean and how many of each | `README.md#tags` |
-| 40 must-know quick list | The 40 must-know questions as a jump list | `README.md#mustknow` |
+| Topic index | All 14 topics, each with every question as a jump link (150 links) | `README.md#toc` |
 
 **Question format:** each question is a `###` heading, then `**记忆点：**` (memory hook, must-know only), then `**答：**` (answer), then one or two follow-ups written as `<kbd>追问</kbd> **question**` with the answer right below it.
 
