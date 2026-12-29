@@ -21,8 +21,8 @@
 
 <p><b>① 算得清</b> <a href="#s1">显存与计算量估算</a> · <a href="#s2">并行与分布式训练</a><br>
 <b>② 跑得动</b> <a href="#s3">推理基础与指标</a> · <a href="#s4">KV Cache 优化</a> · <a href="#s5">推理引擎与调度</a> · <a href="#s6">量化与低精度</a><br>
-<b>③ 撑得住</b> <a href="#s7">MoE 与长上下文</a> · <a href="#s8">通信、网络与集群</a> · <a href="#s9">Kernel 性能调优</a> · <a href="#s10">前沿热点</a><br>
-<b>④ 拉开差距</b> <a href="#s11">手撕代码</a> · <a href="#s12">系统设计</a> · <a href="#s13">排查 Case</a> · <a href="#s14">数据与训练工程</a></p>
+<b>③ 撑得住</b> <a href="#s7">MoE 与长上下文</a> · <a href="#s8">通信、网络与集群</a> · <a href="#s9">Kernel 性能调优</a><br>
+<b>④ 拉开差距</b> <a href="#s10">前沿热点</a> · <a href="#s11">手撕代码</a> · <a href="#s12">系统设计</a> · <a href="#s13">排查 Case</a> · <a href="#s14">数据与训练工程</a></p>
 
 <a id="toc"></a>
 
