@@ -1,22 +1,20 @@
 # AI Infra 面试指南 · 150 问（2026 版）
 
-**简体中文** · [English summary](README.en.md)
-
 ![questions](https://img.shields.io/badge/questions-150-blue) ![topics](https://img.shields.io/badge/topics-14-green) ![tags](https://img.shields.io/badge/必考-40-red) ![tags](https://img.shields.io/badge/高频-73-orange) ![tags](https://img.shields.io/badge/进阶-27-yellow) ![tags](https://img.shields.io/badge/加分-10-purple) ![python](https://img.shields.io/badge/python-3.9%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 <a id="map"></a>
 
 ## 面试知识地图
 
-一张图看清 150 题的骨架：先「算得清」容量与并行，再「跑得动」推理链路，然后「撑得住」模型规模与集群，最后落到面试真正拉开差距的实战题。四层自上而下是依赖顺序；层标题是这一层的题量与必考合计，卡片里是各专题的题号区间、题量与必考题数。
+四层自上而下，逐层递进：**算得清 → 跑得动 → 撑得住 → 拉开差距**。层上标注本层题量与必考数，卡片为专题、题号区间与题量。
 
-![面试知识地图：150 题 / 14 专题 / 四层结构](assets/knowledge-map.svg)
+<img src="assets/knowledge-map.svg" alt="面试知识地图：150 题 / 14 专题 / 四层结构" width="100%">
 
 <a id="toc"></a>
 
 ## 目录
 
-1. [一、显存与计算量估算](#s1)
+- [一、显存与计算量估算](#s1)
     - [Q1. 【必考】70B 模型全参数训练需要多少显存？ZeRO-1/2/3 各能省到多少？](#q1)
     - [Q2. 【必考】训练 70B 模型、1T token 需要多少 FLOPs？用 1000 张 H100 要多久？](#q2)
     - [Q3. 【必考】KV Cache 显存怎么算？70B、GQA 8 组、128 维、80 层、BF16，32K 上下文占多少？](#q3)
@@ -26,8 +24,7 @@
     - [Q7. 【高频】激活显存怎么估？为什么它随 batch 和序列长度增长得这么快？](#q7)
     - [Q8. 【进阶】一个 8 卡节点、每卡 80GB，用 ZeRO-3 加激活重计算最多能训多大 dense 模型？](#q8)
     - [Q9. 【必考】MFU 怎么算？为什么常见只有 35%–50%？](#q9)
-
-2. [二、并行策略与分布式训练](#s2)
+- [二、并行策略与分布式训练](#s2)
     - [Q10. 【必考】DP、TP、PP、ZeRO 各切什么、通信什么、适合什么规模？](#q10)
     - [Q11. 【必考】TP 的列并行与行并行怎么切？为什么每层需要 2 次 all-reduce？](#q11)
     - [Q12. 【进阶】SP（序列并行）与 CP（上下文并行）有什么区别？Megatron 的 SP 到底省了什么？](#q12)
@@ -39,8 +36,7 @@
     - [Q18. 【高频】MoE 训练的并行怎么组织？为什么需要 EP 加 all-to-all？](#q18)
     - [Q19. 【进阶】3D 并行的 rank 排布原则？给一个 1024 卡训 400B 模型的方案。](#q19)
     - [Q20. 【加分】DualPipe、zero-bubble 这些新流水线调度解决了什么？为什么 2025 年后又火了？](#q20)
-
-3. [三、推理基础与指标](#s3)
+- [三、推理基础与指标](#s3)
     - [Q21. 【必考】prefill 与 decode 的计算特性差异？为什么一个 compute-bound、一个 memory-bound？](#q21)
     - [Q22. 【必考】TTFT、TPOT、ITL、throughput、goodput 的定义与关系？](#q22)
     - [Q23. 【必考】PagedAttention 解决什么问题？block table 怎么工作？](#q23)
@@ -50,8 +46,7 @@
     - [Q27. 【高频】推理吞吐与延迟怎么权衡？给定 SLO 怎么选 batch？](#q27)
     - [Q28. 【高频】推理引擎的调度器做什么？chunked prefill 解决什么问题？](#q28)
     - [Q29. 【进阶】如何给推理服务做压测与容量规划？](#q29)
-
-4. [四、KV Cache 与注意力优化](#s4)
+- [四、KV Cache 与注意力优化](#s4)
     - [Q30. 【必考】MHA、MQA、GQA、MLA 的区别？各自 KV Cache 大小怎么比？](#q30)
     - [Q31. 【必考】FlashAttention 为什么快？online softmax 怎么推导？](#q31)
     - [Q32. 【高频】FlashAttention-2 与 FlashAttention-3 的改进点？](#q32)
@@ -63,8 +58,7 @@
     - [Q38. 【进阶】长上下文训练中 Ring Attention、Ulysses、CP 怎么选？](#q38)
     - [Q39. 【进阶】KV Cache 的 offload 与分层缓存（GPU→CPU→SSD）怎么做？LMCache 这类方案解决什么问题？](#q39)
     - [Q40. 【加分】Attention sink 是什么？为什么长上下文里 KV 驱逐（eviction）会掉点，StreamingLLM 怎么解决？](#q40)
-
-5. [五、推理引擎与调度](#s5)
+- [五、推理引擎与调度](#s5)
     - [Q41. 【必考】vLLM 由哪些模块组成？一个请求从进入到返回经历什么？](#q41)
     - [Q42. 【必考】continuous batching 在引擎里如何实现？调度每一步做什么？](#q42)
     - [Q43. 【高频】preemption（抢占）是什么？recompute 与 swap 怎么选？](#q43)
@@ -77,8 +71,7 @@
     - [Q50. 【进阶】如何评估推理引擎性能？有哪些坑？](#q50)
     - [Q51. 【进阶】PD 分离里 KV 怎么从 Prefill 节点传到 Decode 节点？带宽怎么估？](#q51)
     - [Q52. 【加分】推理引擎里的 overlap scheduling（计算与调度重叠）是什么？为什么 vLLM V1 和 SGLang 都强调它？](#q52)
-
-6. [六、量化与低精度](#s6)
+- [六、量化与低精度](#s6)
     - [Q53. 【必考】量化有哪些路线？PTQ 与 QAT 的区别？](#q53)
     - [Q54. 【必考】GPTQ 与 AWQ 的原理区别？](#q54)
     - [Q55. 【必考】SmoothQuant 解决什么问题？](#q55)
@@ -89,8 +82,7 @@
     - [Q60. 【进阶】蒸馏与量化是什么关系？能否叠加？](#q60)
     - [Q61. 【高频】如何做量化模型的精度回归评测？](#q61)
     - [Q62. 【加分】量化 kernel 为什么对 group size、打包格式这么敏感？Marlin、CUTLASS、Triton 怎么选？](#q62)
-
-7. [七、MoE、稀疏与长上下文](#s7)
+- [七、MoE、稀疏与长上下文](#s7)
     - [Q63. 【必考】MoE 的基本结构？总参数量与激活参数量的关系？](#q63)
     - [Q64. 【必考】MoE 的负载均衡怎么做？aux loss 与 aux-loss-free 的区别？](#q64)
     - [Q65. 【高频】MoE 的 all-to-all 通信量怎么算？如何优化？](#q65)
@@ -103,8 +95,7 @@
     - [Q72. 【高频】长上下文推理的工程优化组合拳是什么？](#q72)
     - [Q73. 【进阶】推理侧的 MoE 负载均衡怎么做？EPLB 与冗余专家是什么？](#q73)
     - [Q74. 【加分】MoE 推理的 grouped GEMM、token permute / unpermute 是怎么做的？为什么它决定 MoE 推理性能？](#q74)
-
-8. [八、通信、网络与集群](#s8)
+- [八、通信、网络与集群](#s8)
     - [Q75. 【必考】All-Reduce、All-Gather、Reduce-Scatter、All-to-All 分别用在哪？](#q75)
     - [Q76. 【必考】Ring 与 Tree All-Reduce 的差异？NCCL 怎么选？](#q76)
     - [Q77. 【高频】NVLink、NVSwitch、InfiniBand、RoCE 的区别与定位？](#q77)
@@ -116,8 +107,7 @@
     - [Q83. 【高频】多机训练变慢怎么排查（straggler、网络、存储）？](#q83)
     - [Q84. 【高频】checkpoint 保存与恢复如何优化？](#q84)
     - [Q85. 【高频】千卡训练的常见故障与容错机制？](#q85)
-
-9. [九、Kernel 与 GPU 性能调优](#s9)
+- [九、Kernel 与 GPU 性能调优](#s9)
     - [Q86. 【必考】一个 CUDA kernel 的优化流程是什么？](#q86)
     - [Q87. 【必考】warp divergence、bank conflict、register spill 是什么？怎么解决？](#q87)
     - [Q88. 【高频】为什么 GEMM 要用 tensor core？MMA 的 tile 与 warp 怎么组织？](#q88)
@@ -129,8 +119,7 @@
     - [Q94. 【进阶】persistent kernel 与 warp specialization 是什么？](#q94)
     - [Q95. 【高频】torch.compile 与 Triton 在 LLM 中怎么用？有哪些坑？](#q95)
     - [Q96. 【加分】Hopper/Blackwell 的 TMA、wgmma/tcgen05、cluster 是什么？写 kernel 时怎么用？](#q96)
-
-10. [十、前沿热点与工程实践](#s10)
+- [十、前沿热点与工程实践](#s10)
     - [Q97. 【必考】PD 分离是什么？为什么火？有哪些实现？](#q97)
     - [Q98. 【高频】RLHF 与 GRPO 的 infra 架构是什么？](#q98)
     - [Q99. 【高频】GRPO 与 PPO 训练中的系统难点？](#q99)
@@ -142,8 +131,7 @@
     - [Q105. 【高频】如何系统准备 AI Infra 面试？推荐的学习路径与资料？](#q105)
     - [Q106. 【加分】视频生成 / DiT 模型的训练与推理 infra 有什么特点？和 LLM 的差别在哪？](#q106)
     - [Q107. 【加分】Agent 沙箱与代码执行环境（Firecracker、gVisor、E2B）在 infra 上怎么设计？为什么 Agentic RL 需要它？](#q107)
-
-11. [十一、手撕代码](#s11)
+- [十一、手撕代码](#s11)
     - [Q108. 【必考】手写带因果 mask 的 Multi-Head Attention。](#q108)
     - [Q109. 【必考】手写数值稳定的 softmax，并解释为什么要减最大值。](#q109)
     - [Q110. 【高频】手写 GQA（分组 KV 共享）的 attention，KV 头如何映射到 Q 头。](#q110)
@@ -156,8 +144,7 @@
     - [Q117. 【高频】手写 CUDA softmax（one warp per row 版）。](#q117)
     - [Q118. 【高频】手写 C++ 无锁 SPSC ring buffer。](#q118)
     - [Q119. 【高频】手写 LoRA 层（含合并到基座权重）。](#q119)
-
-12. [十二、系统设计](#s12)
+- [十二、系统设计](#s12)
     - [Q120. 【必考】设计一个支持多租户的在线推理服务。](#q120)
     - [Q121. 【高频】设计 PD 分离的推理集群。](#q121)
     - [Q122. 【高频】设计前缀缓存感知的路由与调度。](#q122)
@@ -167,8 +154,7 @@
     - [Q126. 【高频】设计一个 Agent 推理服务。](#q126)
     - [Q127. 【加分】设计一个支持 100 万 token 上下文的推理服务。](#q127)
     - [Q128. 【进阶】设计一个跨集群的推理容量调度与弹性伸缩系统。](#q128)
-
-13. [十三、排查 Case](#s13)
+- [十三、排查 Case](#s13)
     - [Q129. 【必考】训练吞吐突然掉了 30%，怎么排查？](#q129)
     - [Q130. 【必考】线上 TTFT 抖动、P99 飙升怎么查？](#q130)
     - [Q131. 【必考】推理服务 OOM 怎么定位？](#q131)
@@ -180,8 +166,7 @@
     - [Q137. 【高频】投机解码上线后反而变慢怎么查？](#q137)
     - [Q138. 【高频】GPU 掉卡、Xid 报错、ECC 错误怎么排查与止损？](#q138)
     - [Q139. 【高频】训练 loss 正常但评测指标明显掉点，怎么排查是不是数据或流程问题？](#q139)
-
-14. [十四、数据与训练工程](#s14)
+- [十四、数据与训练工程](#s14)
     - [Q140. 【高频】sequence packing 怎么做？attention mask 与 position id 怎么处理？](#q140)
     - [Q141. 【高频】DataLoader 成为瓶颈怎么定位与优化？](#q141)
     - [Q142. 【高频】SFT 的 loss mask 与多轮对话数据怎么组织？](#q142)
@@ -193,7 +178,6 @@
     - [Q148. 【进阶】多模态训练的数据与 infra 有什么特点？](#q148)
     - [Q149. 【高频】RL 训练（GRPO/PPO）的数据组织与 rollout 管理有哪些坑？](#q149)
     - [Q150. 【进阶】合成数据与数据清洗 pipeline 如何工程化？怎么防止模型塌缩？](#q150)
-
 ---
 
 <a id="s1"></a>
@@ -2723,7 +2707,6 @@ if __name__ == "__main__":
 ```
 ai-infra-interview-guide/
 ├── README.md          # 150 题正文 + 知识地图 + 速查（本文件）
-├── README.en.md       # English summary
 ├── assets/            # 知识地图（SVG，浅色/深色自适应）
 ├── code/              # 12 段手撕代码 + 自测（9 段 Python 可直接跑）
 ├── CONTRIBUTING.md    # 题目格式与 PR 约定
