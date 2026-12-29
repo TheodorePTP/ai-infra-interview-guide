@@ -18,6 +18,21 @@ Each question follows the same structure:
 - **Coding (12 Q)** — runnable code + self-test + complexity notes.
 - **Debugging cases (11 Q)** — the part most question banks are missing.
 
+## What else is in the README (Chinese)
+
+Beyond the 150 Q&A, the top of [README.md](README.md) carries a set of study aids:
+
+| Section | What it gives you | Anchor |
+|---|---|---|
+| Knowledge map | 4-layer mermaid map of the 14 topics + a diagram of one question's structure | `README.md#map` |
+| How to use / by role | Three study routes (1-day sprint → 3-week deep dive) and which topics to drill per role | `README.md#howto` · `#role` |
+| 40 must-know quick list | The 40 must-know questions as a jump list | `README.md#mustknow` |
+| 40 memory hooks | One-line takeaway per must-know question — the 1-hour-before-interview cram sheet | `README.md#memo40` |
+| Answer templates | Skeletons for the four question types: estimation / comparison / debugging / system design | `README.md#template` |
+| Formula cheat sheet | 18 formulas and numbers (16 B/param, 6ND, KV cache, roofline 295 FLOPs/Byte, MLA 576 dims, …) with links to the source question | `README.md#formula` |
+
+**Question format:** each question is a `###` heading, then `**记忆点：**` (memory hook, must-know only), then `**答：**` (answer), then one or two follow-ups written as `<kbd>追问</kbd> **question**` with the answer right below it.
+
 ## Topics
 
 | # | Topic | Questions | Must-know |
@@ -72,11 +87,10 @@ python code/mha.py        # runs the self-test, prints "mha ok"
 
 ## How to use it
 
-1. **Sprint (1–2 days):** read the 40 must-know questions with their memory hooks.
-2. **Full pass:** go topic by topic — cover the key points, answer the follow-up yourself, then read the answer.
-3. **Coding round:** run every file in `code/`, then read the "pitfalls + complexity & tests" notes under each snippet.
-4. **System design round:** write your own capacity estimation first, then compare with the four-part answer.
-5. **One hour before the interview:** review tags, memory hooks and topic titles only.
+1. **Sprint (1–2 days):** the 40 must-know questions + the 40 memory hooks.
+2. **Full pass (1–2 weeks):** go topic by topic — cover the key points, answer the follow-up yourself, then read the answer.
+3. **Deep dive (3–4 weeks):** write your own capacity estimation for the 9 system-design questions, run all 12 coding files, memorise the debugging trees.
+4. **One hour before the interview:** read only the 40 memory hooks and the formula cheat sheet.
 
 ## Contributing & License
 
