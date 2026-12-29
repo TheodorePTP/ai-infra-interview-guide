@@ -20,7 +20,7 @@
 
 ### 字标
 
-- README 顶部新增字标（wordmark）「AI INFRA / INTERVIEW GUIDE」：按参考图逐字重建为手绘 SVG，`assets/logo-light.svg`（深色字 + 蓝点）与 `assets/logo-dark.svg`（白字 + 蓝点）各一版，用 `<picture>` + `prefers-color-scheme` 随外观切换（GitHub 会保留该结构并渲染为 `themed-picture`），`width="520"` 居中，上下各留一行空行（`<br>`）。
+- README 顶部新增字标（wordmark）「AI INFRA / INTERVIEW GUIDE」：按参考图逐字重建为手绘 SVG，`assets/logo-light.svg`（深色字 + 蓝点）与 `assets/logo-dark.svg`（白字 + 蓝点）各一版，用 `<picture>` + `prefers-color-scheme` 随外观切换（GitHub 会保留该结构并渲染为 `themed-picture`），`width="440"` 居中，上下各留一行空行（`<br>`）。
 - 字标全部用几何路径（圆角矩形环、相切圆弧、斜切端点）而非字体，副标 14 个字母逐个按参考图半高宽定笔画粗细与字距；每个字母都是单一闭合轮廓（R 竖 + 碗 + 内孔一笔画完、G 开口直接做进外轮廓、副标 N / E / T 单多边形、W 四斜笔仅底部叠合），不留叠压缝、探出毛刺与发丝线；「仓库结构」同步列出。
 
 ### 导航与布局
