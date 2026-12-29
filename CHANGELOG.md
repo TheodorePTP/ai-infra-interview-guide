@@ -1,5 +1,7 @@
 # 更新日志
 
+> 版本记录：[v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+
 ## v1.0 — 2026-12-29
 
 首个公开版本：**150 题 / 14 个专题**。
@@ -21,4 +23,6 @@
 ### 工程
 
 - README 含目录锚点、标签徽章、必考 40 题速查、代码清单。
+- README 顶部新增 mermaid「面试知识地图」：① 算得清（容量与并行）→ ② 跑得动（推理链路）→ ③ 撑得住（模型规模与集群）→ ④ 拉开差距（实战），串起 14 个专题。
+- 新增 `README.en.md` 英文摘要（专题表、代码表、用法、贡献与协议），与中文 README 顶部互相跳转。
 - 新增 MIT LICENSE、CONTRIBUTING、Issue / PR 模板。

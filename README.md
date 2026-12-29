@@ -1,9 +1,44 @@
 # AI Infra 面试指南 · 150 问（2026 版）
 
+**简体中文** · [English summary](README.en.md)
+
 ![questions](https://img.shields.io/badge/questions-150-blue) ![topics](https://img.shields.io/badge/topics-14-green) ![tags](https://img.shields.io/badge/必考-40-red) ![tags](https://img.shields.io/badge/高频-73-orange) ![tags](https://img.shields.io/badge/进阶-27-yellow) ![tags](https://img.shields.io/badge/加分-10-purple) ![python](https://img.shields.io/badge/python-3.9%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 > 面向大模型基础设施（训练 / 推理 / 算子 / 集群 / 数据工程）岗位的面试指南：**150 题、14 个专题**，按「面试出现频率 × 2025–2026 技术热度」分配题量。
 > 每题结构：**重要度标签 → 一句话记忆点（必考）→ 答案要点 → 面试追问 → 追答**；系统设计统一「容量估算 → 架构 → 关键取舍 → 2 个追问」；手撕代码附**可运行代码 + 自测 + 复杂度**。
+
+## 面试知识地图
+
+一张图看清 150 题的骨架：先「算得清」容量与并行，再「跑得动」推理链路，然后「撑得住」模型规模与集群，最后落到面试真正拉开差距的实战题。
+
+```mermaid
+flowchart TB
+    subgraph L1["① 算得清 · 容量与并行"]
+        A1["显存与计算量估算<br/>Q1–Q9 · 9 题"]
+        A2["并行策略与分布式训练<br/>Q10–Q20 · 11 题"]
+    end
+    subgraph L2["② 跑得动 · 推理链路"]
+        B1["推理基础与指标<br/>Q21–Q29 · 9 题"]
+        B2["KV Cache 与注意力优化<br/>Q30–Q40 · 11 题"]
+        B3["推理引擎与调度<br/>Q41–Q52 · 12 题"]
+        B4["量化与低精度<br/>Q53–Q62 · 10 题"]
+    end
+    subgraph L3["③ 撑得住 · 模型规模与集群"]
+        C1["MoE、稀疏与长上下文<br/>Q63–Q74 · 12 题"]
+        C2["通信、网络与集群<br/>Q75–Q85 · 11 题"]
+        C3["Kernel 与 GPU 性能调优<br/>Q86–Q96 · 11 题"]
+    end
+    subgraph L4["④ 拉开差距 · 实战"]
+        D1["前沿热点与工程实践<br/>Q97–Q107 · 11 题"]
+        D2["手撕代码<br/>Q108–Q119 · 12 题"]
+        D3["系统设计<br/>Q120–Q128 · 9 题"]
+        D4["排查 Case<br/>Q129–Q139 · 11 题"]
+        D5["数据与训练工程<br/>Q140–Q150 · 11 题"]
+    end
+    L1 --> L2 --> L3 --> L4
+```
+
+**读法**：`① → ④` 是依赖顺序 —— 不会估显存就看不懂并行怎么切，不懂并行就说不清通信瓶颈；②③ 是同一套硬件约束下的两条主线（延迟/吞吐 与 规模/效率），④ 是把前面全部串起来回答「给你一个需求，怎么设计」的题。带 **必考** 标签的 40 题请优先过一遍，见 [必考 40 题速查](#必考-40-题速查)。
 
 ## 为什么是这份
 
