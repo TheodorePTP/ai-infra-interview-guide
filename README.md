@@ -1,4 +1,8 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo-light.svg" alt="AI Infra Interview Guide" width="680"></picture></p>
+<br>
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo-light.svg" alt="AI Infra Interview Guide" width="520"></picture></p>
+
+<br>
 
 # AI Infra 面试指南 · 150 问（2027 版）
 
