@@ -1,8 +1,8 @@
 <br>
 
 <p align="center">
-  <a href="assets/logo-light.svg#gh-light-mode-only"><img src="assets/logo-light.svg#gh-light-mode-only" alt="AI Infra Interview Guide" width="440"></a>
-  <a href="assets/logo-dark.svg#gh-dark-mode-only"><img src="assets/logo-dark.svg#gh-dark-mode-only" alt="AI Infra Interview Guide" width="440"></a>
+  <a href="assets/logo-light.svg#gh-light-mode-only"><img src="assets/logo-light.svg#gh-light-mode-only" alt="AI Infra Interview Guide" width="360"></a>
+  <a href="assets/logo-dark.svg#gh-dark-mode-only"><img src="assets/logo-dark.svg#gh-dark-mode-only" alt="AI Infra Interview Guide" width="360"></a>
 </p>
 
 <br>
