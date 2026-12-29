@@ -1,3 +1,5 @@
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo-light.svg" alt="AI Infra Interview Guide" width="680"></picture></p>
+
 # AI Infra 面试指南 · 150 问（2027 版）
 
 ![questions](https://img.shields.io/badge/questions-150-blue) ![topics](https://img.shields.io/badge/topics-14-green) ![tags](https://img.shields.io/badge/必考-40-red) ![tags](https://img.shields.io/badge/高频-73-orange) ![tags](https://img.shields.io/badge/进阶-27-yellow) ![tags](https://img.shields.io/badge/加分-10-purple) ![python](https://img.shields.io/badge/python-3.9%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green)
@@ -2632,7 +2634,7 @@ if __name__ == "__main__":
 ```
 ai-infra-interview-guide/
 ├── README.md          # 150 题正文 + 知识地图 + 目录（本文件）
-├── assets/            # 知识地图（SVG）+ 标签小图（assets/badges/*.svg：追问、小节），均浅色/深色自适应
+├── assets/            # 字标（logo-dark/light.svg）+ 知识地图 + 标签小图（badges/*.svg），均浅色/深色自适应
 ├── code/              # 12 段手撕代码 + 自测（9 段 Python 可直接跑）
 ├── CONTRIBUTING.md    # 题目格式与 PR 约定
 ├── CHANGELOG.md       # 版本记录

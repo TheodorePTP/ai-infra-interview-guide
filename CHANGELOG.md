@@ -18,6 +18,11 @@
 - 14 个专题标题下各加一行斜体导语：写明该专题核心考点 + 先刷哪几题。
 - README「参与贡献」与 CONTRIBUTING 的题目格式模板同步更新为新版式。
 
+### 字标
+
+- README 顶部新增字标（wordmark）「AI INFRA / INTERVIEW GUIDE」：按参考图逐字重建为手绘 SVG，`assets/logo-light.svg`（深色字 + 蓝点）与 `assets/logo-dark.svg`（白字 + 蓝点）各一版，用 `<picture>` + `prefers-color-scheme` 随外观切换（GitHub 会保留该结构并渲染为 `themed-picture`），`width="680"` 居中。
+- 字标全部用几何路径（圆角矩形环、相切圆弧、斜切端点）而非字体，副标 14 个字母逐个按参考图半高宽定笔画粗细与字距；「仓库结构」同步列出。
+
 ### 导航与布局
 
 - 顶部阅读动线精简为：知识地图 → 目录（含全部 150 题可点击索引）→ 正文。
