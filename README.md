@@ -231,7 +231,7 @@
 **答：** KV 显存 $= 2 \times \text{layers} \times H_{\text{kv}} \times d_{\text{head}} \times \text{seq} \times \text{batch} \times \text{bytes}$（前导 2 为 K 和 V）。代入： $2 \times 80 \times 8 \times 128 \times 32768 \times 2\ \text{B} \approx 10.7\ \text{GB}$/请求，每 token 约 $0.31\ \text{MB}$。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **换成 MLA（latent 512 + RoPE 64）是多少？**  
-**答：** MLA 每 token 每层只存 512 维 latent 加 64 维 RoPE 键，共 576 个元素： $576 \times 80 \times 2\ \text{B} \approx 90\ \text{KB}$/token，32K 约 2.9GB，约为 GQA 8 组（10.7GB）的 $1/3.7$、MHA（32768 元素/token/层）的 $1/57$。
+**答：** MLA 每 token 每层只存 512 维 latent 加 64 维 RoPE 键，共 576 个元素： $576 \times 80 \times 2\ \text{B} \approx 90\ \text{KB}$/token，32K 约 3.0GB，约为 GQA 8 组（10.7GB）的 $1/3.6$、MHA（32768 元素/token/层）的 $1/57$。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -293,7 +293,7 @@
 
 ### Q8. 【进阶】一个 8 卡节点、每卡 80GB，用 ZeRO-3 加激活重计算最多能训多大 dense 模型？
 
-**答：** ZeRO-3 下每参数静态状态 $16\ \text{B} \div 8 = 2\ \text{B}$； $8 \times 72\ \text{GB}$ 可用约 576GB，扣除激活、通信缓冲与碎片后按 400GB 算，理论约 200B 参数，实际 70B–130B 更现实。
+**答：** ZeRO-3 下每参数静态状态 $16\ \text{B} \div 8 = 2\ \text{B}$；每卡 80GB 先扣掉约 8GB 的 CUDA context、通信缓冲等运行时开销，按 72GB 可用估， $8 \times 72\ \text{GB} \approx 576\ \text{GB}$，再扣除激活与碎片后按 400GB 算，理论约 200B 参数，实际 70B–130B 更现实。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **为什么 8 卡 ZeRO-3 训大模型常卡在通信？**  
 **答：** ZeRO-3 每层前向要 all-gather 全部参数、反向再 all-gather 一次并 reduce-scatter 梯度，通信量约 3 倍参数量；8 卡虽在 NVLink 域内，但小 batch 时每层计算时间很短，通信占比高且位于关键路径无法隐藏，MFU 明显下降，通常要靠增大 batch 或 HSDP 缓解。
@@ -338,8 +338,8 @@
 
 **答：** MLP 第一层按输出维列切，各卡得到部分激活；第二层按输入维行切，各卡得到部分和，需要一次 all-reduce 求和。Attention 的 QKV 投影按头列切，输出投影行切，同样一次 all-reduce。因此每个 Transformer block 共 2 次 all-reduce。
 
-<sub>![追问](assets/badges/follow.svg)</sub> **Megatron 的序列并行省了什么？**  
-**答：** 序列并行把 LayerNorm、Dropout 等 TP 区域外的激活沿序列维切分，使这部分激活显存降为 $1/\text{TP}$；同时把 all-reduce 改成 all-gather 加 reduce-scatter，通信总量不变但激活峰值明显下降，长序列训练更省显存。
+<sub>![追问](assets/badges/follow.svg)</sub> **TP 为什么通常限制在单机 8 卡内？**  
+**答：** 每层 2 次 all-reduce 都在关键路径上，对延迟与带宽极其敏感；机内 NVLink 单向约 450GB/s、延迟微秒级，跨机 IB 400G 单向只有约 50GB/s 且延迟高一个量级，TP 跨机后通信很快压过计算、MFU 断崖下跌。所以 TP 一般不超过 8 卡（正好一个 NVLink 域），跨机扩展交给 DP、PP 或 CP。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -597,7 +597,7 @@
 
 ### Q30. 【必考】MHA、MQA、GQA、MLA 的区别？各自 KV Cache 大小怎么比？
 
-**答：** MHA 每个头独立 KV；MQA 所有头共享 1 组 KV（KV 降为 $1/n_h$，质量略降）；GQA 分 g 组共享（KV 降为 $g/n_h$，是当前主流折中，常见 8 组）；MLA 把 KV 联合低秩压缩为 latent（512 维）加 RoPE 键（64 维），每 token 每层 576 元素，约为 GQA 8 组的 $1/3.5$、MHA 的 $1/57$，效果接近 MHA。
+**答：** MHA 每个头独立 KV；MQA 所有头共享 1 组 KV（KV 降为 $1/n_h$，质量略降）；GQA 分 g 组共享（KV 降为 $g/n_h$，是当前主流折中，常见 8 组）；MLA 把 KV 联合低秩压缩为 latent（512 维）加 RoPE 键（64 维），每 token 每层 576 元素，约为 GQA 8 组的 $1/3.6$、MHA 的 $1/57$，效果接近 MHA。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **为什么 GQA 能减少 decode 访存？**  
 **答：** decode 每步要读全部 KV，读取量 $= 2 \times \text{layers} \times H_{\text{kv}} \times d_{\text{head}} \times \text{seq} \times \text{bytes}$；GQA 把 KV 头从 $n_h$ 降到 $g$ 组，KV 体积与读取量按 $g/n_h$ 缩小（例如 64 头降到 8 组就是 $1/8$），直接缓解带宽瓶颈。
@@ -636,13 +636,13 @@
 
 ### Q33. 【加分】FlashMLA 是什么？MLA 的 KV 压缩在 kernel 层面怎么落地？
 
-**答：** MLA 把每层 KV 压成低秩潜向量 c_KV（512 维）加解耦的 RoPE 分量（64 维），推理时把 K 的吸收矩阵并进 Q 的投影（weight absorption），直接对 576 维 latent 做 attention，KV Cache 比 MHA 小一个数量级。难点是头维 576 不是 2 的幂、无法直接套 128 宽的 tensor core tile：FlashMLA 的做法是把 512 与 64 两段分开做 MMA，decode 用 split-KV 并行加专门 reduction，prefill 用 FlashAttention 风格分块 online softmax，并针对 Hopper 的 TMA、wgmma 做双缓冲与 warp 分工，在 H800 上把 decode 的 KV 读取带宽打到数 TB/s 级。
+**答：** MLA 把每层 KV 压成低秩潜向量 $c_{\text{KV}}$（512 维）加解耦的 RoPE 分量（64 维），推理时把 K 的吸收矩阵并进 Q 的投影（weight absorption），直接对 576 维 latent 做 attention，KV Cache 比 MHA 小一个数量级。难点是头维 576 不是 2 的幂、无法直接套 128 宽的 tensor core tile：FlashMLA 的做法是把 512 与 64 两段分开做 MMA，decode 用 split-KV 并行加专门 reduction，prefill 用 FlashAttention 风格分块 online softmax，并针对 Hopper 的 TMA、wgmma 做双缓冲与 warp 分工，在 H800 上把 decode 的 KV 读取带宽打到数 TB/s 级。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **为什么 MLA 推理时可以不物化 K/V？**  
 **答：** 分数 $q \cdot k$ 可写成含 $W_{\text{UK}}$ 的形式，把 $W_{\text{UK}}$ 吸收进 $W_Q$ 后直接用 $q' \cdot c_{\text{KV}}$ 计算，V 同理；只有 RoPE 那 64 维要单独拼回，所以显存里只存 latent，kernel 内按需解压到寄存器与 shared memory。
 
 <sub>![追问 2](assets/badges/follow-2.svg)</sub> **MLA 和 GQA 怎么选？**  
-**答：** GQA 实现简单、kernel 成熟、头数可任意调，但压缩比有限（8 组约为 MHA 的 $1/8$）；MLA 把 KV 压到每 token 每层 576 维（约为 GQA 8 组的 $1/3.5$），效果接近甚至超过 MHA，但要求训练时就采用低秩结构，推理还要配套 weight absorption 与专用 kernel。长上下文与大规模推理更偏 MLA，中小模型与生态兼容优先选 GQA。
+**答：** GQA 实现简单、kernel 成熟、头数可任意调，但压缩比有限（按 128 头算，8 组约为 MHA 的 $1/16$）；MLA 把 KV 压到每 token 每层 576 维（约为 GQA 8 组的 $1/3.6$），效果接近甚至超过 MHA，但要求训练时就采用低秩结构，推理还要配套 weight absorption 与专用 kernel。长上下文与大规模推理更偏 MLA，中小模型与生态兼容优先选 GQA。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -1095,7 +1095,7 @@
 
 ### Q66. 【必考】DeepSeek-V3 的 MLA 是什么？为什么能压缩 KV Cache？
 
-**答：** MLA 把 K、V 联合低秩压缩为 latent c（512 维）加 RoPE 键（64 维）。推理时只缓存 c 与 k_pe，通过矩阵吸收把 W_UK 并入 W_Q、W_UV 并入输出投影，无需还原 K/V。KV Cache 从 $2 \cdot n_h \cdot d_h$ 降到每 token 每层 576 个元素，MHA 为 32768、GQA 8 组为 2048，约为 1/57 与 1/3.5，效果接近 MHA。
+**答：** MLA 把 K、V 联合低秩压缩为 latent $c$（512 维）加 RoPE 键 $k_{\text{pe}}$（64 维）。推理时只缓存 $c$ 与 $k_{\text{pe}}$，通过矩阵吸收把 $W_{\text{UK}}$ 并入 $W_Q$、 $W_{\text{UV}}$ 并入输出投影，无需还原 K/V。KV Cache 从 MHA 的 $2 \cdot n_h \cdot d_h$ 降到每 token 每层 576 个元素：按 128 头 × 128 维算，MHA 为 32768、GQA 8 组为 2048，MLA 约为它们的 $1/57$ 与 $1/3.6$，效果接近 MHA。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **MLA 的代价是什么？**  
 **答：** decode 需要先做 latent 上投影或矩阵吸收后的额外矩阵乘，计算比 GQA 复杂；latent 布局不适配标准 paged attention，需要 FlashMLA 这类专门 kernel；TP 时 latent 需复制或按维度切分，工程复杂度更高。
@@ -1421,7 +1421,7 @@
 
 ### Q90. 【高频】算子融合的收益如何估算？举一个 LLM 中的例子。
 
-**答：** 收益约等于 $(\text{before} - \text{after}) / \text{time}$，带宽受限时近似线性。例：RMSNorm 加残差加量化融合，原本多次读 x、多次写中间结果，融合后读一次写一次；SwiGLU 融合减少中间激活读写；decode 的 QKV 投影融合减少 kernel launch。
+**答：** 访存受限时，融合的收益约等于减少的访存量除以有效带宽： $t_{\text{save}} \approx (\text{mem before} - \text{mem after}) / \text{bandwidth}$，新耗时 $t_{\text{after}} = t_{\text{before}} - t_{\text{save}}$。例：RMSNorm 加残差加量化融合，原本多次读 x、多次写中间结果，融合后读一次写一次；SwiGLU 融合减少中间激活读写；decode 的 QKV 投影融合减少 kernel launch。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **融合的风险是什么？**  
 **答：** 融合后单 kernel 的寄存器与 shared memory 需求上升，occupancy 可能下降；不同算子对 tile 与线程布局的要求不同，强行融合可能降低 tensor core 利用率；还会降低代码复用与可维护性，需要逐个实测收益。
@@ -1587,7 +1587,7 @@
 **答：** MLA 压缩 KV、细粒度 MoE（256 个路由专家加 1 个共享专家，top-8）与 aux-loss-free 负载均衡、FP8 训练与 DeepGEMM、DualPipe 通信计算重叠、DeepEP 低延迟 all-to-all、MTP 多 token 预测，以及 R1 的大规模 RL 训练与推理实践。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **为什么这些创新对社区影响大？**  
-**答：** MLA 把 KV 压到 GQA 的约 1/3.5 且质量不降，FP8 训练与 DeepGEMM 开源可复现，DeepEP 与 DualPipe 解决了 MoE 的通信与流水线气泡，整套方案把 MoE 的训练与推理成本大幅拉低，且论文与代码公开，社区可直接复现与二次开发。
+**答：** MLA 把 KV 压到 GQA 的约 1/3.6 且质量不降，FP8 训练与 DeepGEMM 开源可复现，DeepEP 与 DualPipe 解决了 MoE 的通信与流水线气泡，整套方案把 MoE 的训练与推理成本大幅拉低，且论文与代码公开，社区可直接复现与二次开发。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -2279,7 +2279,7 @@ __global__ void softmax_warp(const float* __restrict__ x, float* __restrict__ y,
 易错点：n 很大时要改成 shared memory 缓存整行或 online softmax（两趟变一趟）；__expf 精度低于 expf，对精度敏感的任务要换；行号可能越界，要加 row 边界判断。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **online softmax 为什么能一趟做完？**  
-**答：** 维护 running max 与 running sum，遇到更大的最大值时把已累加的 sum 乘以 exp(old_max − new_max) 重新缩放，最后再除以总和，和 FlashAttention 的思路一致。
+**答：** 维护 running max 与 running sum，遇到更大的最大值时把已累加的 sum 乘以 $\exp(m_{\text{old}} - m_{\text{new}})$ 重新缩放，最后再除以总和，和 FlashAttention 的思路一致。
 
 **复杂度与测试：** 每行 $O(n)$ 读 $+ O(n)$ 写，无 shared memory；要求 n 不超过 1024（warp 每 lane 最多 32 个元素），更大要改 online softmax。
 
