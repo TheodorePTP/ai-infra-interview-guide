@@ -15,11 +15,12 @@
 - 删除全部 40 条「记忆点」（原题干下 `> *记忆点：一句话结论*` 一行）：与紧随的「答」首句重复、每题多一行打断阅读节奏，恢复「题干 → 答 → 追问」三段式；CONTRIBUTING 与 README 格式模板、约定同步移除该行。
 - 系统设计题 27 处小节标签 `**【架构】**` 改为灰色胶囊 `assets/badges/sec-*.svg`（8 枚，浅灰底 + 灰描边、深色模式换深灰底）：原来 `**答：** **【架构】**` 是同一行两个粗体，粗体层级打架；改后灰色 = 小节、蓝色 = 追问，标签体系统一。
 - 清理 14 处加粗闭合后多出的空格（`** ：` → `**：`），以及表格行尾多余空格。
+- 每题末尾加「回到开头」小按钮（`assets/badges/top.svg`，68×18 胶囊、10px 字号、右对齐，深浅色自适应），点击跳到知识地图（`#map`），共 150 枚；由 `gen_top_badge.py` 生成并插入。
 - README「参与贡献」与 CONTRIBUTING 的题目格式模板同步更新为新版式。
 
 ### 字标
 
-- README 顶部新增字标（wordmark）「AI INFRA / INTERVIEW GUIDE」：按参考图逐字重建为手绘 SVG，`assets/logo-light.svg`（深色字 + 蓝点）与 `assets/logo-dark.svg`（白字 + 蓝点）各一版，`width="440"` 居中，上下各留一行空行（`<br>`）。
+- README 顶部新增字标（wordmark）「AI INFRA / INTERVIEW GUIDE」：按参考图逐字重建为手绘 SVG，`assets/logo-light.svg`（深色字 + 蓝点）与 `assets/logo-dark.svg`（白字 + 蓝点）各一版，`width="400"` 居中，上下各留一行空行（`<br>`）。
 - 深浅切换用 GitHub 的主题标记 `#gh-light-mode-only` / `#gh-dark-mode-only`（两枚 `<a>` 各包一张 `<img>`，fragment 同时留在 `href` 与 `src` 上），由 GitHub 按当前站内主题（含手动切换与「跟随系统」）显隐。早前用的 `<picture>` + `prefers-color-scheme` 只读操作系统外观，在 GitHub 里手动切 Dark 不会换图，故弃用。
 - 字标全部用几何路径（圆角矩形环、相切圆弧、斜切端点）而非字体，副标 14 个字母逐个按参考图半高宽定笔画粗细与字距；每个字母都是单一闭合轮廓（R 竖 + 碗 + 内孔一笔画完、G 开口直接做进外轮廓、副标 N / E / T 单多边形、W 四斜笔仅底部叠合），不留叠压缝、探出毛刺与发丝线；「仓库结构」同步列出。
 
