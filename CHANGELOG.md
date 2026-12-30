@@ -1,6 +1,23 @@
 # 更新日志
 
-> 版本记录：[v1.2](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.2) · [v1.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.1) · [v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+> 版本记录：[v1.3](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.3) · [v1.2](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.2) · [v1.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.1) · [v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+
+## v1.3 — 2026-12-30
+
+逐题「讲透」版：题量、题号、标签分布与版式均不变（仍为 135 题 / 14 专题），把全部 135 题的解答重写为「小白也能读懂」的版本，正文体量从约 12.7 万字扩到约 20.6 万字（+62%）。
+
+### 讲透（全量重写）
+
+- 第一至十、十三、十四章共 115 题全部重写：每题先搭直觉画面（餐厅、图书馆、医院、流水线等类比），再拆成「为什么需要 → 怎么做 → 数字怎么算 → 易错点」，公式逐步代入具体数字（如 KV 显存逐项乘出 10.7GB、all-reduce 逐项算到每层 0.6ms、1M 上下文逐项算到 327GB）。
+- 每题追问由 1 条扩到 2–3 条，且追问本身也按「先讲清为什么，再给结论」重写；追问标签（follow / follow-1 / follow-2）与「回顶」按钮全部保留。
+- 第十一章手撕代码 12 题与第十二章系统设计 8 题保留原代码与架构正文（代码、自测不动），在每题开头补一句「一句话讲清」的通俗导语，降低第一遍阅读门槛。
+- 术语首次出现处补英文与中文解释（prefill / decode、TTFT / TPOT / ITL / goodput、MHA / MQA / GQA / MLA、PTQ / QAT、EP / CP / SP、TMA / WGMMA / tcgen05、PagedAttention、PD 分离等）。
+
+### 校验
+
+- 公式仍为 LaTeX 行内数学，共 432 处；GitHub 渲染接口分块复核 432/432 全部渲染、无残留 `$`、无 `<em>` 误解析、无公式内中文。
+- 结构复核：题号 Q1–Q135 连续、135 个题号锚点、135 枚回顶按钮、14 处章节区间与目录 135 条一致；`<h2>` 21、`<h3>` 135、`<hr>` 137、`<img>` 420。
+- 标签分布复核：必考 40 / 高频 65 / 进阶 20 / 加分 10，与 v1.2 完全一致；知识地图 SVG 与计数无需改动。
 
 ## v1.2 — 2026-12-30
 
