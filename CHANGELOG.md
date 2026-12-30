@@ -1,6 +1,31 @@
 # 更新日志
 
-> 版本记录：[v1.5](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.5) · [v1.4](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.4) · [v1.3](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.3) · [v1.2](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.2) · [v1.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.1) · [v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+> 版本记录：[v1.6](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.6) · [v1.5](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.5) · [v1.4](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.4) · [v1.3](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.3) · [v1.2](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.2) · [v1.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.1) · [v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+
+## v1.6 — 2026-12-31
+
+内容增删改查版：以 AI Infra 专家视角新增 6 道 2026–2027 热点/高价值题（135 → 141 题），改写「热点方向」一题，补齐交叉引用并再次逐题复查。排版风格、14 个专题与章节顺序不变；标签分布为 必考 40 / 高频 69 / 进阶 22 / 加分 10。
+
+### 新增 6 题（插在相关专题的相邻位置，全文顺延重编号）
+
+- Q16【高频】激活重计算（activation checkpointing）怎么选？selective recompute、offload 的收益和代价怎么算？——三档做法（全量 / 选择性 / offload）+ 算例（hidden 8192、80 层、BF16、TP=8：每层约 805MB、合计 64GB、每卡约 8GB；开重计算后合计约 5.4GB、每卡不到 1GB）+ 与 FSDP/ZeRO-3 同用时的坑。
+- Q29【高频】MTP、EAGLE、Medusa 这些「自投机」方法有什么区别？工程落地有哪些坑？——三类方法对比 + 7 个工程坑（树验证与打包、CUDA Graph、KV 回滚、大 batch 收益变负、版本漂移、温度、无偏性）。
+- Q57【进阶】低精度训练怎么从 FP8 走到 FP4？MXFP8 / NVFP4 与 Blackwell 的低精度训练栈是什么？——E4M3/E5M2 分工 → E2M1 与块级微缩放（MXFP8/MXFP4 每 32 元素 E8M0、NVFP4 每 16 元素 E4M3 + per-tensor FP32）、Hadamard 与随机舍入、训练栈现状与工程判断。
+- Q75【进阶】超节点（GB200 NVL72 这类）是什么？scale-up 域变大对并行策略和推理架构有什么影响？——NVL72 规格、EP 放机柜、TP/EP/DP/PP 摆放原则、故障域与拓扑感知调度、功耗与成本。
+- Q100【高频】Agent 长时程任务的上下文与状态管理，对推理 infra 提出什么要求？——前缀复用是生命线、KV 分层与池化、分池隔离与 chunked prefill、异步工具等待、记忆存储、成本可观测。
+- Q126【高频】MoE 训练/推理出现负载不均、专家热点、all-to-all 变慢，怎么排查？——指标 → 常见原因 → 排查顺序 → 修复手段的完整排查表，并点明负载均衡与精度/吞吐的权衡。
+
+### 改写与交叉引用
+
+- 原 Q93 → Q97：标题与正文改写为《2026–2027 年大模型 infra 的热点方向有哪些？》，五个方向更新到 2026 年底并链到新增的 4 道专题题；追问答改为「2026–2027 年仍是绝对热点」。
+- 在 Q4、Q28、Q37、Q54、Q68、Q74 的主答末尾补交叉引用指向新增题；Q54 的 FP4 段补「低精度训练侧见 Q57」。
+
+### 复查与结构同步
+
+- 全文重编号 Q1–Q141：正文 132 处「Qxx」交叉引用统一重映射（其中新增题占 51 处），逐条核对引用目标标题的语义一致性。
+- 141 题连续、141 个题号锚点、141 枚回顶按钮、目录 141 条、14 处章节区间与知识地图（141 题 / 14 专题 / 四层、各层题数与必考数）同步；标题「141 问」、徽章 questions-141 / 必考-40 / 高频-69 / 进阶-22 / 加分-10、尾部仓库结构「141 题正文」同步。
+- 公式复核： `$` 521 对（1042 个）、GitHub 渲染后残留 `$` 0、`<em>` 0、`<h3>` 141；修掉一处全角顿号紧贴 `$` 的写法（ `$t+2$、$t+3$` → `$t+2$ 和第 $t+3$` ）。
+- README 444,477 bytes / 241,969 字符（约 24.2 万字），较 v1.5 增加 6 题、约 1.6 万字。
 
 ## v1.5 — 2026-12-31
 

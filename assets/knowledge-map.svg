@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 410" role="img" aria-labelledby="km-title km-desc">
 <title id="km-title">AI Infra 面试知识地图</title>
-<desc id="km-desc">135 题分 14 个专题、4 层：① 算得清 · 容量与并行，② 跑得动 · 推理链路，③ 撑得住 · 模型规模与集群，④ 拉开差距 · 实战。</desc>
+<desc id="km-desc">141 题分 14 个专题、4 层：① 算得清 · 容量与并行，② 跑得动 · 推理链路，③ 撑得住 · 模型规模与集群，④ 拉开差距 · 实战。</desc>
 <style>
   text { font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, &quot;Noto Sans SC&quot;, &quot;PingFang SC&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei&quot;, sans-serif; }
   .band1 { fill: #F2F6FA; stroke: #D6E1EB; }
@@ -63,56 +63,56 @@
 <text x="34" y="48" font-size="11" font-weight="600" class="tx1">①</text>
 <text x="49" y="48" font-size="15" font-weight="700" class="tx1">算得清</text>
 <text x="34" y="66" font-size="10.5" class="lsub">容量与并行</text>
-<text x="34" y="83" font-size="10" class="ltotal">19 题 · 必考 9</text>
+<text x="34" y="83" font-size="10" class="ltotal">20 题 · 必考 9</text>
 <rect x="186.00" y="28" width="249.00" height="60" rx="8" class="card" stroke-width="1"/>
 <text x="310.50" y="50" text-anchor="middle" font-size="12" font-weight="600" class="cname">显存与计算量估算</text>
 <text x="310.50" y="66" text-anchor="middle" font-size="10" class="cmeta">Q1–Q8</text>
 <text x="310.50" y="80" text-anchor="middle" font-size="10" class="cmeta">8 题 · <tspan font-weight="600" class="acc1">必考 5</tspan></text>
 <rect x="443.00" y="28" width="249.00" height="60" rx="8" class="card" stroke-width="1"/>
 <text x="567.50" y="50" text-anchor="middle" font-size="12" font-weight="600" class="cname">并行与分布式训练</text>
-<text x="567.50" y="66" text-anchor="middle" font-size="10" class="cmeta">Q9–Q19</text>
-<text x="567.50" y="80" text-anchor="middle" font-size="10" class="cmeta">11 题 · <tspan font-weight="600" class="acc1">必考 4</tspan></text>
+<text x="567.50" y="66" text-anchor="middle" font-size="10" class="cmeta">Q9–Q20</text>
+<text x="567.50" y="80" text-anchor="middle" font-size="10" class="cmeta">12 题 · <tspan font-weight="600" class="acc1">必考 4</tspan></text>
 <line x1="360" y1="101.5" x2="360" y2="112.5" class="arrow" stroke-width="1.4" marker-end="url(#ah)"/>
 <rect x="16" y="114" width="688" height="84" rx="12" class="band2" stroke-width="1"/>
 <rect x="16" y="114" width="6" height="84" class="bar2" clip-path="url(#kmclip2)"/>
 <text x="34" y="146" font-size="11" font-weight="600" class="tx2">②</text>
 <text x="49" y="146" font-size="15" font-weight="700" class="tx2">跑得动</text>
 <text x="34" y="164" font-size="10.5" class="lsub">推理链路</text>
-<text x="34" y="181" font-size="10" class="ltotal">35 题 · 必考 13</text>
+<text x="34" y="181" font-size="10" class="ltotal">37 题 · 必考 13</text>
 <rect x="186.00" y="126" width="120.50" height="60" rx="8" class="card" stroke-width="1"/>
 <text x="246.25" y="148" text-anchor="middle" font-size="12" font-weight="600" class="cname">推理基础与指标</text>
-<text x="246.25" y="164" text-anchor="middle" font-size="10" class="cmeta">Q20–Q28</text>
-<text x="246.25" y="178" text-anchor="middle" font-size="10" class="cmeta">9 题 · <tspan font-weight="600" class="acc2">必考 5</tspan></text>
+<text x="246.25" y="164" text-anchor="middle" font-size="10" class="cmeta">Q21–Q30</text>
+<text x="246.25" y="178" text-anchor="middle" font-size="10" class="cmeta">10 题 · <tspan font-weight="600" class="acc2">必考 5</tspan></text>
 <rect x="314.50" y="126" width="120.50" height="60" rx="8" class="card" stroke-width="1"/>
 <text x="374.75" y="148" text-anchor="middle" font-size="12" font-weight="600" class="cname">KV Cache 优化</text>
-<text x="374.75" y="164" text-anchor="middle" font-size="10" class="cmeta">Q29–Q38</text>
+<text x="374.75" y="164" text-anchor="middle" font-size="10" class="cmeta">Q31–Q40</text>
 <text x="374.75" y="178" text-anchor="middle" font-size="10" class="cmeta">10 题 · <tspan font-weight="600" class="acc2">必考 2</tspan></text>
 <rect x="443.00" y="126" width="120.50" height="60" rx="8" class="card" stroke-width="1"/>
 <text x="503.25" y="148" text-anchor="middle" font-size="12" font-weight="600" class="cname">推理引擎与调度</text>
-<text x="503.25" y="164" text-anchor="middle" font-size="10" class="cmeta">Q39–Q47</text>
+<text x="503.25" y="164" text-anchor="middle" font-size="10" class="cmeta">Q41–Q49</text>
 <text x="503.25" y="178" text-anchor="middle" font-size="10" class="cmeta">9 题 · <tspan font-weight="600" class="acc2">必考 2</tspan></text>
 <rect x="571.50" y="126" width="120.50" height="60" rx="8" class="card" stroke-width="1"/>
 <text x="631.75" y="148" text-anchor="middle" font-size="12" font-weight="600" class="cname">量化与低精度</text>
-<text x="631.75" y="164" text-anchor="middle" font-size="10" class="cmeta">Q48–Q54</text>
-<text x="631.75" y="178" text-anchor="middle" font-size="10" class="cmeta">7 题 · <tspan font-weight="600" class="acc2">必考 4</tspan></text>
+<text x="631.75" y="164" text-anchor="middle" font-size="10" class="cmeta">Q50–Q57</text>
+<text x="631.75" y="178" text-anchor="middle" font-size="10" class="cmeta">8 题 · <tspan font-weight="600" class="acc2">必考 4</tspan></text>
 <line x1="360" y1="199.5" x2="360" y2="210.5" class="arrow" stroke-width="1.4" marker-end="url(#ah)"/>
 <rect x="16" y="212" width="688" height="84" rx="12" class="band3" stroke-width="1"/>
 <rect x="16" y="212" width="6" height="84" class="bar3" clip-path="url(#kmclip3)"/>
 <text x="34" y="244" font-size="11" font-weight="600" class="tx3">③</text>
 <text x="49" y="244" font-size="15" font-weight="700" class="tx3">撑得住</text>
 <text x="34" y="262" font-size="10.5" class="lsub">模型规模与集群</text>
-<text x="34" y="279" font-size="10" class="ltotal">32 题 · 必考 8</text>
+<text x="34" y="279" font-size="10" class="ltotal">33 题 · 必考 8</text>
 <rect x="186.00" y="224" width="163.33" height="60" rx="8" class="card" stroke-width="1"/>
 <text x="267.67" y="246" text-anchor="middle" font-size="12" font-weight="600" class="cname">MoE 与长上下文</text>
-<text x="267.67" y="262" text-anchor="middle" font-size="10" class="cmeta">Q55–Q66</text>
+<text x="267.67" y="262" text-anchor="middle" font-size="10" class="cmeta">Q58–Q69</text>
 <text x="267.67" y="276" text-anchor="middle" font-size="10" class="cmeta">12 题 · <tspan font-weight="600" class="acc3">必考 3</tspan></text>
 <rect x="357.33" y="224" width="163.33" height="60" rx="8" class="card" stroke-width="1"/>
 <text x="439.00" y="246" text-anchor="middle" font-size="12" font-weight="600" class="cname">通信、网络与集群</text>
-<text x="439.00" y="262" text-anchor="middle" font-size="10" class="cmeta">Q67–Q76</text>
-<text x="439.00" y="276" text-anchor="middle" font-size="10" class="cmeta">10 题 · <tspan font-weight="600" class="acc3">必考 2</tspan></text>
+<text x="439.00" y="262" text-anchor="middle" font-size="10" class="cmeta">Q70–Q80</text>
+<text x="439.00" y="276" text-anchor="middle" font-size="10" class="cmeta">11 题 · <tspan font-weight="600" class="acc3">必考 2</tspan></text>
 <rect x="528.67" y="224" width="163.33" height="60" rx="8" class="card" stroke-width="1"/>
 <text x="610.33" y="246" text-anchor="middle" font-size="12" font-weight="600" class="cname">Kernel 性能调优</text>
-<text x="610.33" y="262" text-anchor="middle" font-size="10" class="cmeta">Q77–Q86</text>
+<text x="610.33" y="262" text-anchor="middle" font-size="10" class="cmeta">Q81–Q90</text>
 <text x="610.33" y="276" text-anchor="middle" font-size="10" class="cmeta">10 题 · <tspan font-weight="600" class="acc3">必考 3</tspan></text>
 <line x1="360" y1="297.5" x2="360" y2="308.5" class="arrow" stroke-width="1.4" marker-end="url(#ah)"/>
 <rect x="16" y="310" width="688" height="84" rx="12" class="band4" stroke-width="1"/>
@@ -120,25 +120,25 @@
 <text x="34" y="342" font-size="11" font-weight="600" class="tx4">④</text>
 <text x="49" y="342" font-size="15" font-weight="700" class="tx4">拉开差距</text>
 <text x="34" y="360" font-size="10.5" class="lsub">实战</text>
-<text x="34" y="377" font-size="10" class="ltotal">49 题 · 必考 10</text>
+<text x="34" y="377" font-size="10" class="ltotal">51 题 · 必考 10</text>
 <rect x="186.00" y="322" width="94.80" height="60" rx="8" class="card" stroke-width="1"/>
 <text x="233.40" y="344" text-anchor="middle" font-size="12" font-weight="600" class="cname">前沿热点</text>
-<text x="233.40" y="360" text-anchor="middle" font-size="10" class="cmeta">Q87–Q95</text>
-<text x="233.40" y="374" text-anchor="middle" font-size="10" class="cmeta">9 题 · <tspan font-weight="600" class="acc4">必考 2</tspan></text>
+<text x="233.40" y="360" text-anchor="middle" font-size="10" class="cmeta">Q91–Q100</text>
+<text x="233.40" y="374" text-anchor="middle" font-size="10" class="cmeta">10 题 · <tspan font-weight="600" class="acc4">必考 2</tspan></text>
 <rect x="288.80" y="322" width="94.80" height="60" rx="8" class="card" stroke-width="1"/>
 <text x="336.20" y="344" text-anchor="middle" font-size="12" font-weight="600" class="cname">手撕代码</text>
-<text x="336.20" y="360" text-anchor="middle" font-size="10" class="cmeta">Q96–Q107</text>
+<text x="336.20" y="360" text-anchor="middle" font-size="10" class="cmeta">Q101–Q112</text>
 <text x="336.20" y="374" text-anchor="middle" font-size="10" class="cmeta">12 题 · <tspan font-weight="600" class="acc4">必考 2</tspan></text>
 <rect x="391.60" y="322" width="94.80" height="60" rx="8" class="card" stroke-width="1"/>
 <text x="439.00" y="344" text-anchor="middle" font-size="12" font-weight="600" class="cname">系统设计</text>
-<text x="439.00" y="360" text-anchor="middle" font-size="10" class="cmeta">Q108–Q115</text>
+<text x="439.00" y="360" text-anchor="middle" font-size="10" class="cmeta">Q113–Q120</text>
 <text x="439.00" y="374" text-anchor="middle" font-size="10" class="cmeta">8 题 · <tspan font-weight="600" class="acc4">必考 1</tspan></text>
 <rect x="494.40" y="322" width="94.80" height="60" rx="8" class="card" stroke-width="1"/>
 <text x="541.80" y="344" text-anchor="middle" font-size="12" font-weight="600" class="cname">排查 Case</text>
-<text x="541.80" y="360" text-anchor="middle" font-size="10" class="cmeta">Q116–Q126</text>
-<text x="541.80" y="374" text-anchor="middle" font-size="10" class="cmeta">11 题 · <tspan font-weight="600" class="acc4">必考 5</tspan></text>
+<text x="541.80" y="360" text-anchor="middle" font-size="10" class="cmeta">Q121–Q132</text>
+<text x="541.80" y="374" text-anchor="middle" font-size="10" class="cmeta">12 题 · <tspan font-weight="600" class="acc4">必考 5</tspan></text>
 <rect x="597.20" y="322" width="94.80" height="60" rx="8" class="card" stroke-width="1"/>
 <text x="644.60" y="344" text-anchor="middle" font-size="12" font-weight="600" class="cname">数据与训练工程</text>
-<text x="644.60" y="360" text-anchor="middle" font-size="10" class="cmeta">Q127–Q135</text>
+<text x="644.60" y="360" text-anchor="middle" font-size="10" class="cmeta">Q133–Q141</text>
 <text x="644.60" y="374" text-anchor="middle" font-size="10" class="cmeta">9 题 · <tspan font-weight="600" class="acc4">必考 0</tspan></text>
 </svg>
