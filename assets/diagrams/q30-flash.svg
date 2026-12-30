@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 394" width="760" height="394" role="img" aria-label="FlashAttention 的分块与 online softmax 更新流程">
+<title>FlashAttention 的分块与 online softmax 更新流程</title>
+<desc>只计算下三角块；每读入一个 K/V 块，用新的行最大值 m_new 缩放旧累加 O 和 l，再累加新块的 exp 权重</desc>
+<style>
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif}
+.m{fill:#1F2328}.s{fill:#57606A}.w{fill:#FFFFFF;font-weight:600}.ttl{fill:#1F2328;font-weight:600}
+.bx{fill:#FFFFFF;stroke:#D0D7DE;stroke-width:1.2}
+.bx-b{fill:#E8F0F7;stroke:#5B7C99;stroke-width:1.2}
+.bx-g{fill:#E4F1EE;stroke:#4F8A80;stroke-width:1.2}
+.bx-o{fill:#F8EDE3;stroke:#A0714F;stroke-width:1.2}
+.bx-p{fill:#EEEAF6;stroke:#7A6A9E;stroke-width:1.2}
+.bx-r{fill:#FAE9E7;stroke:#B4544A;stroke-width:1.2}
+.f-b{fill:#5B7C99}.f-g{fill:#4F8A80}.f-o{fill:#A0714F}.f-p{fill:#7A6A9E}.f-r{fill:#B4544A}
+.f-light{fill:#EEF2F6}.f-sr{fill:#F3E4DC}
+.tx-b{fill:#2F5573}.tx-g{fill:#2F6B62}.tx-o{fill:#7A4F2E}.tx-p{fill:#54467A}.tx-r{fill:#8E3B32}
+.ln{stroke:#AEB8C2;stroke-width:1.3;fill:none}
+.ar{stroke:#7F8C99;stroke-width:1.5;fill:none;marker-end:url(#ah)}
+.ar-b{stroke:#5B7C99;stroke-width:1.5;fill:none;marker-end:url(#ahb)}
+.ar-g{stroke:#4F8A80;stroke-width:1.5;fill:none;marker-end:url(#ahg)}
+.ar-o{stroke:#A0714F;stroke-width:1.5;fill:none;marker-end:url(#aho)}
+.dash{stroke:#A0714F;stroke-width:1.3;fill:none;stroke-dasharray:4 3}
+.dash-g{stroke:#4F8A80;stroke-width:1.3;fill:none;stroke-dasharray:4 3}
+.ax{stroke:#8C98A4;stroke-width:1.3;fill:none}
+.gl{stroke:#E3E8ED;stroke-width:1;fill:none}
+@media (prefers-color-scheme: dark){
+.m{fill:#E6EDF3}.s{fill:#9198A1}.ttl{fill:#E6EDF3}
+.bx{fill:#0D1117;stroke:#30363D}
+.bx-b{fill:#132536;stroke:#5B7C99}
+.bx-g{fill:#0F2623;stroke:#4F8A80}
+.bx-o{fill:#2E2017;stroke:#A0714F}
+.bx-p{fill:#1F1A2E;stroke:#7A6A9E}
+.bx-r{fill:#331A17;stroke:#B4544A}
+.f-light{fill:#161B22}.f-sr{fill:#2A1E18}
+.tx-b{fill:#A9C4DB}.tx-g{fill:#9BCBC2}.tx-o{fill:#D3B294}.tx-p{fill:#BCB0DA}.tx-r{fill:#E8A39A}
+.ln{stroke:#4A5563}.ax{stroke:#6E7B88}.gl{stroke:#21262D}
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#7F8C99"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#5B7C99"/></marker>
+<marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#4F8A80"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#A0714F"/></marker>
+</defs>
+<text x="24" y="26" class="ttl" font-size="14">FlashAttention：分块 + online softmax，把 s×s 矩阵留在 SRAM 里不落 HBM</text>
+<text x="36" y="52" class="s" font-size="11">S = QKᵀ 的块（行 = Q 块，列 = K 块）</text>
+<rect x="36" y="60" width="30" height="30" rx="3" class="bx-b"/>
+<rect x="70" y="60" width="30" height="30" rx="3" class="bx" stroke-dasharray="3 3"/>
+<text x="85.0" y="79" class="s" font-size="11" text-anchor="middle">×</text>
+<rect x="104" y="60" width="30" height="30" rx="3" class="bx" stroke-dasharray="3 3"/>
+<text x="119.0" y="79" class="s" font-size="11" text-anchor="middle">×</text>
+<rect x="138" y="60" width="30" height="30" rx="3" class="bx" stroke-dasharray="3 3"/>
+<text x="153.0" y="79" class="s" font-size="11" text-anchor="middle">×</text>
+<rect x="36" y="94" width="30" height="30" rx="3" class="bx-g"/>
+<rect x="70" y="94" width="30" height="30" rx="3" class="bx-b"/>
+<rect x="104" y="94" width="30" height="30" rx="3" class="bx" stroke-dasharray="3 3"/>
+<text x="119.0" y="113" class="s" font-size="11" text-anchor="middle">×</text>
+<rect x="138" y="94" width="30" height="30" rx="3" class="bx" stroke-dasharray="3 3"/>
+<text x="153.0" y="113" class="s" font-size="11" text-anchor="middle">×</text>
+<rect x="36" y="128" width="30" height="30" rx="3" class="bx-g"/>
+<rect x="70" y="128" width="30" height="30" rx="3" class="bx-g"/>
+<rect x="104" y="128" width="30" height="30" rx="3" class="bx-b"/>
+<rect x="138" y="128" width="30" height="30" rx="3" class="bx" stroke-dasharray="3 3"/>
+<text x="153.0" y="147" class="s" font-size="11" text-anchor="middle">×</text>
+<rect x="36" y="162" width="30" height="30" rx="3" class="bx-g"/>
+<rect x="70" y="162" width="30" height="30" rx="3" class="bx-g"/>
+<rect x="104" y="162" width="30" height="30" rx="3" class="bx-g"/>
+<rect x="138" y="162" width="30" height="30" rx="3" class="bx-b"/>
+<text x="36" y="210" class="s" font-size="10.5">蓝 = 对角块（含因果边界）</text>
+<text x="36" y="226" class="s" font-size="10.5">绿 = 下三角块</text>
+<text x="36" y="242" class="s" font-size="10.5">虚线 = 上三角块直接跳过</text>
+<rect x="296" y="46" width="444" height="36" rx="7" class="bx-b"/>
+<circle cx="316" cy="64" r="10" class="f-b"/>
+<text x="316" y="68" class="w" font-size="10.5" text-anchor="middle">1</text>
+<text x="334" y="68" class="tx-b" font-size="11.5">取一块：S_ij = Q_i · K_jᵀ（在 SRAM 里算）</text>
+<path d="M 518.0 82 L 518.0 90" class="ar"/>
+<rect x="296" y="90" width="444" height="36" rx="7" class="bx-b"/>
+<circle cx="316" cy="108" r="10" class="f-b"/>
+<text x="316" y="112" class="w" font-size="10.5" text-anchor="middle">2</text>
+<text x="334" y="112" class="tx-b" font-size="11.5">更新行最大值：m_new = max(m, rowmax(S_ij))</text>
+<path d="M 518.0 126 L 518.0 134" class="ar"/>
+<rect x="296" y="134" width="444" height="36" rx="7" class="bx-o"/>
+<circle cx="316" cy="152" r="10" class="f-o"/>
+<text x="316" y="156" class="w" font-size="10.5" text-anchor="middle">3</text>
+<text x="334" y="156" class="tx-o" font-size="11.5">算修正因子：α = exp(m − m_new)</text>
+<path d="M 518.0 170 L 518.0 178" class="ar"/>
+<rect x="296" y="178" width="444" height="36" rx="7" class="bx-o"/>
+<circle cx="316" cy="196" r="10" class="f-o"/>
+<text x="316" y="200" class="w" font-size="10.5" text-anchor="middle">4</text>
+<text x="334" y="200" class="tx-o" font-size="11.5">旧累加整体缩放：O ← O·α，l ← l·α</text>
+<path d="M 518.0 214 L 518.0 222" class="ar"/>
+<rect x="296" y="222" width="444" height="36" rx="7" class="bx-g"/>
+<circle cx="316" cy="240" r="10" class="f-g"/>
+<text x="316" y="244" class="w" font-size="10.5" text-anchor="middle">5</text>
+<text x="334" y="244" class="tx-g" font-size="11.5">P = exp(S_ij − m_new)，l += rowsum(P)，O += P·V_j</text>
+<path d="M 518.0 258 L 518.0 266" class="ar"/>
+<rect x="296" y="266" width="444" height="36" rx="7" class="bx-p"/>
+<circle cx="316" cy="284" r="10" class="f-p"/>
+<text x="316" y="288" class="w" font-size="10.5" text-anchor="middle">6</text>
+<text x="334" y="288" class="tx-p" font-size="11.5">扫完所有块：输出 O / l（m、l、O 常驻片上）</text>
+<text x="296" y="316" class="s" font-size="10.5">恒等式：exp(s − m_new) = exp(s − m) · exp(m − m_new)，换基准只乘一个修正因子</text>
+<text x="24" y="330" class="m" font-size="11.5">为什么等价：softmax 的分子分母同乘 exp(m_old − m_new) 值不变，所以分块累加再统一缩放 = 一次算完。</text>
+<text x="24" y="352" class="m" font-size="11.5">为什么快：不写不读 s² 矩阵（省 O(s²) 访存），只多算少量 rescale 乘加；反向也只存 m、l（O(s)）重算 P。</text>
+<text x="24" y="374" class="m" font-size="11.5">所以 FlashAttention 的 FLOPs 没变少，是「访存少了、算力用满了」，在带宽受限的 attention 上直接提速（见 Q80）。</text>
+</svg>

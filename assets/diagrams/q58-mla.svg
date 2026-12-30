@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-label="MLA 的低秩 KV 压缩与权重吸收">
+<title>MLA 的低秩 KV 压缩与权重吸收</title>
+<desc>c_KV 为 512 维 latent，加 64 维 k_rope 共 576 维；推理时 W_UK 吸收进 Q，W_UV 吸收进输出投影 W_O</desc>
+<style>
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif}
+.m{fill:#1F2328}.s{fill:#57606A}.w{fill:#FFFFFF;font-weight:600}.ttl{fill:#1F2328;font-weight:600}
+.bx{fill:#FFFFFF;stroke:#D0D7DE;stroke-width:1.2}
+.bx-b{fill:#E8F0F7;stroke:#5B7C99;stroke-width:1.2}
+.bx-g{fill:#E4F1EE;stroke:#4F8A80;stroke-width:1.2}
+.bx-o{fill:#F8EDE3;stroke:#A0714F;stroke-width:1.2}
+.bx-p{fill:#EEEAF6;stroke:#7A6A9E;stroke-width:1.2}
+.bx-r{fill:#FAE9E7;stroke:#B4544A;stroke-width:1.2}
+.f-b{fill:#5B7C99}.f-g{fill:#4F8A80}.f-o{fill:#A0714F}.f-p{fill:#7A6A9E}.f-r{fill:#B4544A}
+.f-light{fill:#EEF2F6}.f-sr{fill:#F3E4DC}
+.tx-b{fill:#2F5573}.tx-g{fill:#2F6B62}.tx-o{fill:#7A4F2E}.tx-p{fill:#54467A}.tx-r{fill:#8E3B32}
+.ln{stroke:#AEB8C2;stroke-width:1.3;fill:none}
+.ar{stroke:#7F8C99;stroke-width:1.5;fill:none;marker-end:url(#ah)}
+.ar-b{stroke:#5B7C99;stroke-width:1.5;fill:none;marker-end:url(#ahb)}
+.ar-g{stroke:#4F8A80;stroke-width:1.5;fill:none;marker-end:url(#ahg)}
+.ar-o{stroke:#A0714F;stroke-width:1.5;fill:none;marker-end:url(#aho)}
+.dash{stroke:#A0714F;stroke-width:1.3;fill:none;stroke-dasharray:4 3}
+.dash-g{stroke:#4F8A80;stroke-width:1.3;fill:none;stroke-dasharray:4 3}
+.ax{stroke:#8C98A4;stroke-width:1.3;fill:none}
+.gl{stroke:#E3E8ED;stroke-width:1;fill:none}
+@media (prefers-color-scheme: dark){
+.m{fill:#E6EDF3}.s{fill:#9198A1}.ttl{fill:#E6EDF3}
+.bx{fill:#0D1117;stroke:#30363D}
+.bx-b{fill:#132536;stroke:#5B7C99}
+.bx-g{fill:#0F2623;stroke:#4F8A80}
+.bx-o{fill:#2E2017;stroke:#A0714F}
+.bx-p{fill:#1F1A2E;stroke:#7A6A9E}
+.bx-r{fill:#331A17;stroke:#B4544A}
+.f-light{fill:#161B22}.f-sr{fill:#2A1E18}
+.tx-b{fill:#A9C4DB}.tx-g{fill:#9BCBC2}.tx-o{fill:#D3B294}.tx-p{fill:#BCB0DA}.tx-r{fill:#E8A39A}
+.ln{stroke:#4A5563}.ax{stroke:#6E7B88}.gl{stroke:#21262D}
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#7F8C99"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#5B7C99"/></marker>
+<marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#4F8A80"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#A0714F"/></marker>
+</defs>
+<text x="24" y="26" class="ttl" font-size="13">MLA：把 KV 压成低秩 latent 缓存，推理时把上投影矩阵吸收进 Q 和输出投影，不展开</text>
+<rect x="24" y="50" width="200" height="122" rx="9" class="bx-b"/>
+<text x="124" y="74" class="tx-b" font-size="11.5" text-anchor="middle" font-weight="600">推理时每 token 每层只缓存</text>
+<text x="124" y="98" class="m" font-size="11.5" text-anchor="middle">c_KV：512 维（BF16 = 1 KB）</text>
+<text x="124" y="120" class="m" font-size="11.5" text-anchor="middle">k_rope：64 维（128 B）</text>
+<text x="124" y="146" class="tx-b" font-size="12" text-anchor="middle" font-weight="700">合计 576 维 ≈ 1.15 KB</text>
+<text x="124" y="164" class="s" font-size="10" text-anchor="middle">（MHA 同配置约 32 KB → 约 3.6%）</text>
+<rect x="264" y="62" width="96" height="42" rx="8" class="bx"/>
+<text x="312" y="88" class="m" font-size="12" text-anchor="middle">输入 h_t</text>
+<path d="M 312 104 L 312 130" class="ar-b"/>
+<text x="322" y="122" class="tx-b" font-size="10">W_DKV（下投影）</text>
+<rect x="262" y="132" width="100" height="38" rx="8" class="bx-b"/>
+<text x="312" y="156" class="tx-b" font-size="12" text-anchor="middle" font-weight="600">c_KV（512）</text>
+<path d="M 362 151 C 400 151, 400 96, 432 96" class="dash"/>
+<rect x="434" y="74" width="132" height="42" rx="8" class="bx"/>
+<text x="500" y="92" class="m" font-size="10.5" text-anchor="middle">k_nope = c_KV · W_UK</text>
+<text x="500" y="108" class="m" font-size="10.5" text-anchor="middle">v = c_KV · W_UV</text>
+<text x="500" y="140" class="tx-r" font-size="11.5" text-anchor="middle" font-weight="700">✗ 推理时不展开</text>
+<text x="500" y="158" class="s" font-size="10" text-anchor="middle">只训练时这么理解</text>
+<rect x="264" y="196" width="130" height="34" rx="7" class="bx-o"/>
+<text x="329" y="218" class="tx-o" font-size="10.5" text-anchor="middle">k_rope（64 维，RoPE）</text>
+<path d="M 312 170 L 312 196" class="ar-o"/>
+<rect x="590" y="50" width="152" height="84" rx="9" class="bx-g"/>
+<text x="666" y="72" class="tx-g" font-size="11.5" text-anchor="middle" font-weight="600">① 吸收 W_UK 进 Q</text>
+<text x="666" y="92" class="m" font-size="10.5" text-anchor="middle">q·kᵀ = (q·W_UKᵀ)·c_KVᵀ</text>
+<text x="666" y="110" class="s" font-size="10" text-anchor="middle">每个头得到 576 维的 q′</text>
+<rect x="590" y="148" width="152" height="84" rx="9" class="bx-g"/>
+<text x="666" y="170" class="tx-g" font-size="11.5" text-anchor="middle" font-weight="600">② 吸收 W_UV 进 W_O</text>
+<text x="666" y="190" class="m" font-size="10.5" text-anchor="middle">attn·v·W_O =</text>
+<text x="666" y="208" class="m" font-size="10.5" text-anchor="middle">(attn·c_KV)·(W_UV·W_O)</text>
+<path d="M 224 88 C 250 88, 250 100, 262 110" class="ar"/>
+<text x="24" y="258" class="m" font-size="11.5">一句话：KV Cache 存的是「压缩后的 latent + 位置部分」，需要和 Q 相乘的权重提前乘到 Q 上、需要和输出相乘的权重提前乘到 W_O 上，</text>
+<text x="24" y="278" class="m" font-size="11.5">所以既能享受 1/10 以下的 KV 显存，又不用在每步 decode 里把 K、V 展开（代价是 attention 的算术强度变高，要 FlashMLA 这类 kernel 配合）。</text>
+</svg>

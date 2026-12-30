@@ -1,6 +1,38 @@
 # 更新日志
 
-> 版本记录：[v1.4](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.4) · [v1.3](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.3) · [v1.2](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.2) · [v1.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.1) · [v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+> 版本记录：[v1.5](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.5) · [v1.4](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.4) · [v1.3](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.3) · [v1.2](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.2) · [v1.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.1) · [v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+
+## v1.5 — 2026-12-31
+
+逐题校对 + 配图版：对 135 题逐题做技术校对与修正，给 16 道重点题加上插图/动图（14 张自适应深浅色的 SVG + 2 张 GIF），并清理正文里的列表与缩进残留。题量、题号、标签分布与版式均不变（仍为 135 题 / 14 专题，必考 40 / 高频 65 / 进阶 20 / 加分 10）。
+
+### 逐题校对与修正（技术口径）
+
+- Q8（ZeRO-3 能训多大）：原「每卡 16/8=2 字节 → 400/2=200B」口径错误，改为按全局字节数算： $8 \times 80\text{GB}=640\text{GB}$ 扣运行时按 576GB 估，静态上限 $576/16\approx 36\text{B}$，实际可训约 20B–24B（极限约 30B）；并补 70B 验算（静态 1120GB 放不下）与 ZeRO-2 追问（ $2+12/8=3.5\text{B}$/卡 → 全局 28B/参数 → 理论约 20B、实际 10B–15B）。
+- Q11（PP 气泡）： $m \approx 4p$ 气泡约 20%，压到 10% 以内需 $m \approx 10p$（原写 $4p$ 压到 10% 以内不成立）。
+- Q12（ZeRO 通信）：改为 ZeRO-1 与 DP 同为 all-reduce、通信量相同；ZeRO-2 改用 reduce-scatter 约减半。
+- Q14（梯度累积与 PP）：重写全局 batch 换算与 PP 的 $m$ 关系，避免把 grad accum 重复乘一遍。
+- Q16（SP/CP）：SP 是把 TP 的 AllReduce 拆成 AllGather + ReduceScatter，在「序列分片」与「hidden 分片」间转换，通信总量不变但峰值显存下降。
+- Q18（3D 并行）：补纯 DP 放不下的显存账（TP=8 × PP=8 后每卡 6.25B 参数，DP=16 必须配 ZeRO/FSDP，给出 ZeRO-1 29.7GB、ZeRO-3 6.25GB）。
+- Q13（混合精度）、Q21/Q24/Q27/Q29/Q32/Q36（注意力与 MLA）、Q41/Q43/Q46（引擎）、Q50/Q51/Q54（量化）、Q57/Q59/Q63/Q66（MoE）、Q67/Q68/Q70/Q71/Q72/Q73/Q74/Q75/Q76（通信与集群）、Q81/Q82（kernel）、Q91/Q93（前沿）、Q96/Q102/Q108/Q109/Q114（手撕代码与系统设计）逐题修正数字、归属与措辞（如 6400 万 → 约 6700 万个元素；PagedAttention 显存利用率 96% 以上；Q108/Q109 按 TP=8 重算 prefill/decode 卡数与 4:1 配比；Q114 线性投影 FLOPs 约 $1\times10^{16}$；Marlin 归属 Neural Magic；DeepSeek-V3 的 FP8 为 per-block scaling 全 E4M3）。
+- 修正正文 20 余处交叉引用编号，使「见 Qxx」指向重排后的正确题目；修复构建脚本中第十一、十二章复用旧题号导致的错位。
+
+### 拆开解释（难点补充）
+
+- Q30 增加 online softmax 的具体数字演算（ $m=2$、 $l=3$、 $O=6$，新块 $m_{\text{new}}=5$、 $\alpha\approx0.05$，旧累加乘 0.05 后再累加），把「换基准只乘一个修正因子」落到可手算的例子。
+- Q26 等题的列表改为 ①②③④ 行内分步；清理正文行首 4 空格缩进与 Markdown 列表（此前会被 GitHub 渲染成代码块/列表）。
+
+### 新增配图（16 张，位于 `assets/diagrams/`）
+
+- 显存与并行：Q1 训练显存四份状态与 ZeRO-1/2/3 切分、Q2 KV Cache 公式与 MHA/GQA/MQA 对比、Q6 roofline（prefill 与 decode 落在拐点两侧）、Q10 张量并行列/行并行、Q11 GPipe 与 1F1B 调度时间线。
+- 推理与注意力：Q21 TTFT/TPOT/ITL 时间轴、Q23 PagedAttention block table 与物理块池、Q27 投机解码动图（GIF）、Q29 MHA/GQA/MQA/MLA 对比、Q30 FlashAttention 分块与 online softmax 流程、Q40 continuous batching 动图（GIF）。
+- 模型与集群：Q55 MoE 路由与 all-to-all、Q58 MLA 低秩压缩与权重吸收、Q68 Ring AllReduce 两阶段状态表、Q87 PD 分离架构、Q88 GRPO 闭环。
+- 体积控制：14 张 SVG 共约 150KB（4–30KB/张，用 `<style>` + `@media (prefers-color-scheme: dark)` 自动适配深浅色），2 张 GIF 各约 110–120KB，合计约 380KB；README 内只新增 16 行 `<p align="center"><img …></p>` 引用（约 +1.7KB），图片按需加载，不增加首屏文本体积。
+
+### 校验
+
+- README 411,087 bytes / 225,619 字符（约 22.6 万字），135 题、14 专题、135 个题号锚点、135 个回顶按钮、目录 135 条，公式 489 处。
+- GitHub Markdown API 分块渲染复核：489 处公式全部渲染、无残留 `$`、无 `<em>`、无行首缩进/列表残留（文末说明除外）。
 
 ## v1.4 — 2026-12-30
 

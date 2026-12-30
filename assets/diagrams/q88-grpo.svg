@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 334" width="760" height="334" role="img" aria-label="GRPO 的强化学习训练闭环">
+<title>GRPO 的强化学习训练闭环</title>
+<desc>rollout 采样 G 条回答，奖励模型打分后算组内相对优势，更新 actor，再同步权重回推理引擎</desc>
+<style>
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif}
+.m{fill:#1F2328}.s{fill:#57606A}.w{fill:#FFFFFF;font-weight:600}.ttl{fill:#1F2328;font-weight:600}
+.bx{fill:#FFFFFF;stroke:#D0D7DE;stroke-width:1.2}
+.bx-b{fill:#E8F0F7;stroke:#5B7C99;stroke-width:1.2}
+.bx-g{fill:#E4F1EE;stroke:#4F8A80;stroke-width:1.2}
+.bx-o{fill:#F8EDE3;stroke:#A0714F;stroke-width:1.2}
+.bx-p{fill:#EEEAF6;stroke:#7A6A9E;stroke-width:1.2}
+.bx-r{fill:#FAE9E7;stroke:#B4544A;stroke-width:1.2}
+.f-b{fill:#5B7C99}.f-g{fill:#4F8A80}.f-o{fill:#A0714F}.f-p{fill:#7A6A9E}.f-r{fill:#B4544A}
+.f-light{fill:#EEF2F6}.f-sr{fill:#F3E4DC}
+.tx-b{fill:#2F5573}.tx-g{fill:#2F6B62}.tx-o{fill:#7A4F2E}.tx-p{fill:#54467A}.tx-r{fill:#8E3B32}
+.ln{stroke:#AEB8C2;stroke-width:1.3;fill:none}
+.ar{stroke:#7F8C99;stroke-width:1.5;fill:none;marker-end:url(#ah)}
+.ar-b{stroke:#5B7C99;stroke-width:1.5;fill:none;marker-end:url(#ahb)}
+.ar-g{stroke:#4F8A80;stroke-width:1.5;fill:none;marker-end:url(#ahg)}
+.ar-o{stroke:#A0714F;stroke-width:1.5;fill:none;marker-end:url(#aho)}
+.dash{stroke:#A0714F;stroke-width:1.3;fill:none;stroke-dasharray:4 3}
+.dash-g{stroke:#4F8A80;stroke-width:1.3;fill:none;stroke-dasharray:4 3}
+.ax{stroke:#8C98A4;stroke-width:1.3;fill:none}
+.gl{stroke:#E3E8ED;stroke-width:1;fill:none}
+@media (prefers-color-scheme: dark){
+.m{fill:#E6EDF3}.s{fill:#9198A1}.ttl{fill:#E6EDF3}
+.bx{fill:#0D1117;stroke:#30363D}
+.bx-b{fill:#132536;stroke:#5B7C99}
+.bx-g{fill:#0F2623;stroke:#4F8A80}
+.bx-o{fill:#2E2017;stroke:#A0714F}
+.bx-p{fill:#1F1A2E;stroke:#7A6A9E}
+.bx-r{fill:#331A17;stroke:#B4544A}
+.f-light{fill:#161B22}.f-sr{fill:#2A1E18}
+.tx-b{fill:#A9C4DB}.tx-g{fill:#9BCBC2}.tx-o{fill:#D3B294}.tx-p{fill:#BCB0DA}.tx-r{fill:#E8A39A}
+.ln{stroke:#4A5563}.ax{stroke:#6E7B88}.gl{stroke:#21262D}
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#7F8C99"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#5B7C99"/></marker>
+<marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#4F8A80"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#A0714F"/></marker>
+</defs>
+<text x="24" y="26" class="ttl" font-size="13.5">RLHF / GRPO 的 infra 闭环：采样 → 打分 → 组内优势 → 更新 → 权重同步</text>
+<rect x="40" y="64" width="190" height="62" rx="9" class="bx-b"/>
+<text x="135.0" y="86" class="tx-b" font-size="11.5" text-anchor="middle" font-weight="600">① Prompt 批</text>
+<text x="135.0" y="104" class="s" font-size="10" text-anchor="middle">每个 prompt 采 G 条（如 8–16）</text>
+<text x="135.0" y="120" class="s" font-size="10" text-anchor="middle">存 token、logprob、mask</text>
+<rect x="290" y="44" width="190" height="70" rx="9" class="bx-g"/>
+<text x="385.0" y="66" class="tx-g" font-size="11.5" text-anchor="middle" font-weight="600">② Rollout 引擎</text>
+<text x="385.0" y="84" class="s" font-size="10" text-anchor="middle">vLLM / SGLang 批量生成</text>
+<text x="385.0" y="100" class="s" font-size="10" text-anchor="middle">占 RL 总时间 70% 以上</text>
+<rect x="540" y="64" width="196" height="62" rx="9" class="bx-o"/>
+<text x="638.0" y="86" class="tx-o" font-size="11.5" text-anchor="middle" font-weight="600">③ Reward / 验证器</text>
+<text x="638.0" y="104" class="s" font-size="10" text-anchor="middle">规则验证、单测、RM 打分</text>
+<text x="638.0" y="120" class="s" font-size="10" text-anchor="middle">得到每条回答的 r_i</text>
+<rect x="540" y="190" width="196" height="62" rx="9" class="bx-p"/>
+<text x="638.0" y="212" class="tx-p" font-size="11.5" text-anchor="middle" font-weight="600">④ 组内优势（无 critic）</text>
+<text x="638.0" y="230" class="s" font-size="10" text-anchor="middle">A_i = (r_i − mean) / std</text>
+<text x="638.0" y="246" class="s" font-size="10" text-anchor="middle">全对/全错组无梯度</text>
+<rect x="290" y="208" width="190" height="70" rx="9" class="bx-b"/>
+<text x="385.0" y="230" class="tx-b" font-size="11.5" text-anchor="middle" font-weight="600">⑤ 策略更新（Actor）</text>
+<text x="385.0" y="248" class="s" font-size="10" text-anchor="middle">PPO/GRPO loss + KL(ref)</text>
+<text x="385.0" y="264" class="s" font-size="10" text-anchor="middle">前向反向、优化器更新</text>
+<rect x="40" y="190" width="190" height="62" rx="9" class="bx"/>
+<text x="135.0" y="212" class="m" font-size="11.5" text-anchor="middle" font-weight="600">⑥ 权重同步</text>
+<text x="135.0" y="230" class="s" font-size="10" text-anchor="middle">训练权重 → rollout 引擎</text>
+<text x="135.0" y="246" class="s" font-size="10" text-anchor="middle">NVLink/CPU 或分离异步</text>
+<path d="M 232 92 L 286 82" class="ar"/>
+<path d="M 482 82 L 536 92" class="ar"/>
+<path d="M 638 128 L 638 186" class="ar"/>
+<path d="M 536 222 L 484 232" class="ar"/>
+<path d="M 288 244 L 234 226" class="ar"/>
+<path d="M 136 188 L 136 130" class="ar"/>
+<text x="390" y="150" class="s" font-size="10.5" text-anchor="middle">同一批 GPU 可以 colocate 分时复用，</text>
+<text x="390" y="166" class="s" font-size="10.5" text-anchor="middle">也可以训练/推理分池异步跑（off-policy 要控步数）</text>
+<rect x="24" y="292" width="712" height="30" rx="7" class="bx"/>
+<text x="380" y="312" class="m" font-size="11" text-anchor="middle">省掉 critic 模型 → 显存和算力都省；代价是必须组内比较，组内奖励要有区分度（见 Q134）</text>
+</svg>
