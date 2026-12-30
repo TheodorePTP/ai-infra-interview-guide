@@ -30,34 +30,34 @@
 
 - [一、显存与计算量估算](#s1)
     - [Q1. 【必考】70B 模型全参数训练需要多少显存？ZeRO-1/2/3 各能省到多少？](#q1)
-    - [Q2. 【必考】训练 70B 模型、1T token 需要多少 FLOPs？用 1000 张 H100 要多久？](#q2)
-    - [Q3. 【必考】KV Cache 显存怎么算？70B、GQA 8 组、128 维、80 层、BF16，32K 上下文占多少？](#q3)
-    - [Q4. 【高频】推理时显存都被什么占了？为什么 vLLM 一启动 nvidia-smi 就显示 90%？](#q4)
-    - [Q5. 【必考】batch=1、seq=2048 时，prefill 和 decode 各自慢在哪？用 roofline 解释。](#q5)
-    - [Q6. 【高频】激活显存怎么估？为什么它随 batch 和序列长度增长得这么快？](#q6)
-    - [Q7. 【进阶】一个 8 卡节点、每卡 80GB，用 ZeRO-3 加激活重计算最多能训多大 dense 模型？](#q7)
-    - [Q8. 【必考】MFU 怎么算？为什么常见只有 35%–50%？](#q8)
+    - [Q2. 【必考】KV Cache 显存怎么算？70B、GQA 8 组、128 维、80 层、BF16，32K 上下文占多少？](#q2)
+    - [Q3. 【高频】推理时显存都被什么占了？为什么 vLLM 一启动 nvidia-smi 就显示 90%？](#q3)
+    - [Q4. 【高频】激活显存怎么估？为什么它随 batch 和序列长度增长得这么快？](#q4)
+    - [Q5. 【必考】训练 70B 模型、1T token 需要多少 FLOPs？用 1000 张 H100 要多久？](#q5)
+    - [Q6. 【必考】batch=1、seq=2048 时，prefill 和 decode 各自慢在哪？用 roofline 解释。](#q6)
+    - [Q7. 【必考】MFU 怎么算？为什么常见只有 35%–50%？](#q7)
+    - [Q8. 【进阶】一个 8 卡节点、每卡 80GB，用 ZeRO-3 加激活重计算最多能训多大 dense 模型？](#q8)
 - [二、并行策略与分布式训练](#s2)
     - [Q9. 【必考】DP、TP、PP、ZeRO 各切什么、通信什么、适合什么规模？](#q9)
     - [Q10. 【必考】TP 的列并行与行并行怎么切？为什么每层需要 2 次 all-reduce？](#q10)
-    - [Q11. 【进阶】SP（序列并行）与 CP（上下文并行）有什么区别？Megatron 的 SP 到底省了什么？](#q11)
-    - [Q12. 【必考】PP 的气泡怎么算？1F1B 为什么能省显存？](#q12)
-    - [Q13. 【必考】ZeRO-1/2/3 的显存与通信如何权衡？为什么 ZeRO-3 常更慢？](#q13)
-    - [Q14. 【高频】FSDP 的 wrap 策略与 prefetch 怎么调？](#q14)
-    - [Q15. 【高频】梯度累积与 PP 的 micro-batch 有什么区别？全局 batch 怎么换算？](#q15)
-    - [Q16. 【高频】混合精度训练为什么需要 FP32 主权重？loss scaling 怎么工作？](#q16)
+    - [Q11. 【必考】PP 的气泡怎么算？1F1B 为什么能省显存？](#q11)
+    - [Q12. 【必考】ZeRO-1/2/3 的显存与通信如何权衡？为什么 ZeRO-3 常更慢？](#q12)
+    - [Q13. 【高频】混合精度训练为什么需要 FP32 主权重？loss scaling 怎么工作？](#q13)
+    - [Q14. 【高频】梯度累积与 PP 的 micro-batch 有什么区别？全局 batch 怎么换算？](#q14)
+    - [Q15. 【高频】FSDP 的 wrap 策略与 prefetch 怎么调？](#q15)
+    - [Q16. 【进阶】SP（序列并行）与 CP（上下文并行）有什么区别？Megatron 的 SP 到底省了什么？](#q16)
     - [Q17. 【高频】MoE 训练的并行怎么组织？为什么需要 EP 加 all-to-all？](#q17)
     - [Q18. 【进阶】3D 并行的 rank 排布原则？给一个 1024 卡训 400B 模型的方案。](#q18)
     - [Q19. 【加分】DualPipe、zero-bubble 这些新流水线调度解决了什么？为什么 2025 年后又火了？](#q19)
 - [三、推理基础与指标](#s3)
     - [Q20. 【必考】prefill 与 decode 的计算特性差异？为什么一个 compute-bound、一个 memory-bound？](#q20)
     - [Q21. 【必考】TTFT、TPOT、ITL、throughput、goodput 的定义与关系？](#q21)
-    - [Q22. 【必考】PagedAttention 解决什么问题？block table 怎么工作？](#q22)
-    - [Q23. 【高频】vLLM、SGLang、TensorRT-LLM 的核心差异是什么？](#q23)
-    - [Q24. 【必考】投机解码的原理？加速比公式与失效场景？](#q24)
-    - [Q25. 【必考】prefix caching / prompt caching 的原理与收益边界？](#q25)
-    - [Q26. 【高频】推理吞吐与延迟怎么权衡？给定 SLO 怎么选 batch？](#q26)
-    - [Q27. 【高频】推理引擎的调度器做什么？chunked prefill 解决什么问题？](#q27)
+    - [Q22. 【高频】推理吞吐与延迟怎么权衡？给定 SLO 怎么选 batch？](#q22)
+    - [Q23. 【必考】PagedAttention 解决什么问题？block table 怎么工作？](#q23)
+    - [Q24. 【必考】prefix caching / prompt caching 的原理与收益边界？](#q24)
+    - [Q25. 【高频】vLLM、SGLang、TensorRT-LLM 的核心差异是什么？](#q25)
+    - [Q26. 【高频】推理引擎的调度器做什么？chunked prefill 解决什么问题？](#q26)
+    - [Q27. 【必考】投机解码的原理？加速比公式与失效场景？](#q27)
     - [Q28. 【进阶】如何给推理服务做压测与容量规划？](#q28)
 - [四、KV Cache 与注意力优化](#s4)
     - [Q29. 【必考】MHA、MQA、GQA、MLA 的区别？各自 KV Cache 大小怎么比？](#q29)
@@ -67,19 +67,19 @@
     - [Q33. 【高频】RoPE 是什么？长度外推有哪些方法？](#q33)
     - [Q34. 【进阶】KV Cache 量化为什么 K 比 V 难？有哪些方法？](#q34)
     - [Q35. 【高频】多轮对话与 Agent 场景 KV Cache 如何复用？有哪些坑？](#q35)
-    - [Q36. 【进阶】长上下文训练中 Ring Attention、Ulysses、CP 怎么选？](#q36)
-    - [Q37. 【进阶】KV Cache 的 offload 与分层缓存（GPU→CPU→SSD）怎么做？LMCache 这类方案解决什么问题？](#q37)
-    - [Q38. 【加分】Attention sink 是什么？为什么长上下文里 KV 驱逐（eviction）会掉点，StreamingLLM 怎么解决？](#q38)
+    - [Q36. 【进阶】KV Cache 的 offload 与分层缓存（GPU→CPU→SSD）怎么做？LMCache 这类方案解决什么问题？](#q36)
+    - [Q37. 【加分】Attention sink 是什么？为什么长上下文里 KV 驱逐（eviction）会掉点，StreamingLLM 怎么解决？](#q37)
+    - [Q38. 【进阶】长上下文训练中 Ring Attention、Ulysses、CP 怎么选？](#q38)
 - [五、推理引擎与调度](#s5)
     - [Q39. 【必考】vLLM 由哪些模块组成？一个请求从进入到返回经历什么？](#q39)
     - [Q40. 【必考】continuous batching 在引擎里如何实现？调度每一步做什么？](#q40)
     - [Q41. 【高频】preemption（抢占）是什么？recompute 与 swap 怎么选？](#q41)
     - [Q42. 【高频】CUDA Graph 在推理中怎么用？piecewise CUDA Graph 是什么？](#q42)
     - [Q43. 【高频】推理的 CPU 瓶颈体现在哪？怎么优化？](#q43)
-    - [Q44. 【高频】结构化输出（JSON、正则）如何实现？如何不拖慢 decode？](#q44)
-    - [Q45. 【进阶】多 LoRA 与多模型服务怎么做？](#q45)
-    - [Q46. 【进阶】PD 分离里 KV 怎么从 Prefill 节点传到 Decode 节点？带宽怎么估？](#q46)
-    - [Q47. 【加分】推理引擎里的 overlap scheduling（计算与调度重叠）是什么？为什么 vLLM V1 和 SGLang 都强调它？](#q47)
+    - [Q44. 【加分】推理引擎里的 overlap scheduling（计算与调度重叠）是什么？为什么 vLLM V1 和 SGLang 都强调它？](#q44)
+    - [Q45. 【高频】结构化输出（JSON、正则）如何实现？如何不拖慢 decode？](#q45)
+    - [Q46. 【进阶】多 LoRA 与多模型服务怎么做？](#q46)
+    - [Q47. 【进阶】PD 分离里 KV 怎么从 Prefill 节点传到 Decode 节点？带宽怎么估？](#q47)
 - [六、量化与低精度](#s6)
     - [Q48. 【必考】量化有哪些路线？PTQ 与 QAT 的区别？](#q48)
     - [Q49. 【必考】GPTQ 与 AWQ 的原理区别？](#q49)
@@ -97,8 +97,8 @@
     - [Q60. 【高频】DeepEP 是什么？解决什么问题？](#q60)
     - [Q61. 【高频】稀疏注意力 DSA 与 NSA 是什么？为什么成为热点？](#q61)
     - [Q62. 【进阶】线性注意力、SSM、Mamba 与混合架构对推理 infra 的影响？](#q62)
-    - [Q63. 【进阶】MoE 推理在 EP 大组（EP64、EP320）下有哪些系统问题？](#q63)
-    - [Q64. 【高频】长上下文推理的工程优化组合拳是什么？](#q64)
+    - [Q63. 【高频】长上下文推理的工程优化组合拳是什么？](#q63)
+    - [Q64. 【进阶】MoE 推理在 EP 大组（EP64、EP320）下有哪些系统问题？](#q64)
     - [Q65. 【进阶】推理侧的 MoE 负载均衡怎么做？EPLB 与冗余专家是什么？](#q65)
     - [Q66. 【加分】MoE 推理的 grouped GEMM、token permute / unpermute 是怎么做的？为什么它决定 MoE 推理性能？](#q66)
 - [八、通信、网络与集群](#s8)
@@ -114,14 +114,14 @@
     - [Q76. 【高频】千卡训练的常见故障与容错机制？](#q76)
 - [九、Kernel 与 GPU 性能调优](#s9)
     - [Q77. 【必考】一个 CUDA kernel 的优化流程是什么？](#q77)
-    - [Q78. 【必考】warp divergence、bank conflict、register spill 是什么？怎么解决？](#q78)
-    - [Q79. 【高频】为什么 GEMM 要用 tensor core？MMA 的 tile 与 warp 怎么组织？](#q79)
-    - [Q80. 【必考】FlashAttention 在 kernel 层面的优化点有哪些？](#q80)
-    - [Q81. 【高频】算子融合的收益如何估算？举一个 LLM 中的例子。](#q81)
-    - [Q82. 【高频】如何用 nsys 与 Nsight Compute 定位推理慢的原因？](#q82)
-    - [Q83. 【高频】推理中 attention kernel 的优化点有哪些？](#q83)
-    - [Q84. 【进阶】persistent kernel 与 warp specialization 是什么？](#q84)
-    - [Q85. 【高频】torch.compile 与 Triton 在 LLM 中怎么用？有哪些坑？](#q85)
+    - [Q78. 【高频】如何用 nsys 与 Nsight Compute 定位推理慢的原因？](#q78)
+    - [Q79. 【必考】warp divergence、bank conflict、register spill 是什么？怎么解决？](#q79)
+    - [Q80. 【高频】为什么 GEMM 要用 tensor core？MMA 的 tile 与 warp 怎么组织？](#q80)
+    - [Q81. 【必考】FlashAttention 在 kernel 层面的优化点有哪些？](#q81)
+    - [Q82. 【高频】推理中 attention kernel 的优化点有哪些？](#q82)
+    - [Q83. 【高频】算子融合的收益如何估算？举一个 LLM 中的例子。](#q83)
+    - [Q84. 【高频】torch.compile 与 Triton 在 LLM 中怎么用？有哪些坑？](#q84)
+    - [Q85. 【进阶】persistent kernel 与 warp specialization 是什么？](#q85)
     - [Q86. 【加分】Hopper/Blackwell 的 TMA、wgmma/tcgen05、cluster 是什么？写 kernel 时怎么用？](#q86)
 - [十、前沿热点与工程实践](#s10)
     - [Q87. 【必考】PD 分离是什么？为什么火？有哪些实现？](#q87)
@@ -134,39 +134,39 @@
     - [Q94. 【加分】视频生成 / DiT 模型的训练与推理 infra 有什么特点？和 LLM 的差别在哪？](#q94)
     - [Q95. 【加分】Agent 沙箱与代码执行环境（Firecracker、gVisor、E2B）在 infra 上怎么设计？为什么 Agentic RL 需要它？](#q95)
 - [十一、手撕代码](#s11)
-    - [Q96. 【必考】手写带因果 mask 的 Multi-Head Attention。](#q96)
-    - [Q97. 【必考】手写数值稳定的 softmax，并解释为什么要减最大值。](#q97)
-    - [Q98. 【高频】手写 GQA（分组 KV 共享）的 attention，KV 头如何映射到 Q 头。](#q98)
-    - [Q99. 【高频】手写 RoPE（旋转位置编码）。](#q99)
-    - [Q100. 【高频】手写 RMSNorm，并说明它比 LayerNorm 省在哪。](#q100)
-    - [Q101. 【高频】手写 top-k 与 top-p（nucleus）采样。](#q101)
-    - [Q102. 【进阶】手写 PagedAttention 的 block allocator（含引用计数与 fork）。](#q102)
-    - [Q103. 【进阶】手写 LRU 前缀缓存（prefix cache）。](#q103)
-    - [Q104. 【高频】手写 CUDA reduction（warp shuffle 版）。](#q104)
-    - [Q105. 【高频】手写 CUDA softmax（one warp per row 版）。](#q105)
-    - [Q106. 【高频】手写 C++ 无锁 SPSC ring buffer。](#q106)
-    - [Q107. 【高频】手写 LoRA 层（含合并到基座权重）。](#q107)
+    - [Q96. 【必考】手写数值稳定的 softmax，并解释为什么要减最大值。](#q96)
+    - [Q97. 【高频】手写 RMSNorm，并说明它比 LayerNorm 省在哪。](#q97)
+    - [Q98. 【高频】手写 RoPE（旋转位置编码）。](#q98)
+    - [Q99. 【高频】手写 top-k 与 top-p（nucleus）采样。](#q99)
+    - [Q100. 【必考】手写带因果 mask 的 Multi-Head Attention。](#q100)
+    - [Q101. 【高频】手写 GQA（分组 KV 共享）的 attention，KV 头如何映射到 Q 头。](#q101)
+    - [Q102. 【高频】手写 LoRA 层（含合并到基座权重）。](#q102)
+    - [Q103. 【进阶】手写 PagedAttention 的 block allocator（含引用计数与 fork）。](#q103)
+    - [Q104. 【进阶】手写 LRU 前缀缓存（prefix cache）。](#q104)
+    - [Q105. 【高频】手写 CUDA reduction（warp shuffle 版）。](#q105)
+    - [Q106. 【高频】手写 CUDA softmax（one warp per row 版）。](#q106)
+    - [Q107. 【高频】手写 C++ 无锁 SPSC ring buffer。](#q107)
 - [十二、系统设计](#s12)
     - [Q108. 【必考】设计一个支持多租户的在线推理服务。](#q108)
     - [Q109. 【高频】设计 PD 分离的推理集群。](#q109)
     - [Q110. 【高频】设计前缀缓存感知的路由与调度。](#q110)
-    - [Q111. 【高频】设计 RLHF 与 GRPO 训练系统。](#q111)
-    - [Q112. 【高频】设计千卡训练任务的容错与断点续训。](#q112)
-    - [Q113. 【高频】设计一个 Agent 推理服务。](#q113)
-    - [Q114. 【加分】设计一个支持 100 万 token 上下文的推理服务。](#q114)
+    - [Q111. 【高频】设计一个 Agent 推理服务。](#q111)
+    - [Q112. 【加分】设计一个支持 100 万 token 上下文的推理服务。](#q112)
+    - [Q113. 【高频】设计 RLHF 与 GRPO 训练系统。](#q113)
+    - [Q114. 【高频】设计千卡训练任务的容错与断点续训。](#q114)
     - [Q115. 【进阶】设计一个跨集群的推理容量调度与弹性伸缩系统。](#q115)
 - [十三、排查 Case](#s13)
     - [Q116. 【必考】训练吞吐突然掉了 30%，怎么排查？](#q116)
-    - [Q117. 【必考】线上 TTFT 抖动、P99 飙升怎么查？](#q117)
-    - [Q118. 【必考】推理服务 OOM 怎么定位？](#q118)
-    - [Q119. 【必考】NCCL hang 或超时怎么查？](#q119)
-    - [Q120. 【必考】loss spike 或 NaN 的排查流程？](#q120)
-    - [Q121. 【高频】量化上线后精度掉点怎么定位？](#q121)
-    - [Q122. 【高频】扩容后吞吐不升反降怎么查？](#q122)
+    - [Q117. 【必考】NCCL hang 或超时怎么查？](#q117)
+    - [Q118. 【必考】loss spike 或 NaN 的排查流程？](#q118)
+    - [Q119. 【高频】GPU 掉卡、Xid 报错、ECC 错误怎么排查与止损？](#q119)
+    - [Q120. 【高频】训练 loss 正常但评测指标明显掉点，怎么排查是不是数据或流程问题？](#q120)
+    - [Q121. 【必考】线上 TTFT 抖动、P99 飙升怎么查？](#q121)
+    - [Q122. 【必考】推理服务 OOM 怎么定位？](#q122)
     - [Q123. 【高频】GPU 利用率低但请求在排队，怎么查？](#q123)
-    - [Q124. 【高频】投机解码上线后反而变慢怎么查？](#q124)
-    - [Q125. 【高频】GPU 掉卡、Xid 报错、ECC 错误怎么排查与止损？](#q125)
-    - [Q126. 【高频】训练 loss 正常但评测指标明显掉点，怎么排查是不是数据或流程问题？](#q126)
+    - [Q124. 【高频】扩容后吞吐不升反降怎么查？](#q124)
+    - [Q125. 【高频】投机解码上线后反而变慢怎么查？](#q125)
+    - [Q126. 【高频】量化上线后精度掉点怎么定位？](#q126)
 - [十四、数据与训练工程](#s14)
     - [Q127. 【高频】sequence packing 怎么做？attention mask 与 position id 怎么处理？](#q127)
     - [Q128. 【高频】DataLoader 成为瓶颈怎么定位与优化？](#q128)
@@ -190,7 +190,7 @@
 **答：** 先建立一个画面：训练时显存里装的不只是「模型权重」，而是四样东西。以最常用的 Adam + BF16 混合精度为例，每个参数要占 16 字节：①BF16 权重 2 字节，做前向和反向的矩阵乘；②BF16 梯度 2 字节，反向算出来、准备用来更新权重的方向；③FP32 主权重 4 字节，一份高精度「母本」，因为 BF16 只有 7 位尾数，直接做 $w - lr \times g$ 这种很小的更新会被精度吃掉；④Adam 的一阶动量与二阶动量各 4 字节，分别记录梯度的滑动平均和梯度平方的滑动平均，让更新更平滑。四样加起来 $2 + 2 + 4 + 4 + 4 = 16\ \text{B}$/参数。70B 参数就是 $70 \times 10^{9} \times 16\ \text{B} \approx 1120\ \text{GB}$，单卡 80GB 光放静态状态就要 14 张卡，留出激活与通信余量至少 16 张，实际常备 32–64 张。ZeRO 的思路很朴素：这四样东西没必要每张卡都存一份。ZeRO-1 只把优化器状态（12 字节）按数据并行度 $N$ 切开，每卡 $4 + 12/N$；ZeRO-2 再把梯度（2 字节）切开，每卡 $2 + 12/N$；ZeRO-3 连权重也切，每卡 $16/N$。代入 $N=8$：ZeRO-1 约 5.5 字节/参数（70B 约 385GB）、ZeRO-2 约 3.5 字节（约 245GB）、ZeRO-3 约 2 字节（约 140GB）。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **只做推理不训练，70B 要多少显存？**  
-**答：** 推理没有梯度、优化器状态和主权重，只剩权重本身：BF16 70B 约 140GB。但还要额外装 KV Cache（每个 token 在每一层存 K、V 两份，32K 上下文就要 10.7GB/请求，见 Q3）与运行时开销（CUDA Graph、通信缓冲、临时 workspace）。所以单卡 80GB 放不下 70B，至少 TP=2；而 TP=2 时每卡 70GB 权重，只剩 5–8GB 留给 KV，能开的并发很小，生产上常用 TP=4/8 或 FP8 量化。
+**答：** 推理没有梯度、优化器状态和主权重，只剩权重本身：BF16 70B 约 140GB。但还要额外装 KV Cache（每个 token 在每一层存 K、V 两份，32K 上下文就要 10.7GB/请求，见 Q2）与运行时开销（CUDA Graph、通信缓冲、临时 workspace）。所以单卡 80GB 放不下 70B，至少 TP=2；而 TP=2 时每卡 70GB 权重，只剩 5–8GB 留给 KV，能开的并发很小，生产上常用 TP=4/8 或 FP8 量化。
 
 <sub>![追问 2](assets/badges/follow-2.svg)</sub> **8 张 80GB 卡能用 ZeRO-3 训 70B 吗？**  
 **答：** 不能。ZeRO-3 下静态状态是 $1120 / 8 = 140\ \text{GB}$/卡，已经超过 80GB，还没算激活。至少要 16 张卡（每卡 70GB）才勉强放下静态状态、只剩 10GB 余量，所以 70B 全参数训练通常 32 张卡起步，这也是为什么「8 卡训 70B」在面试里是个陷阱题。
@@ -201,23 +201,7 @@
 
 <a id="q2"></a>
 
-### Q2. 【必考】训练 70B 模型、1T token 需要多少 FLOPs？用 1000 张 H100 要多久？
-
-**答：** 先把「算力账」的计量单位说清楚：一次乘加（a×b 再累加）算 2 次浮点运算（FLOPs），所以「一个参数处理一个 token」约 2 FLOPs。训练一轮的算力约 $6ND$：前向每个参数每个 token 一次乘加，是 $2ND$；反向要做两件事——把梯度沿网络反传算对输入的梯度（约 $2ND$），以及算每个权重的梯度（约 $2ND$），合计 $4ND$。 $N$ 是参数量、 $D$ 是训练 token 数。代入 70B、1T token： $6 \times 70 \times 10^{9} \times 10^{12} = 4.2 \times 10^{23}\ \text{FLOPs}$。再算时间：H100 的 BF16 稠密算力约 990 TFLOPS（每秒 $9.9 \times 10^{14}$ 次），现实里能用到 45% 左右，即 445 TFLOPS；单卡需要 $4.2 \times 10^{23} / (4.45 \times 10^{14}) \approx 9.4 \times 10^{8}\ \text{s}$，约 30 年；1000 张卡约 11 天，2000 张卡约 5.5 天。通用公式： $T = \dfrac{6ND}{N_{\text{GPU}} \times F_{\text{peak}} \times \text{MFU}}$。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **估算和实测能差多少？**  
-**答：** 差在 MFU（硬件实际利用率）。11 天是按 45% 算的：MFU 只有 30% 时要约 16 天，50% 时约 10 天。每差 10 个百分点，工期差 20%–30%，所以大集群的调度、通信重叠与 kernel 优化直接值钱，这也是 Q8、Q13、Q19 那些优化存在的理由。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **1T token 这个量级是怎么来的？**  
-**答：** 经验上「每个参数训练 20 个 token 左右」是算力与效果的甜点（Chinchilla 之后主流走向更大 token 预算，Llama-3 70B 用了 15T token），70B × 20 ≈ 1.4T，所以 1T 是一个量级合理的训练规模；token 越多，算力与时间按线性涨，效果在早期涨得快、后期收益递减。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q3"></a>
-
-### Q3. 【必考】KV Cache 显存怎么算？70B、GQA 8 组、128 维、80 层、BF16，32K 上下文占多少？
+### Q2. 【必考】KV Cache 显存怎么算？70B、GQA 8 组、128 维、80 层、BF16，32K 上下文占多少？
 
 **答：** 先说为什么需要 KV Cache：模型逐 token 生成时，每一步都要拿当前 token 的 Q 去和「前面所有 token 的 K、V」做注意力。如果每步都把前面所有 token 的 K、V 重算一遍，生成第 $s$ 个 token 就要重算前 $s-1$ 个，总计算量是平方级；所以工程上把算过的 K、V 存下来复用，这就是 KV Cache。它的大小只和「缓存多少 token」有关，所以是线性的：每个 token、每一层、每个 KV 头、每一维都要存 K 和 V 各一个数，于是 $\text{KV memory} = 2 \times \text{layers} \times H_{\text{kv}} \times d_{\text{head}} \times \text{seq} \times \text{batch} \times \text{bytes}$。逐项代入 70B（80 层、GQA 8 个 KV 头、每头 128 维、BF16 2 字节、32K 序列、1 条请求）： $2 \times 80 \times 8 \times 128 \times 32768 \times 2\ \text{B} \approx 10.7\ \text{GB}$/请求，折合每 token 约 $0.33\ \text{MB}$、每 1K token 约 0.33GB。记住两个直觉：上下文翻倍 KV 翻倍，并发翻倍 KV 也翻倍——长上下文最贵的就是这块，而且它在 decode 阶段每步都要被完整读一遍，既是容量瓶颈也是带宽瓶颈。
 
@@ -231,9 +215,9 @@
 
 ---
 
-<a id="q4"></a>
+<a id="q3"></a>
 
-### Q4. 【高频】推理时显存都被什么占了？为什么 vLLM 一启动 nvidia-smi 就显示 90%？
+### Q3. 【高频】推理时显存都被什么占了？为什么 vLLM 一启动 nvidia-smi 就显示 90%？
 
 **答：** 推理显存分四块：①模型权重（BF16 70B 就是 140GB，按 TP 摊到各卡）；②KV Cache 池（随并发和上下文涨，通常是大头）；③激活与临时 workspace（前向中间结果、大 batch 的临时缓冲）；④CUDA Graph、通信缓冲、CUDA context 等固定开销。vLLM 启动时先加载权重、跑一次 profiling 估出激活峰值，然后把「剩余显存的 90%」一次性预分配成 KV block pool（一大块连续显存切成固定大小的 block）。所以 nvidia-smi 里看到的 90% 是「提前占好的池子」，空闲 block 也算占用，属于设计行为而不是泄漏：好处是运行期不再向系统申请显存，避免碎片与 OOM；坏处是看着吓人，调 gpu_memory_utilization 就是在调这块池子留多少余量。
 
@@ -247,25 +231,9 @@
 
 ---
 
-<a id="q5"></a>
+<a id="q4"></a>
 
-### Q5. 【必考】batch=1、seq=2048 时，prefill 和 decode 各自慢在哪？用 roofline 解释。
-
-**答：** roofline 模型只有一句话：一个算子能跑多快，取决于「算力」和「带宽」谁先到顶。把计算量除以访存量叫算术强度（FLOPs/Byte），硬件的拐点 = 峰值算力 / 峰值带宽：H100 是 $990\ \text{TFLOPS} / 3.35\ \text{TB/s} \approx 295\ \text{FLOPs/Byte}$；强度低于拐点就是带宽受限，高于拐点就是算力受限。prefill 一次把 2048 个 token 一起算：每个权重被 2048 个 token 复用，算术强度约等于序列长度（量级 $10^3$），远高于 295，所以是算力受限，慢在算力够不够、kernel 效率高不高、以及 attention 的 $s^2$ 部分；decode 每步只算 1 个 token：每读一个 BF16 权重（2 字节）只做 2 次 FLOP，强度约 1，远低于 295，所以是带宽受限——70B 权重 140GB 在 3.35TB/s 下理论就要 42ms/token，单请求上限约 24 tok/s，GPU 绝大部分算力在空转。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **decode 要 batch 多大才能把算力用起来？**  
-**答：** 把强度从 1 拉到拐点 295，batch 要到约 300（还没算读 KV 的流量，计入后阈值更大）。单请求永远到不了，所以在线服务靠 continuous batching 把几十上百个请求拼成一批：权重只读一次、摊给所有请求，强度随 batch 线性上升；但 batch 越大单步计算越久、TPOT 越差，这就是吞吐与延迟的拉扯。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **为什么 prefill 也要用 FlashAttention？**  
-**答：** prefill 里 attention 那一段仍然是 $s^2$ 的分数矩阵，朴素实现要把它写回显存再读出来做 softmax，访存量随 $s^2$ 涨，很快就会从「算力受限」掉回「带宽受限」；FlashAttention 分块流式算、不物化矩阵，让 attention 也能贴着算力上限跑（见 Q30）。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q6"></a>
-
-### Q6. 【高频】激活显存怎么估？为什么它随 batch 和序列长度增长得这么快？
+### Q4. 【高频】激活显存怎么估？为什么它随 batch 和序列长度增长得这么快？
 
 **答：** 激活就是前向计算时每一层产生的中间结果，反向传播算梯度时要用到它们，所以要留在显存里。每层激活的经验公式约 $34 \cdot s \cdot b \cdot h + 5 \cdot a \cdot s^2 \cdot b$ 字节，拆开看很好懂：第一项是「逐 token 的中间量」（LayerNorm、QKV 投影、MLP 中间层等），每个 token 每个隐藏维要存几十个字节，所以随 $s \cdot b \cdot h$ 线性长；第二项是注意力里的分数矩阵，形状是 $a \times s \times s$（ $a$ 是头数），所以随序列长度平方长。以 70B、 $h=8192$、 $s=4096$、 $b=1$、80 层粗估，仅线性项就约 91GB，平方项在长序列下更夸张。所以长序列训练必须上 activation checkpointing：只存每层的输入，反向时重算该层的中间结果，用计算换显存。
 
@@ -279,25 +247,41 @@
 
 ---
 
-<a id="q7"></a>
+<a id="q5"></a>
 
-### Q7. 【进阶】一个 8 卡节点、每卡 80GB，用 ZeRO-3 加激活重计算最多能训多大 dense 模型？
+### Q5. 【必考】训练 70B 模型、1T token 需要多少 FLOPs？用 1000 张 H100 要多久？
 
-**答：** 这是一道「预算题」，按三步算：①每参数静态状态：ZeRO-3 把权重、梯度、优化器状态全切， $16\ \text{B} \div 8 = 2\ \text{B}$；②每卡可用显存：80GB 先扣掉约 8GB 的 CUDA context、通信缓冲等运行时开销，按 72GB 估，8 卡共 $8 \times 72\ \text{GB} \approx 576\ \text{GB}$；③再扣激活、通信缓冲和碎片：激活重计算后激活占比不大，但通信缓冲与碎片仍要留，按 400GB 估，理论上限约 $400 / 2 = 200\text{B}$ 参数。注意这是「把显存吃满」的极限：模型越大，单层 all-gather 越重、通信越难隐藏，实际能稳定训的是 70B–130B。
+**答：** 先把「算力账」的计量单位说清楚：一次乘加（a×b 再累加）算 2 次浮点运算（FLOPs），所以「一个参数处理一个 token」约 2 FLOPs。训练一轮的算力约 $6ND$：前向每个参数每个 token 一次乘加，是 $2ND$；反向要做两件事——把梯度沿网络反传算对输入的梯度（约 $2ND$），以及算每个权重的梯度（约 $2ND$），合计 $4ND$。 $N$ 是参数量、 $D$ 是训练 token 数。代入 70B、1T token： $6 \times 70 \times 10^{9} \times 10^{12} = 4.2 \times 10^{23}\ \text{FLOPs}$。再算时间：H100 的 BF16 稠密算力约 990 TFLOPS（每秒 $9.9 \times 10^{14}$ 次），现实里能用到 45% 左右，即 445 TFLOPS；单卡需要 $4.2 \times 10^{23} / (4.45 \times 10^{14}) \approx 9.4 \times 10^{8}\ \text{s}$，约 30 年；1000 张卡约 11 天，2000 张卡约 5.5 天。通用公式： $T = \dfrac{6ND}{N_{\text{GPU}} \times F_{\text{peak}} \times \text{MFU}}$。
 
-<sub>![追问](assets/badges/follow.svg)</sub> **为什么 8 卡 ZeRO-3 训大模型常卡在通信？**  
-**答：** ZeRO-3 每层前向要 all-gather 全部参数、反向再 all-gather 一次并 reduce-scatter 梯度，通信量约参数量的 3 倍；8 卡虽然在 NVLink 域内，但小 batch 时每层计算很短，通信占比高又位于关键路径，MFU 明显下降。缓解：增大 batch 把计算时间撑长、用 FSDP 的 prefetch 提前拉下一层参数、或改 HSDP 把分片限制在机内。
+<sub>![追问](assets/badges/follow.svg)</sub> **估算和实测能差多少？**  
+**答：** 差在 MFU（硬件实际利用率）。11 天是按 45% 算的：MFU 只有 30% 时要约 16 天，50% 时约 10 天。每差 10 个百分点，工期差 20%–30%，所以大集群的调度、通信重叠与 kernel 优化直接值钱，这也是 Q7、Q12、Q19 那些优化存在的理由。
 
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **如果换成 ZeRO-2 能训多大？**  
-**答：** ZeRO-2 每参数 $2 + 12/8 = 3.5\ \text{B}$，静态可放 $576 / 3.5 \approx 164\text{B}$，扣掉激活按 400GB 算约 114B，实际 30B–70B。对比 ZeRO-3 的 200B 理论上限，能看出「切参数」大约换来 2 倍容量，但代价是每层多一次 all-gather 的通信。
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **1T token 这个量级是怎么来的？**  
+**答：** 经验上「每个参数训练 20 个 token 左右」是算力与效果的甜点（Chinchilla 之后主流走向更大 token 预算，Llama-3 70B 用了 15T token），70B × 20 ≈ 1.4T，所以 1T 是一个量级合理的训练规模；token 越多，算力与时间按线性涨，效果在早期涨得快、后期收益递减。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
 ---
 
-<a id="q8"></a>
+<a id="q6"></a>
 
-### Q8. 【必考】MFU 怎么算？为什么常见只有 35%–50%？
+### Q6. 【必考】batch=1、seq=2048 时，prefill 和 decode 各自慢在哪？用 roofline 解释。
+
+**答：** roofline 模型只有一句话：一个算子能跑多快，取决于「算力」和「带宽」谁先到顶。把计算量除以访存量叫算术强度（FLOPs/Byte），硬件的拐点 = 峰值算力 / 峰值带宽：H100 是 $990\ \text{TFLOPS} / 3.35\ \text{TB/s} \approx 295\ \text{FLOPs/Byte}$；强度低于拐点就是带宽受限，高于拐点就是算力受限。prefill 一次把 2048 个 token 一起算：每个权重被 2048 个 token 复用，算术强度约等于序列长度（量级 $10^3$），远高于 295，所以是算力受限，慢在算力够不够、kernel 效率高不高、以及 attention 的 $s^2$ 部分；decode 每步只算 1 个 token：每读一个 BF16 权重（2 字节）只做 2 次 FLOP，强度约 1，远低于 295，所以是带宽受限——70B 权重 140GB 在 3.35TB/s 下理论就要 42ms/token，单请求上限约 24 tok/s，GPU 绝大部分算力在空转。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **decode 要 batch 多大才能把算力用起来？**  
+**答：** 把强度从 1 拉到拐点 295，batch 要到约 300（还没算读 KV 的流量，计入后阈值更大）。单请求永远到不了，所以在线服务靠 continuous batching 把几十上百个请求拼成一批：权重只读一次、摊给所有请求，强度随 batch 线性上升；但 batch 越大单步计算越久、TPOT 越差，这就是吞吐与延迟的拉扯。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **为什么 prefill 也要用 FlashAttention？**  
+**答：** prefill 里 attention 那一段仍然是 $s^2$ 的分数矩阵，朴素实现要把它写回显存再读出来做 softmax，访存量随 $s^2$ 涨，很快就会从「算力受限」掉回「带宽受限」；FlashAttention 分块流式算、不物化矩阵，让 attention 也能贴着算力上限跑（见 Q30）。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q7"></a>
+
+### Q7. 【必考】MFU 怎么算？为什么常见只有 35%–50%？
 
 **答：** MFU（Model FLOPs Utilization）是「实际每秒做的有效训练 FLOPs」占硬件峰值的比例： $\text{MFU} = \text{throughput} \times 6N / \text{peak FLOPs}$，其中 throughput 是每秒处理的 token 数， $6N$ 是每个 token 的理论计算量。举例：1000 张 H100 训 70B、11 天完成 1T token，平均每卡有效算力约 $4.2 \times 10^{23} / (1000 \times 9.4 \times 10^{5}\ \text{s}) \approx 447\ \text{TFLOPS}$，除以 990 的峰值就是 45%。为什么到不了 80%–90%？因为峰值是「纯 GEMM 跑满 tensor core」的理想值，而真实训练里：PP 有气泡、DP/TP/EP 的通信要等、显存与调度让 occupancy 上不去、LayerNorm/softmax/激活这些非 GEMM 算子算力用不满、激活重计算会多算一遍、还有 kernel 效率与数值开销。把这些逐项优化掉一部分，MFU 就能从 35% 提到 50% 以上。
 
@@ -306,6 +290,22 @@
 
 <sub>![追问 2](assets/badges/follow-2.svg)</sub> **想提升 MFU，最有效的手段有哪些？**  
 **答：** 按收益排序：①把通信藏到计算后面（DP 梯度分桶重叠、PP 的 1F1B/DualPipe、EP 的 all-to-all 重叠）；②减少气泡（增大 micro-batch、interleaved PP、zero-bubble 调度）；③kernel 与算子效率（FlashAttention、融合算子、GEMM 调优）；④减少不必要的重算（选择性重计算）；⑤合理的并行排布（TP 留机内、跨机用 PP/DP），别让 TP 跨机。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q8"></a>
+
+### Q8. 【进阶】一个 8 卡节点、每卡 80GB，用 ZeRO-3 加激活重计算最多能训多大 dense 模型？
+
+**答：** 这是一道「预算题」，按三步算：①每参数静态状态：ZeRO-3 把权重、梯度、优化器状态全切， $16\ \text{B} \div 8 = 2\ \text{B}$；②每卡可用显存：80GB 先扣掉约 8GB 的 CUDA context、通信缓冲等运行时开销，按 72GB 估，8 卡共 $8 \times 72\ \text{GB} \approx 576\ \text{GB}$；③再扣激活、通信缓冲和碎片：激活重计算后激活占比不大，但通信缓冲与碎片仍要留，按 400GB 估，理论上限约 $400 / 2 = 200\text{B}$ 参数。注意这是「把显存吃满」的极限：模型越大，单层 all-gather 越重、通信越难隐藏，实际能稳定训的是 70B–130B。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **为什么 8 卡 ZeRO-3 训大模型常卡在通信？**  
+**答：** ZeRO-3 每层前向要 all-gather 全部参数、反向再 all-gather 一次并 reduce-scatter 梯度，通信量约参数量的 3 倍；8 卡虽然在 NVLink 域内，但小 batch 时每层计算很短，通信占比高又位于关键路径，MFU 明显下降。缓解：增大 batch 把计算时间撑长、用 FSDP 的 prefetch 提前拉下一层参数、或改 HSDP 把分片限制在机内。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **如果换成 ZeRO-2 能训多大？**  
+**答：** ZeRO-2 每参数 $2 + 12/8 = 3.5\ \text{B}$，静态可放 $576 / 3.5 \approx 164\text{B}$，扣掉激活按 400GB 算约 114B，实际 30B–70B。对比 ZeRO-3 的 200B 理论上限，能看出「切参数」大约换来 2 倍容量，但代价是每层多一次 all-gather 的通信。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -349,23 +349,7 @@
 
 <a id="q11"></a>
 
-### Q11. 【进阶】SP（序列并行）与 CP（上下文并行）有什么区别？Megatron 的 SP 到底省了什么？
-
-**答：** 先分清两者要解决的问题。TP 把每个 token 的 hidden 维切开，但 LayerNorm、Dropout 这类「逐 token 算子」在每张卡上都要对完整序列算一遍，于是每张卡都存着一份完整的 $s \times h$ 激活——TP 省了权重，却没省这块激活。Megatron 的 SP（Sequence Parallelism）就是把序列维也切到 TP 组内：LayerNorm/Dropout 的输入按序列分片，每卡只算 $s/\text{TP}$ 个 token，激活显存再降 TP 倍；同时把 TP 的 AllReduce 换成 AllGather（前向收齐）加 ReduceScatter（反向汇总），通信总量不变但峰值显存明显下降。CP（Context Parallelism，如 Ring Attention、Ulysses）是另一层意思：把长序列按 token 切给不同卡，每张卡只算一部分 query 的 attention，再通过交换 KV 得到完整结果——它解决的是「单卡放不下超长序列」，属于 attention 内部的并行。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **SP 为什么要把 AllReduce 改成 AllGather + ReduceScatter？**  
-**答：** 因为 SP 下输入已经是按序列分片的：前向要算完整结果得先 AllGather 收齐，反向梯度要按分片汇总得用 ReduceScatter。这两步合起来的通信量与一次 AllReduce 相当，但每个 rank 在中间不再需要持有完整激活，所以省显存不涨通信。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **CP 和 TP 能同时用吗？**  
-**答：** 能，而且长上下文常必须一起用：TP 切 hidden、CP 切序列，两者正交，例如 TP=8（机内）× CP=8（跨机）× DP。代价是 CP 的通信发生在 attention 内部（每层 KV 的 ring 传递或 all-to-all），与 TP 的 all-reduce 叠加后可能超过计算，需要把通信与 softmax 计算重叠起来（Ring 传块与分块 attention 交错做）。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q12"></a>
-
-### Q12. 【必考】PP 的气泡怎么算？1F1B 为什么能省显存？
+### Q11. 【必考】PP 的气泡怎么算？1F1B 为什么能省显存？
 
 **答：** 把 PP 想成流水线工厂：模型切成 $p$ 段（stage），一个 batch 切成 $m$ 个 micro-batch 依次流过。第 1 段在算第一个 micro-batch 时，后面 $p-1$ 段在干等；流水线排满后，开头和结尾的空闲时间就是「气泡」。标准 1F1B 调度的气泡比例是 $\dfrac{p-1}{m+p-1}$： $p$ 越大、 $m$ 越少，气泡越大；经验上 $m$ 取 $4p$ 左右能把气泡压到 10% 以内。再说 1F1B（One-Forward-One-Backward）：warmup 阶段先连着做几个前向把流水线填满，之后每做一个前向就紧接着做一个反向。为什么省显存？GPipe 那种「先把所有 micro-batch 的前向做完再统一反向」要同时存 $m$ 份在途激活；1F1B 每个 stage 同时在途的 micro-batch 不超过 $p$ 个，激活显存从 $O(m)$ 降到 $O(p)$，气泡却没变多。
 
@@ -379,9 +363,9 @@
 
 ---
 
-<a id="q13"></a>
+<a id="q12"></a>
 
-### Q13. 【必考】ZeRO-1/2/3 的显存与通信如何权衡？为什么 ZeRO-3 常更慢？
+### Q12. 【必考】ZeRO-1/2/3 的显存与通信如何权衡？为什么 ZeRO-3 常更慢？
 
 **答：** 先把 16 字节/参数拆开看：权重 2、梯度 2、优化器状态 12（FP32 主权重 4 + 动量 4 + 二阶动量 4）。ZeRO-1 只切优化器状态，每卡 $4 + 12/N$；ZeRO-2 再切梯度，每卡 $2 + 12/N$；ZeRO-3 连参数也切，每卡 $16/N$。通信上：ZeRO-1/2 的通信量和普通 DP 差不多（反向时一次 reduce-scatter 把梯度归约并分片）；ZeRO-3 因为参数不在本地，每次前向都要 all-gather 当前层参数、用完释放，反向再 all-gather 一次并 reduce-scatter 梯度，总通信量约 3 倍参数量，而且在前向的关键路径上，小 batch 时计算很短、通信暴露，所以常更慢。实践：显存放得下就用 ZeRO-1/2；放不下才用 ZeRO-3/FSDP，并靠增大 batch 与 prefetch 把通信藏起来。
 
@@ -395,25 +379,25 @@
 
 ---
 
-<a id="q14"></a>
+<a id="q13"></a>
 
-### Q14. 【高频】FSDP 的 wrap 策略与 prefetch 怎么调？
+### Q13. 【高频】混合精度训练为什么需要 FP32 主权重？loss scaling 怎么工作？
 
-**答：** FSDP 把模型切成若干「FSDP unit」，每个 unit 在前向开始前 all-gather 出完整参数、算完就释放，所以 unit 的粒度直接决定显存与通信的平衡：wrap 太细（每个 Linear 一个 unit）通信次数爆炸、kernel 小、效率低；太粗（整个模型一个 unit）峰值显存又下不来。常见做法是按 Transformer block 包一层，把大块（如特别宽的 MLP）再拆开。prefetch 是让「下一个 unit 的 all-gather」提前到「当前 unit 的计算」旁边做，用计算时间掩盖通信；forward_prefetch 管前向、backward_prefetch 管反向（反向是按逆序，所以预取顺序相反）。调参原则：wrap 到 block 级、打开 forward/backward prefetch、batch 别太小（否则计算太短藏不住通信），必要时用 HSDP 把分片限制在机内。
+**答：** 先看浮点数的结构：一个数由「符号 + 指数 + 尾数」组成，指数决定能表示多大/多小，尾数决定精度。FP16 尾数 10 位、BF16 只有 7 位，而一次参数更新往往是 $w + \Delta w$， $\Delta w$ 可能只有 $10^{-5}$ 量级：如果 $w$ 是 1 左右，FP16 的精度约 $10^{-3}$、BF16 约 $10^{-2}$，这个更新直接就被「舍」没了（ $1 + 10^{-5} = 1$）。所以要用 FP32 存一份主权重：前向反向用低精度副本做矩阵乘（快、省显存），更新时把梯度加回 FP32 母本（精度够），再转回低精度给下一步用。loss scaling 解决的是 FP16 的另一个毛病——指数范围窄：FP16 能表示的最小正规数约 $6 \times 10^{-5}$，很小的梯度会下溢成 0。做法是先把 loss 乘一个大数 $S$（如 $2^{16}$），反向梯度同比例放大，更新前再除以 $S$；若某步出现 inf/nan，就跳过这步并把 $S$ 调小。BF16 指数位和 FP32 一样多（8 位），范围够大，一般不需要 loss scaling。
 
-<sub>![追问](assets/badges/follow.svg)</sub> **FSDP 和 TP 怎么选？**  
-**答：** TP 切层内矩阵，通信频繁、适合机内，能把单层显存和计算都摊薄，但超过 8 卡收益骤降；FSDP 切参数与状态，通信量随层大小走、可用 prefetch 掩盖，适合跨机扩展。大模型常规做法是「机内 TP + 机间 FSDP/ZeRO + PP」，即 3D 并行。
+<sub>![追问](assets/badges/follow.svg)</sub> **为什么现在 BF16 比 FP16 更常用？**  
+**答：** BF16 指数位和 FP32 一样多（8 位），动态范围大、不容易上溢下溢，不需要 loss scaling；代价是尾数只有 7 位，精度略低，但训练足够。FP16 精度更高却要小心 loss scaling，工程上更麻烦；所以大模型训练默认 BF16，FP16 更多出现在推理与老硬件上。
 
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **FSDP 下 checkpoint 怎么存？**  
-**答：** 两种：一是每个 rank 存自己的分片（sharded checkpoint），快、写盘并行度高，恢复时必须用同样的并行度；二是 gather 成完整权重再存（full checkpoint），通用但需要额外通信与显存。生产上常用分片存、需要发布时再离线合并成单文件（safetensors）。
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **FP8 训练为什么还要单独设计一套？**  
+**答：** FP8 只有 4/5 位指数、2/3 位尾数，范围与精度都更窄：权重和激活要用 per-block 缩放（如 $128 \times 128$ 一个 scale）贴合局部数值，累加器必须 FP32，softmax、LayerNorm、loss、router 这些敏感算子要留在 BF16/FP32，梯度通信用 BF16。做对了能省一半算力与带宽，做错了就掉点，详见 Q59。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
 ---
 
-<a id="q15"></a>
+<a id="q14"></a>
 
-### Q15. 【高频】梯度累积与 PP 的 micro-batch 有什么区别？全局 batch 怎么换算？
+### Q14. 【高频】梯度累积与 PP 的 micro-batch 有什么区别？全局 batch 怎么换算？
 
 **答：** 两者都靠「把大 batch 拆小」省显存，但拆的目的不同。梯度累积（gradient accumulation）：模型不切，把 $K$ 个小 batch 依次做前向反向，梯度累加起来，等 $K$ 次做完才更新一次优化器——效果等价于一个大 batch，但不增加激活峰值。PP 的 micro-batch：模型切成了 $p$ 段，为了让流水线填满，把一个大 batch 切成 $m$ 个 micro-batch 依次流过各 stage，它本身不改变每张卡看到的 batch，只是流水线的调度单位。换算时最容易错的是「重复乘」：全局 batch $B_{\text{global}} = \text{micro-batch} \times \text{DP} \times \text{grad accum}$，而 PP 下的 $m$ 通常就是「每个 stage 的 micro-batch 数」，如果它和 grad accum 是同一个东西，就不要再乘一遍；记法是「只数真正让梯度累加的次数」。
 
@@ -427,17 +411,33 @@
 
 ---
 
+<a id="q15"></a>
+
+### Q15. 【高频】FSDP 的 wrap 策略与 prefetch 怎么调？
+
+**答：** FSDP 把模型切成若干「FSDP unit」，每个 unit 在前向开始前 all-gather 出完整参数、算完就释放，所以 unit 的粒度直接决定显存与通信的平衡：wrap 太细（每个 Linear 一个 unit）通信次数爆炸、kernel 小、效率低；太粗（整个模型一个 unit）峰值显存又下不来。常见做法是按 Transformer block 包一层，把大块（如特别宽的 MLP）再拆开。prefetch 是让「下一个 unit 的 all-gather」提前到「当前 unit 的计算」旁边做，用计算时间掩盖通信；forward_prefetch 管前向、backward_prefetch 管反向（反向是按逆序，所以预取顺序相反）。调参原则：wrap 到 block 级、打开 forward/backward prefetch、batch 别太小（否则计算太短藏不住通信），必要时用 HSDP 把分片限制在机内。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **FSDP 和 TP 怎么选？**  
+**答：** TP 切层内矩阵，通信频繁、适合机内，能把单层显存和计算都摊薄，但超过 8 卡收益骤降；FSDP 切参数与状态，通信量随层大小走、可用 prefetch 掩盖，适合跨机扩展。大模型常规做法是「机内 TP + 机间 FSDP/ZeRO + PP」，即 3D 并行。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **FSDP 下 checkpoint 怎么存？**  
+**答：** 两种：一是每个 rank 存自己的分片（sharded checkpoint），快、写盘并行度高，恢复时必须用同样的并行度；二是 gather 成完整权重再存（full checkpoint），通用但需要额外通信与显存。生产上常用分片存、需要发布时再离线合并成单文件（safetensors）。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
 <a id="q16"></a>
 
-### Q16. 【高频】混合精度训练为什么需要 FP32 主权重？loss scaling 怎么工作？
+### Q16. 【进阶】SP（序列并行）与 CP（上下文并行）有什么区别？Megatron 的 SP 到底省了什么？
 
-**答：** 先看浮点数的结构：一个数由「符号 + 指数 + 尾数」组成，指数决定能表示多大/多小，尾数决定精度。FP16 尾数 10 位、BF16 只有 7 位，而一次参数更新往往是 $w + \Delta w$， $\Delta w$ 可能只有 $10^{-5}$ 量级：如果 $w$ 是 1 左右，FP16 的精度约 $10^{-3}$、BF16 约 $10^{-2}$，这个更新直接就被「舍」没了（ $1 + 10^{-5} = 1$）。所以要用 FP32 存一份主权重：前向反向用低精度副本做矩阵乘（快、省显存），更新时把梯度加回 FP32 母本（精度够），再转回低精度给下一步用。loss scaling 解决的是 FP16 的另一个毛病——指数范围窄：FP16 能表示的最小正规数约 $6 \times 10^{-5}$，很小的梯度会下溢成 0。做法是先把 loss 乘一个大数 $S$（如 $2^{16}$），反向梯度同比例放大，更新前再除以 $S$；若某步出现 inf/nan，就跳过这步并把 $S$ 调小。BF16 指数位和 FP32 一样多（8 位），范围够大，一般不需要 loss scaling。
+**答：** 先分清两者要解决的问题。TP 把每个 token 的 hidden 维切开，但 LayerNorm、Dropout 这类「逐 token 算子」在每张卡上都要对完整序列算一遍，于是每张卡都存着一份完整的 $s \times h$ 激活——TP 省了权重，却没省这块激活。Megatron 的 SP（Sequence Parallelism）就是把序列维也切到 TP 组内：LayerNorm/Dropout 的输入按序列分片，每卡只算 $s/\text{TP}$ 个 token，激活显存再降 TP 倍；同时把 TP 的 AllReduce 换成 AllGather（前向收齐）加 ReduceScatter（反向汇总），通信总量不变但峰值显存明显下降。CP（Context Parallelism，如 Ring Attention、Ulysses）是另一层意思：把长序列按 token 切给不同卡，每张卡只算一部分 query 的 attention，再通过交换 KV 得到完整结果——它解决的是「单卡放不下超长序列」，属于 attention 内部的并行。
 
-<sub>![追问](assets/badges/follow.svg)</sub> **为什么现在 BF16 比 FP16 更常用？**  
-**答：** BF16 指数位和 FP32 一样多（8 位），动态范围大、不容易上溢下溢，不需要 loss scaling；代价是尾数只有 7 位，精度略低，但训练足够。FP16 精度更高却要小心 loss scaling，工程上更麻烦；所以大模型训练默认 BF16，FP16 更多出现在推理与老硬件上。
+<sub>![追问](assets/badges/follow.svg)</sub> **SP 为什么要把 AllReduce 改成 AllGather + ReduceScatter？**  
+**答：** 因为 SP 下输入已经是按序列分片的：前向要算完整结果得先 AllGather 收齐，反向梯度要按分片汇总得用 ReduceScatter。这两步合起来的通信量与一次 AllReduce 相当，但每个 rank 在中间不再需要持有完整激活，所以省显存不涨通信。
 
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **FP8 训练为什么还要单独设计一套？**  
-**答：** FP8 只有 4/5 位指数、2/3 位尾数，范围与精度都更窄：权重和激活要用 per-block 缩放（如 $128 \times 128$ 一个 scale）贴合局部数值，累加器必须 FP32，softmax、LayerNorm、loss、router 这些敏感算子要留在 BF16/FP32，梯度通信用 BF16。做对了能省一半算力与带宽，做错了就掉点，详见 Q59。
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **CP 和 TP 能同时用吗？**  
+**答：** 能，而且长上下文常必须一起用：TP 切 hidden、CP 切序列，两者正交，例如 TP=8（机内）× CP=8（跨机）× DP。代价是 CP 的通信发生在 attention 内部（每层 KV 的 ring 传递或 all-to-all），与 TP 的 all-reduce 叠加后可能超过计算，需要把通信与 softmax 计算重叠起来（Ring 传块与分块 attention 交错做）。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -524,7 +524,7 @@
 **答：** 平均 TPOT 很稳、P99 却很高，通常是少数请求被「特殊对待」了：①别的请求做 prefill 时插进同一拍，这一拍的计算量突然变大（chunked prefill 把大 prefill 切小块就是为了缓解）；②长请求把 KV Cache 占满，调度器被迫抢占某些请求、把它的 KV 换出，之后重算，TPOT 出现尖峰；③batch 内序列长度差异大，长序列的 attention 拖慢整拍；④显存紧张触发 offload，数据要过 PCIe。排查时要把「每拍 token 数、抢占次数、batch 内最长序列」三条曲线和 TPOT 对齐看。
 
 <sub>![追问 2](assets/badges/follow-2.svg)</sub> **为什么线上通常按 SLO 的 P99 而不是平均值来定容量？**  
-**答：** 用户感知的是最差的那几次体验，平均值会被大量快请求稀释。比如 100 个请求里 95 个 20ms、5 个 500ms，平均才 44ms 看着很好，但 5% 的用户在骂。容量规划要保证「P99 不超 SLO」，所以需要为尾延迟留出余量（见 Q27、Q28）。
+**答：** 用户感知的是最差的那几次体验，平均值会被大量快请求稀释。比如 100 个请求里 95 个 20ms、5 个 500ms，平均才 44ms 看着很好，但 5% 的用户在骂。容量规划要保证「P99 不超 SLO」，所以需要为尾延迟留出余量（见 Q26、Q28）。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -532,7 +532,24 @@
 
 <a id="q22"></a>
 
-### Q22. 【必考】PagedAttention 解决什么问题？block table 怎么工作？
+### Q22. 【高频】推理吞吐与延迟怎么权衡？给定 SLO 怎么选 batch？
+
+**答：** 把推理服务想成一个窗口：窗口越大（batch 越大），一次能同时处理的人越多、单位时间总产出（throughput）越高；但每个人等的时间也越长（排队 + 每步计算变多），所以 TTFT 和 TPOT 都会变差。SLO 就是「每个人最多等多久」的红线（比如 TTFT ≤ 2s、TPOT ≤ 50ms）。目标不是「吞吐最大」，而是「**在 SLO 不被突破的前提下，吞吐尽量大**」。
+实操步骤：① 固定模型、并行配置、输入输出长度分布，扫 batch（或并发数），测出 TPOT 随 batch 上升的曲线；② 找到 TPOT 刚好等于 SLO 的那个 batch，作为**单实例的最大安全 batch**；③ 考虑请求到达的随机性，用排队论（如 M/D/1 或 M/M/1）留 20%–30% 余量，因为突发流量会让瞬时排队超过平均；④ 线上按这个安全并发设置 `max_num_seqs` / 并发上限，并监控 P99。长短请求混跑时，用 chunked prefill 切长 prefill、按长度分桶，避免一个长请求把整批 TPOT 拉爆。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **为什么不能只看平均延迟？**  
+**答：** 用户感知的是尾延迟。排队和抢占会让少数请求的延迟远高于平均，比如 99 个请求 20ms、1 个 2s，平均 40ms 看起来很好，但 P99 是 2s。线上投诉、SLO 违约都发生在尾部，所以压测和监控都要看 P95/P99，并主动注入长尾请求、突发流量、长 prompt 来检验。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **为什么 batch 越大，TPOT 变差得越来越快？**  
+**答：** 早期 batch 增大时，权重读取被摊薄，单步时间增长很慢，TPOT 几乎不变；但当 batch 大到 attention 的 KV 读取和矩阵计算成为主要耗时，单步时间开始随 batch 明显上升；再叠加 KV 显存逼近上限、调度器开始抢占和换出，TPOT 会出现非线性恶化。所以曲线通常有个「拐点」，超过拐点继续加 batch，吞吐涨得慢而延迟掉得快，不划算。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q23"></a>
+
+### Q23. 【必考】PagedAttention 解决什么问题？block table 怎么工作？
 
 **答：** 先看问题。早期推理引擎给每个请求按「最大可能长度」预留一整块**连续**显存存 KV Cache。例如模型支持 4K 上下文、实际请求平均只用 500 个 token，那 3500 个 token 的位置就空着——论文实测这部分浪费（内部碎片 + 预留）能吃掉 60%–80% 的显存，导致能同时服务的请求数很少。
 PagedAttention 借鉴操作系统虚拟内存分页的思想：把 KV Cache 切成固定大小的 **block**（vLLM 默认 16 个 token 一块），按需分配，物理上不要求连续。每个序列维护一张 **block table（块表）**，记录「第 i 个逻辑块 → 哪个物理块」，attention kernel 计算时按表去 gather 对应的 K、V。于是：
@@ -548,9 +565,27 @@ PagedAttention 借鉴操作系统虚拟内存分页的思想：把 KV Cache 切�
 
 ---
 
-<a id="q23"></a>
+<a id="q24"></a>
 
-### Q23. 【高频】vLLM、SGLang、TensorRT-LLM 的核心差异是什么？
+### Q24. 【必考】prefix caching / prompt caching 的原理与收益边界？
+
+**答：** 很多请求的开头一模一样：同一个 system prompt、同一批 few-shot 示例、多轮对话的历史、Agent 里重复的工具定义。这些 token 的 KV Cache 算过一次就固定不变，**prefix caching（前缀缓存）** 就是把算过的 KV 按块存下来，下次请求如果前缀相同，直接命中复用、跳过这部分 prefill——相当于「别人已经帮你看过的页，你直接翻到第 50 页接着看」。
+实现上通常按块做**链式哈希**：第 i 块的哈希 = hash(第 i-1 块的哈希, 第 i 块的 token)，这样只有前面全部相同、当前块也相同才算命中，不会把「中间一样但开头不同」误判为同一前缀。命中块要加引用计数（可能有多个请求共享同一物理块），淘汰时按 LRU，写入时用写时复制。
+收益边界由「**重复率 × 前缀长度**」决定：前缀占 prompt 的 80% 且高频重复，收益巨大（TTFT 从秒级降到百毫秒级）；请求彼此无关、前缀各不相同，则没有收益，还多了一点哈希与块管理的开销。注意它只省 **prefill 的算力**（TTFT），不减少 decode 阶段读 KV 的带宽，所以对 TPOT 没帮助。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **多轮对话里前缀缓存为什么容易命中不了？**  
+**答：** 三个常见原因：① 缓存按「整段 prompt」存的话，第二轮在末尾追加了新内容，整段哈希就变了——所以必须按块/前缀树粒度匹配，而不是整段；② system prompt 里带了**时间戳、请求 ID、随机数**，或工具列表顺序每次不同，从那一处开始后面所有块的哈希都变了，全部失效；③ 不同轮次的模板不一致（比如第一轮没有 assistant 角色标记，第二轮多了）。工程做法：模板固定、把可变内容（时间等）放到 prompt 最后、按 token 前缀树管理。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **前缀缓存和 KV offload 是一回事吗？**  
+**答：** 不是，但经常配合。前缀缓存是「GPU 显存里缓存热点前缀的 KV」；KV offload 是把冷门或暂时不用的 KV 换到 CPU 内存/SSD，等需要时再换回来（见 Q36）。前者省的是「重复算」，后者省的是「显存装不下」，两个方向互补：GPU 里的前缀缓存负责高频命中，offload 负责把更多历史留在便宜的存储层。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q25"></a>
+
+### Q25. 【高频】vLLM、SGLang、TensorRT-LLM 的核心差异是什么？
 
 **答：** 三个主流推理引擎，定位像「通用轿车 / 赛车 / 原厂改装车」：
 ① **vLLM**：开源生态最广、社区最大。核心贡献是 PagedAttention + continuous batching，V1 架构把调度统一、做了 overlap scheduling（CPU 调度与 GPU 计算重叠）和 piecewise CUDA Graph。优点是模型支持快、改造成本低、插件多（多 LoRA、量化、投机解码都有现成实现），适合大多数团队作为默认选择。 ② **SGLang**：从「RadixAttention（基数树前缀缓存）+ 前端 DSL（用几行代码写复杂的生成流程）」起家，调度上很激进：最早做 overlap 调度、chunked prefill、跳转解码（jump-forward decoding），对 MoE 大 EP、PD 分离、结构化输出支持积极。多轮对话、Agent 这类前缀复用多的场景优势明显。 ③ **TensorRT-LLM**：NVIDIA 官方的编译式方案。把模型编译成 engine，做算子融合、图优化、kernel 手写，FP8/FP4、Hopper/Blackwell 新特性跟进最快，极限性能通常最好。代价是：改模型/换配置要重新编译（耗时）、绑定 NVIDIA 硬件、调试和二次开发门槛高。 选型一句话：要灵活和生态选 vLLM，要前缀复用与 Agent 流程选 SGLang，要压榨 NVIDIA 硬件极限、团队有专人维护选 TensorRT-LLM。
@@ -562,59 +597,9 @@ PagedAttention 借鉴操作系统虚拟内存分页的思想：把 KV Cache 切�
 
 ---
 
-<a id="q24"></a>
-
-### Q24. 【必考】投机解码的原理？加速比公式与失效场景？
-
-**答：** 先理解为什么能加速：decode 阶段 GPU 大部分时间在等权重从显存搬过来，算 1 个 token 和算 5 个 token 的耗时差别不大（都是带宽受限）。投机解码（speculative decoding）就利用这一点：找一个**便宜的小模型**（草稿模型，draft model）先快速猜出后面 $k$ 个 token，然后让**目标大模型**一次前向把这 $k$ 个猜测连同最后应得的位置一起验证（一次并行算 $k+1$ 个位置）。验证时逐个比对：从前往后，草稿 token 和目标模型在该位置的分布一致就接受，遇到第一个不一致的位置就拒绝它、并用目标模型在该位置的分布重新采样一个 token，之后的位置全部丢弃。数学上可以证明这个「猜—验—拒—重采样」的过程**采样分布与直接用大模型生成完全等价**，所以是无损加速。
-设单个草稿 token 被接受的概率为 $\alpha$，草稿长度 $k$，每次验证平均能产出 $\dfrac{1 - \alpha^{k+1}}{1 - \alpha}$ 个 token（几何级数求和）。比如 $\alpha = 0.8$、 $k = 4$，平均每次验证产出约 3.36 个 token；如果验证 $k+1$ 个位置的时间和生成 1 个 token 差不多，理论上就能快 3 倍左右，实际还要扣掉草稿模型本身的开销，常见加速 1.5–2.5 倍。
-失效场景：① 目标模型本身很小（decode 已不算带宽受限，验证多算就亏）；② batch 很大（GPU 已经算力紧张，多验证 $k$ 个位置直接变成算力浪费）；③ 草稿与目标分布差太多（ $\alpha$ 低，猜了白猜）；④ 采样温度高、输出多样（更难猜对）；⑤ 草稿模型本身开销太大（小模型不够小或结构不匹配）。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **2025 年后投机解码有哪些新做法？**  
-**答：** 三条主线：① **自投机 / MTP**：DeepSeek-V3 在训练时就加了「多 token 预测」模块（MTP），推理时直接拿它当草稿头，不需要单独的小模型，也不增加额外显存；② **特征级草稿头**：EAGLE / EAGLE-2 / EAGLE-3 不用独立小模型，而是用目标模型最后一层的隐层特征接一个轻量预测头，接受率显著高于独立小模型（因为拿到了目标模型的「思考结果」），EAGLE-3 进一步做多特征层融合；③ **树状验证**：Medusa 用多个预测头并行出多个候选，组成一棵候选树，一次验证多条路径（tree attention），取最长接受路径。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q25"></a>
-
-### Q25. 【必考】prefix caching / prompt caching 的原理与收益边界？
-
-**答：** 很多请求的开头一模一样：同一个 system prompt、同一批 few-shot 示例、多轮对话的历史、Agent 里重复的工具定义。这些 token 的 KV Cache 算过一次就固定不变，**prefix caching（前缀缓存）** 就是把算过的 KV 按块存下来，下次请求如果前缀相同，直接命中复用、跳过这部分 prefill——相当于「别人已经帮你看过的页，你直接翻到第 50 页接着看」。
-实现上通常按块做**链式哈希**：第 i 块的哈希 = hash(第 i-1 块的哈希, 第 i 块的 token)，这样只有前面全部相同、当前块也相同才算命中，不会把「中间一样但开头不同」误判为同一前缀。命中块要加引用计数（可能有多个请求共享同一物理块），淘汰时按 LRU，写入时用写时复制。
-收益边界由「**重复率 × 前缀长度**」决定：前缀占 prompt 的 80% 且高频重复，收益巨大（TTFT 从秒级降到百毫秒级）；请求彼此无关、前缀各不相同，则没有收益，还多了一点哈希与块管理的开销。注意它只省 **prefill 的算力**（TTFT），不减少 decode 阶段读 KV 的带宽，所以对 TPOT 没帮助。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **多轮对话里前缀缓存为什么容易命中不了？**  
-**答：** 三个常见原因：① 缓存按「整段 prompt」存的话，第二轮在末尾追加了新内容，整段哈希就变了——所以必须按块/前缀树粒度匹配，而不是整段；② system prompt 里带了**时间戳、请求 ID、随机数**，或工具列表顺序每次不同，从那一处开始后面所有块的哈希都变了，全部失效；③ 不同轮次的模板不一致（比如第一轮没有 assistant 角色标记，第二轮多了）。工程做法：模板固定、把可变内容（时间等）放到 prompt 最后、按 token 前缀树管理。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **前缀缓存和 KV offload 是一回事吗？**  
-**答：** 不是，但经常配合。前缀缓存是「GPU 显存里缓存热点前缀的 KV」；KV offload 是把冷门或暂时不用的 KV 换到 CPU 内存/SSD，等需要时再换回来（见 Q37）。前者省的是「重复算」，后者省的是「显存装不下」，两个方向互补：GPU 里的前缀缓存负责高频命中，offload 负责把更多历史留在便宜的存储层。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
 <a id="q26"></a>
 
-### Q26. 【高频】推理吞吐与延迟怎么权衡？给定 SLO 怎么选 batch？
-
-**答：** 把推理服务想成一个窗口：窗口越大（batch 越大），一次能同时处理的人越多、单位时间总产出（throughput）越高；但每个人等的时间也越长（排队 + 每步计算变多），所以 TTFT 和 TPOT 都会变差。SLO 就是「每个人最多等多久」的红线（比如 TTFT ≤ 2s、TPOT ≤ 50ms）。目标不是「吞吐最大」，而是「**在 SLO 不被突破的前提下，吞吐尽量大**」。
-实操步骤：① 固定模型、并行配置、输入输出长度分布，扫 batch（或并发数），测出 TPOT 随 batch 上升的曲线；② 找到 TPOT 刚好等于 SLO 的那个 batch，作为**单实例的最大安全 batch**；③ 考虑请求到达的随机性，用排队论（如 M/D/1 或 M/M/1）留 20%–30% 余量，因为突发流量会让瞬时排队超过平均；④ 线上按这个安全并发设置 `max_num_seqs` / 并发上限，并监控 P99。长短请求混跑时，用 chunked prefill 切长 prefill、按长度分桶，避免一个长请求把整批 TPOT 拉爆。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **为什么不能只看平均延迟？**  
-**答：** 用户感知的是尾延迟。排队和抢占会让少数请求的延迟远高于平均，比如 99 个请求 20ms、1 个 2s，平均 40ms 看起来很好，但 P99 是 2s。线上投诉、SLO 违约都发生在尾部，所以压测和监控都要看 P95/P99，并主动注入长尾请求、突发流量、长 prompt 来检验。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **为什么 batch 越大，TPOT 变差得越来越快？**  
-**答：** 早期 batch 增大时，权重读取被摊薄，单步时间增长很慢，TPOT 几乎不变；但当 batch 大到 attention 的 KV 读取和矩阵计算成为主要耗时，单步时间开始随 batch 明显上升；再叠加 KV 显存逼近上限、调度器开始抢占和换出，TPOT 会出现非线性恶化。所以曲线通常有个「拐点」，超过拐点继续加 batch，吞吐涨得慢而延迟掉得快，不划算。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q27"></a>
-
-### Q27. 【高频】推理引擎的调度器做什么？chunked prefill 解决什么问题？
+### Q26. 【高频】推理引擎的调度器做什么？chunked prefill 解决什么问题？
 
 **答：** 推理引擎不是「来一个请求就从头算到尾」，而是每一步（step / iteration）由**调度器**决定这一拍 GPU 要算什么：把哪些请求的哪些 token 拼成一个 batch。它要处理四类活：
 1. **排队与选批**：新请求的 prefill、已在跑的请求的 decode（每步各 1 个 token）、被抢占后需要重算的请求，都要在「token 预算」（一拍最多算多少 token，受显存与算力限制）内挑出来；
@@ -625,6 +610,21 @@ PagedAttention 借鉴操作系统虚拟内存分页的思想：把 KV Cache 切�
 
 <sub>![追问](assets/badges/follow.svg)</sub> **调度里的 token budget 怎么定？**  
 **答：** 一拍的总 token 数（prefill token + decode token）决定这一拍的计算量。预算太大，单拍时间变长，TPOT 抖动甚至超 SLO；太小，GPU 每拍吃不饱，吞吐上不去。不同引擎叫法不同（vLLM V1 的 `max_num_batched_tokens`、SGLang 的 `max_num_batched_tokens`），常见取值几百到几千，需要按模型大小、硬件和 SLO 实测调。经验上 decode 阶段每请求每拍 1 token，所以 batch=64 时 decode 只占 64 个 token，剩下的预算都可以给 prefill。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q27"></a>
+
+### Q27. 【必考】投机解码的原理？加速比公式与失效场景？
+
+**答：** 先理解为什么能加速：decode 阶段 GPU 大部分时间在等权重从显存搬过来，算 1 个 token 和算 5 个 token 的耗时差别不大（都是带宽受限）。投机解码（speculative decoding）就利用这一点：找一个**便宜的小模型**（草稿模型，draft model）先快速猜出后面 $k$ 个 token，然后让**目标大模型**一次前向把这 $k$ 个猜测连同最后应得的位置一起验证（一次并行算 $k+1$ 个位置）。验证时逐个比对：从前往后，草稿 token 和目标模型在该位置的分布一致就接受，遇到第一个不一致的位置就拒绝它、并用目标模型在该位置的分布重新采样一个 token，之后的位置全部丢弃。数学上可以证明这个「猜—验—拒—重采样」的过程**采样分布与直接用大模型生成完全等价**，所以是无损加速。
+设单个草稿 token 被接受的概率为 $\alpha$，草稿长度 $k$，每次验证平均能产出 $\dfrac{1 - \alpha^{k+1}}{1 - \alpha}$ 个 token（几何级数求和）。比如 $\alpha = 0.8$、 $k = 4$，平均每次验证产出约 3.36 个 token；如果验证 $k+1$ 个位置的时间和生成 1 个 token 差不多，理论上就能快 3 倍左右，实际还要扣掉草稿模型本身的开销，常见加速 1.5–2.5 倍。
+失效场景：① 目标模型本身很小（decode 已不算带宽受限，验证多算就亏）；② batch 很大（GPU 已经算力紧张，多验证 $k$ 个位置直接变成算力浪费）；③ 草稿与目标分布差太多（ $\alpha$ 低，猜了白猜）；④ 采样温度高、输出多样（更难猜对）；⑤ 草稿模型本身开销太大（小模型不够小或结构不匹配）。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **2025 年后投机解码有哪些新做法？**  
+**答：** 三条主线：① **自投机 / MTP**：DeepSeek-V3 在训练时就加了「多 token 预测」模块（MTP），推理时直接拿它当草稿头，不需要单独的小模型，也不增加额外显存；② **特征级草稿头**：EAGLE / EAGLE-2 / EAGLE-3 不用独立小模型，而是用目标模型最后一层的隐层特征接一个轻量预测头，接受率显著高于独立小模型（因为拿到了目标模型的「思考结果」），EAGLE-3 进一步做多特征层融合；③ **树状验证**：Medusa 用多个预测头并行出多个候选，组成一棵候选树，一次验证多条路径（tree attention），取最长接受路径。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -768,7 +768,7 @@ FlashAttention 的思路是**分块 + 不物化**：把 Q 切成小块放进 SRA
 坑：① **模板里有动态内容**（时间戳、请求 ID、随机排序的工具列表）→ 从那一处开始哈希全变，后面全不命中；② **工具调用插入的内容改变了角色/消息序列**（比如工具返回是新的 role），缓存要按 token 前缀严格匹配，格式必须一致；③ **KV 越积越多**：长会话的 KV 可能几十 GB，需要容量上限 + 淘汰策略（LRU、按块），还要考虑多会话争抢显存；④ **并发路由**：同一会话的多轮请求要落到同一实例或共享缓存池，否则缓存白存；⑤ **摘要/压缩历史**会改写前缀，缓存全部作废，需要重建；⑥ **安全**：多租户共享前缀缓存要注意隔离，避免 A 用户的缓存被 B 用户命中（尤其是带私有信息的 system prompt）。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **会话很长时怎么控制 KV？**  
-**答：** 组合拳：① 滑动窗口 + attention sink（保留开头几个 token 的 KV 加最近窗口，见 Q38）；② KV 量化（FP8 减半）；③ 冷块 offload 到 CPU/SSD（LMCache 这类，见 Q37）；④ 对久远历史做摘要压缩（会改写前缀、要重建缓存，但能大幅缩短长度）；⑤ 不同会话分优先级，重要会话保 GPU 常驻。实际系统通常是「sink + 窗口 + 量化 + 冷块 offload」四件套。
+**答：** 组合拳：① 滑动窗口 + attention sink（保留开头几个 token 的 KV 加最近窗口，见 Q37）；② KV 量化（FP8 减半）；③ 冷块 offload 到 CPU/SSD（LMCache 这类，见 Q36）；④ 对久远历史做摘要压缩（会改写前缀、要重建缓存，但能大幅缩短长度）；⑤ 不同会话分优先级，重要会话保 GPU 常驻。实际系统通常是「sink + 窗口 + 量化 + 冷块 offload」四件套。
 
 <sub>![追问 2](assets/badges/follow-2.svg)</sub> **前缀缓存命中了，为什么 TPOT 不一定变快？**  
 **答：** 前缀缓存省的是 prefill（TTFT），decode 阶段每步仍然要读完整历史 KV 和权重，这部分没变。除非长上下文下 KV 读取本身就是 decode 瓶颈（比如 64K 以上），那时命中缓存让 KV 已经在 GPU 上、不用重算写入，间接有一点帮助，但主要收益仍在 TTFT。
@@ -779,24 +779,7 @@ FlashAttention 的思路是**分块 + 不物化**：把 Q 切成小块放进 SRA
 
 <a id="q36"></a>
 
-### Q36. 【进阶】长上下文训练中 Ring Attention、Ulysses、CP 怎么选？
-
-**答：** 长上下文训练的核心矛盾：一条 128K 的序列，attention 计算是 $s^2$，单卡显存装不下、单卡算力算不完。**CP（Context Parallel，上下文并行）**就是把序列维切到多张卡上，每张卡负责一部分 Q，一起把 attention 算完。三种主流做法：
-① **Ring Attention**：把序列切成块，每张卡持有一块 Q 和一块 K/V；计算时 K/V 块在卡间**环形传递**（第 0 卡算完把自己的 K/V 发给第 1 卡，同时收第 $n-1$ 卡的），每张卡用 online softmax 把自己那块 Q 对所有经过的 K/V 的贡献累加起来。优点：支持任意长度、不要求头数整除、通信与计算可以重叠；缺点：环上有 $p-1$ 轮通信，轮数多、对延迟敏感，且每张卡要存一份完整序列的 KV（只是算的时候轮转）。 ② **Ulysses**：思路是「把 head 维和序列维互换」——先用 **all-to-all** 把「按序列切」变成「按头切」：每张卡拿到完整的序列长度，但只负责一部分头，算完 attention 再 all-to-all 换回原来的切分。优点：通信次数少（前后各一次 all-to-all），attention 内部不需要环传；缺点：要求头数能被 CP 整除（每卡至少分到一个头）、序列长度要能整除、all-to-all 的显存峰值较高。 ③ **混合方案（USP 等）**：内层用 Ulysses（在节点内 NVLink 上做 all-to-all，带宽高），外层用 Ring（跨节点做环传），兼顾两者。 选择：序列超长、头数充足、节点内通信好 → Ulysses；头数少或不规则长度、要跨很多节点 → Ring；实际大规模训练常混合。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **CP 和 SP 是一回事吗？**  
-**答：** 不是。**SP（Sequence Parallel）** 是在 TP 区域内把激活（LayerNorm、Dropout 等逐 token 操作）按序列切分，解决 TP 下激活冗余的问题，**不改变 attention 的计算方式**（attention 仍由 TP 切头）。**CP** 是把 attention 本身沿序列切到多卡、各卡只算部分 Q，用来处理单卡装不下的超长序列。两者可以叠加：SP 在 TP 组内，CP 在外层。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **Ring Attention 的通信能完全隐藏吗？**  
-**答：** 理论上可以：每张卡在等下一块 K/V 到达的同时，可以用当前块做 attention 计算，计算时间大于通信时间就能隐藏。实际能否隐藏取决于块大小与计算/通信比：块太小计算不够长，通信暴露；序列很长时每块的 $QK^T$ 计算量大，容易掩盖。实现上要用双缓冲（一边算当前块、一边预取下一块）和异步通信（NVLink 上的 P2P 或 IB）。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q37"></a>
-
-### Q37. 【进阶】KV Cache 的 offload 与分层缓存（GPU→CPU→SSD）怎么做？LMCache 这类方案解决什么问题？
+### Q36. 【进阶】KV Cache 的 offload 与分层缓存（GPU→CPU→SSD）怎么做？LMCache 这类方案解决什么问题？
 
 **答：** 背景：GPU 显存（HBM）容量有限，长上下文或大并发时 KV Cache 装不下；但 CPU 内存便宜得多（TB 级），NVMe SSD 更便宜。**分层 KV 缓存**就是把 KV 按「热度」放在不同层：GPU 放最热的、CPU 放温的、SSD 放冷的，需要时再搬回 GPU——像电脑的 CPU 缓存/L3/内存/硬盘那样。
 要点：① **块粒度对齐**：以 PagedAttention 的 block（如 64 token）为单位管理，每块有哈希，能按前缀匹配命中；② **命中优先**：新请求先查 GPU 有没有、再查 CPU/SSD，命中就复用、只对没命中的部分做 prefill；③ **传输路径**：用 pinned memory（锁页内存）+ RDMA 或 GPUDirect 走 PCIe/NVLink，PCIe 4.0 x16 实测约 25GB/s，搬 1GB KV 约 40ms；④ **划算才换**：换入 1GB KV 的时间必须小于「重算这段 prefill」的时间，否则不如重算（短上下文、小模型时重算很快，offload 反而不划算）；⑤ **淘汰策略**：LRU 加热度，防止频繁换入换出（抖动）。典型收益：长 system prompt、多轮对话、重复前缀多的场景，TTFT 从秒级降到百毫秒级，同时用 CPU 内存把有效上下文容量扩大好几倍。
@@ -811,9 +794,9 @@ FlashAttention 的思路是**分块 + 不物化**：把 Q 切成小块放进 SRA
 
 ---
 
-<a id="q38"></a>
+<a id="q37"></a>
 
-### Q38. 【加分】Attention sink 是什么？为什么长上下文里 KV 驱逐（eviction）会掉点，StreamingLLM 怎么解决？
+### Q37. 【加分】Attention sink 是什么？为什么长上下文里 KV 驱逐（eviction）会掉点，StreamingLLM 怎么解决？
 
 **答：** 先看现象：研究者发现，在长序列的每一层里，**序列最开头的几个 token（常常就是第一个 token）会吸收掉非常大比例的注意力权重**，哪怕它对语义没什么用。这个位置就像一个「垃圾桶」或「弃权票」——softmax 必须把所有权重加起来等于 1，当模型觉得「当前位置没什么值得看的」，就把多余的权重丢给第一个 token。这就是 **attention sink**。
 那问题来了：如果为了省显存，按**滑动窗口**只保留最近 $w$ 个 token 的 KV、把旧的驱逐掉，开头那些 sink token 也被扔了，模型失去「弃权的地方」，注意力被迫全部摊到窗口内的 token 上，分布被扭曲，困惑度会突然崩掉（perplexity spike）。**StreamingLLM** 的解决很简单：保留开头约 4 个 token 的 KV（sink）+ 最近 $w$ 个 token 的窗口，中间的全扔。这样模型永远有 sink 可投、同时能看到最近上下文，就能在流式场景下稳定生成很长文本（几百万 token）而不崩。它的意义是揭示了一个道理：**KV 不是等权重的，开头和最近的 token 特别重要**，后面很多驱逐策略（H2O、SnapKV、重算重要 token）都受此启发。
@@ -823,6 +806,23 @@ FlashAttention 的思路是**分块 + 不物化**：把 Q 切成小块放进 SRA
 
 <sub>![追问 2](assets/badges/follow-2.svg)</sub> **除了 sink + 窗口，还有哪些 KV 驱逐/压缩思路？**  
 **答：** ① 基于注意力的驱逐（H2O、Scissorhands）：保留注意力权重高的 token 的 KV；② 基于窗口重要性（SnapKV、PyramidKV）：用最近窗口的注意力分布挑出历史里重要的 token；③ 层间差异：不同层对 KV 的需求不同，底层留多、高层留少；④ 压缩类：把旧 KV 合并/低秩压缩（如把多个 token 的 KV 求平均或投影），而不是直接丢；⑤ 量化 + 稀疏注意力结合。共同目标都是「用更少 KV 保留更多有效信息」，代价是精度损失和实现复杂度，需在长上下文任务上实测。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q38"></a>
+
+### Q38. 【进阶】长上下文训练中 Ring Attention、Ulysses、CP 怎么选？
+
+**答：** 长上下文训练的核心矛盾：一条 128K 的序列，attention 计算是 $s^2$，单卡显存装不下、单卡算力算不完。**CP（Context Parallel，上下文并行）**就是把序列维切到多张卡上，每张卡负责一部分 Q，一起把 attention 算完。三种主流做法：
+① **Ring Attention**：把序列切成块，每张卡持有一块 Q 和一块 K/V；计算时 K/V 块在卡间**环形传递**（第 0 卡算完把自己的 K/V 发给第 1 卡，同时收第 $n-1$ 卡的），每张卡用 online softmax 把自己那块 Q 对所有经过的 K/V 的贡献累加起来。优点：支持任意长度、不要求头数整除、通信与计算可以重叠；缺点：环上有 $p-1$ 轮通信，轮数多、对延迟敏感，且每张卡要存一份完整序列的 KV（只是算的时候轮转）。 ② **Ulysses**：思路是「把 head 维和序列维互换」——先用 **all-to-all** 把「按序列切」变成「按头切」：每张卡拿到完整的序列长度，但只负责一部分头，算完 attention 再 all-to-all 换回原来的切分。优点：通信次数少（前后各一次 all-to-all），attention 内部不需要环传；缺点：要求头数能被 CP 整除（每卡至少分到一个头）、序列长度要能整除、all-to-all 的显存峰值较高。 ③ **混合方案（USP 等）**：内层用 Ulysses（在节点内 NVLink 上做 all-to-all，带宽高），外层用 Ring（跨节点做环传），兼顾两者。 选择：序列超长、头数充足、节点内通信好 → Ulysses；头数少或不规则长度、要跨很多节点 → Ring；实际大规模训练常混合。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **CP 和 SP 是一回事吗？**  
+**答：** 不是。**SP（Sequence Parallel）** 是在 TP 区域内把激活（LayerNorm、Dropout 等逐 token 操作）按序列切分，解决 TP 下激活冗余的问题，**不改变 attention 的计算方式**（attention 仍由 TP 切头）。**CP** 是把 attention 本身沿序列切到多卡、各卡只算部分 Q，用来处理单卡装不下的超长序列。两者可以叠加：SP 在 TP 组内，CP 在外层。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **Ring Attention 的通信能完全隐藏吗？**  
+**答：** 理论上可以：每张卡在等下一块 K/V 到达的同时，可以用当前块做 attention 计算，计算时间大于通信时间就能隐藏。实际能否隐藏取决于块大小与计算/通信比：块太小计算不够长，通信暴露；序列很长时每块的 $QK^T$ 计算量大，容易掩盖。实现上要用双缓冲（一边算当前块、一边预取下一块）和异步通信（NVLink 上的 P2P 或 IB）。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -856,7 +856,7 @@ FlashAttention 的思路是**分块 + 不物化**：把 Q 切成小块放进 SRA
 
 **答：** 先说旧做法为什么不行。传统「静态 batch（static batching）」是把一批请求凑齐、一起送进 GPU，**等这一批里最长的那个全部生成完**才换下一批。问题是：一个请求输出 20 个 token、另一个输出 2000 个 token，短的那个早就结束了，但它的位置一直被占着（GPU 上那几行计算空转），新来的请求也进不来——吞吐很低、延迟也很差。
 **continuous batching（连续批处理，Orca 论文提出）** 改成**迭代级调度（iteration-level scheduling）**：每执行完一个 decode step（生成一拍 token），调度器就重新决定下一拍跑哪些请求——已结束的立刻踢出、等待中的新请求立刻加入、被抢占的放回队列。这样 GPU 每一拍都被填满，短请求做完就走、不拖累别人，长请求持续跑着，新请求不断插进来。
-每一步调度器大致做四件事：① **选请求**：从运行队列和等待队列里挑，按 token 预算决定这一拍放多少 token（prefill 的 token + decode 的 token 不超过预算）；② **管 KV**：为新请求分配 block，不够时触发抢占；③ **组装输入**：准备每个请求的位置编码、block table、注意力长度等元数据；④ **提交执行并更新状态**：调用模型前向，采样新 token，把状态写回（已生成长度、停止条件判断）。由于一步一调度，调度器本身的 CPU 开销就成了关键路径，所以才有了后面的 overlap scheduling（Q47）和 CUDA Graph（Q42）。
+每一步调度器大致做四件事：① **选请求**：从运行队列和等待队列里挑，按 token 预算决定这一拍放多少 token（prefill 的 token + decode 的 token 不超过预算）；② **管 KV**：为新请求分配 block，不够时触发抢占；③ **组装输入**：准备每个请求的位置编码、block table、注意力长度等元数据；④ **提交执行并更新状态**：调用模型前向，采样新 token，把状态写回（已生成长度、停止条件判断）。由于一步一调度，调度器本身的 CPU 开销就成了关键路径，所以才有了后面的 overlap scheduling（Q44）和 CUDA Graph（Q42）。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **连续批处理下 prefix 缓存命中怎么处理？**  
 **答：** 新请求进来先按块哈希查前缀缓存：命中的块直接引用（引用计数 +1）、跳过这些 token 的 prefill，只算剩下的后缀。这会影响这一拍的预算——本来要算 2000 个 prefill token，命中 1500 个后只剩 500 个。被淘汰的块引用计数归零后回收。还要注意：命中块可能正被其他请求使用，写入新 token 时要写时复制，不能改到别人正在读的块。
@@ -908,7 +908,7 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 ### Q43. 【高频】推理的 CPU 瓶颈体现在哪？怎么优化？
 
 **答：** 一个常见的误解是「推理慢就是 GPU 不行」。实际上 decode 每一拍，CPU 要做的事一点也不少：① Python 里的调度循环（选请求、算预算、维护状态）；② 组装 batch 的元数据（input_ids、position_ids、block table、seq_lens 等一堆张量）；③ tokenizer/detokenizer（尤其流式输出时逐 token 解码）；④ 采样（top-p、top-k、温度，通常还有一堆 Python 逻辑）；⑤ 发起几百个 kernel launch。当模型比较小（如 7B）或 batch 不大时，GPU 算一拍只要几毫秒，CPU 却要花十几毫秒——GPU 算完就空等下一拍，表现为 **GPU 利用率低、ITL 抖动大、吞吐上不去**。
-优化手段：① **CUDA Graph**：把几百次 launch 压成一次 replay（Q42）；② **overlap scheduling**：让 CPU 准备下一拍和 GPU 算当前拍并行（Q47）；③ **把热路径下沉到 C++/Rust**：vLLM 把采样、调度、block 管理部分移到 C++，SGLang 用 C++/Rust 重写调度与采样；④ **torch.compile** 或静态图减少 Python 开销；⑤ **异步 detokenize**：把 token 解码放到独立线程/进程，不阻塞主循环；⑥ 批量采样、减少每步的 Python 对象分配与张量创建（预分配 buffer 复用）。
+优化手段：① **CUDA Graph**：把几百次 launch 压成一次 replay（Q42）；② **overlap scheduling**：让 CPU 准备下一拍和 GPU 算当前拍并行（Q44）；③ **把热路径下沉到 C++/Rust**：vLLM 把采样、调度、block 管理部分移到 C++，SGLang 用 C++/Rust 重写调度与采样；④ **torch.compile** 或静态图减少 Python 开销；⑤ **异步 detokenize**：把 token 解码放到独立线程/进程，不阻塞主循环；⑥ 批量采样、减少每步的 Python 对象分配与张量创建（预分配 buffer 复用）。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **怎么判断是不是 CPU 瓶颈？**  
 **答：** 几个快速判据：① 用 **nsys** 看时间线：GPU 上 kernel 之间有大段空隙、CPU 线程在跑 Python/C++ 调度函数；② `pidstat` / `top` 看某个 CPU 核打满（单线程调度）；③ 对比实验：同样配置下换成更大的模型，如果吞吐反而没降甚至差不多，说明 GPU 一直在等 CPU；关掉 CUDA Graph 后吞吐明显下降也说明 launch 开销占比高；④ 指标上 GPU 利用率只有 30%–50%，且 ITL 远大于单步理论计算时间。
@@ -922,7 +922,24 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 <a id="q44"></a>
 
-### Q44. 【高频】结构化输出（JSON、正则）如何实现？如何不拖慢 decode？
+### Q44. 【加分】推理引擎里的 overlap scheduling（计算与调度重叠）是什么？为什么 vLLM V1 和 SGLang 都强调它？
+
+**答：** 前面 Q43 说过，decode 每步的 CPU 工作（选请求、算预算、组装元数据、提交 kernel）可能比 GPU 算这一拍还慢。如果串行执行：CPU 花 8ms 准备第 $i$ 拍 → GPU 花 5ms 算第 $i$ 拍 → CPU 再准备第 $i+1$ 拍……GPU 每 13ms 才干活 5ms，利用率只有 38%。
+**overlap scheduling** 就是让两件事并行：**GPU 正在算第 $i$ 拍的同时，CPU 已经在准备第 $i+1$ 拍的元数据**；GPU 一空闲，下一拍的输入已经就绪，立刻提交。这样关键路径从「CPU + GPU」变成「max(CPU, GPU)」，CPU 开销被隐藏掉。vLLM V1 把调度器和执行器解耦成异步流水线（调度器提前一步产出下一批的元数据，执行器在 GPU 上跑当前批，用 future/event 同步），SGLang 有专门的 overlap mode（把采样、调度放到独立 stream 与 GPU 计算重叠）。对小模型、小 batch、CPU 较慢的场景提升特别明显，是「GPU 利用率从 40% 提到 80%」这类优化里的关键一招。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **overlap 会不会破坏正确性？**  
+**答：** 会引入数据依赖问题，必须显式处理：下一拍的调度需要知道上一拍的采样结果（生成了什么 token、哪些请求结束了），但此时上一拍还在 GPU 上算。解决办法：① 把「必须等结果」的部分延迟一步——先用占位/上一步的已知信息做调度，等 GPU 完成再补齐；② 用 CUDA event / stream 做细粒度同步，只同步真正有依赖的环节（比如采样结果回传），其余（如 KV 写入、位置更新）在 GPU 上异步完成；③ 请求结束、取消、抢占这些状态变更要等 GPU 侧确认后再回收 block。实现上是一个状态机 + 异步任务图，vLLM V1 和 SGLang 都在这块踩过不少坑（比如 block 提前释放导致的数据竞争）。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **overlap scheduling 和 CUDA Graph 是什么关系？**  
+**答：** 互补：CUDA Graph 省的是「GPU 侧的 launch 开销」（把几百个小 kernel 合成一次 replay），overlap scheduling 省的是「CPU 侧的准备开销」（把调度与计算并行）。两者叠加：CPU 在准备下一拍的元数据时，GPU 正在 replay 当前拍的图。但要注意，CUDA Graph replay 本身也是 CPU 提交动作，需要放在合适的 stream 上，避免与 overlap 的同步点互相阻塞。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q45"></a>
+
+### Q45. 【高频】结构化输出（JSON、正则）如何实现？如何不拖慢 decode？
 
 **答：** 需求是让模型输出**严格符合语法**（比如 JSON Schema、正则表达式、某个 DSL），不能多一个逗号、不能缺一个括号。做法不是「让它自己注意」，而是**在采样时强制约束**：把语法编译成一个**状态机**（有限自动机）或**下推自动机**（能处理嵌套括号这类需要栈的结构），当前已生成的内容对应状态机里的一个状态；每步解码前，根据当前状态算出「**哪些 token 是合法的**」（能从这个状态合法转移到下一个状态），把不合法 token 的 logits 全部置为 $-\infty$，再做 softmax 采样；采样出一个 token 后，状态机按它转移，进入下一状态。这样输出的每一步都保证语法合法，最后必然是合法 JSON。
 为什么容易拖慢：每步都要算一遍 mask，还要在 CPU 和 GPU 之间传状态。优化手段：① **语法编译缓存**：同一个 schema 只编译一次，状态机编译很贵；② **位掩码在 GPU 上批量 apply**：把每个状态的合法 token 集合预计算成 bitmask 张量，直接在 GPU 上做 logits mask，避免 CPU 逐 token 循环；③ **jump-forward（跳转解码）**：当当前状态只有唯一合法 token（比如刚输出了 `{`，下一个必须是 `"` 或 `}`，如果语法规定必须 `"`），就**直接批量填**这些确定的 token，跳过若干步 decode——既保证正确又变快；④ 用优化过的库：xgrammar、outlines、llguidance、vLLM/SGLang 内置的结构化输出后端；⑤ 提前预编译 + 状态缓存。
@@ -934,9 +951,9 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q45"></a>
+<a id="q46"></a>
 
-### Q45. 【进阶】多 LoRA 与多模型服务怎么做？
+### Q46. 【进阶】多 LoRA 与多模型服务怎么做？
 
 **答：** 场景：一个基座模型要服务很多租户/任务，每个租户有自己的微调适配器（LoRA adapter），不可能每个租户存一份完整模型。**多 LoRA 服务**的思路：基座权重只存一份、全局共享，每个请求带上自己的 adapter ID；每个 adapter 只包含低秩矩阵 $A$、 $B$（参数量通常只有基座的千分之一量级），可以放进显存池里按需加载。执行时，同一 batch 里不同请求可能用不同 adapter——需要 kernel 支持「**按 token 选 adapter**」：对每个 token 用对应 adapter 做低秩增量计算（ $W x + B A x$），S-LoRA 用统一的分页显存池管理所有 adapter、vLLM 的多 LoRA 支持支持动态加载/卸载。这样 100 个租户可能只占 1 个基座 + 100 份小 adapter 的显存，比 100 份完整模型省几个数量级。
 **多模型服务**：要么按模型分实例/分池（简单、隔离好、但显存利用率低），要么同一实例里多模型分时复用（按模型 ID 路由，配合 LRU 把冷模型卸载、热模型常驻）。注意点：adapter 的 rank 与作用层不同会影响 kernel 选择与 batch 组装（不同 rank 不能简单混在一个 GEMM 里，常按 rank 分组或 pad 到统一 rank）；还要权衡「合并（merge）进基座」和「不 merge」：merge 后推理零额外开销、但不能动态切换，不 merge 可动态切换、但每步多一次低秩计算。
@@ -951,9 +968,9 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q46"></a>
+<a id="q47"></a>
 
-### Q46. 【进阶】PD 分离里 KV 怎么从 Prefill 节点传到 Decode 节点？带宽怎么估？
+### Q47. 【进阶】PD 分离里 KV 怎么从 Prefill 节点传到 Decode 节点？带宽怎么估？
 
 **答：** 为什么要把 prefill 和 decode 拆到不同节点（PD 分离）：prefill 是算力受限、decode 是带宽受限，混在一起时两者的最优 batch 大小、并行策略互相打架（比如 prefill 想大批量吃算力，decode 想小 batch 保 TPOT）。拆开后 prefill 池和 decode 池可以各自扩缩，但代价是：**prefill 算出的 KV Cache 必须传给 decode 节点**，因为 decode 每一步都要读历史 KV。
 传输方式：① **RDMA 直传**：prefill 节点的 GPU 通过 GPUDirect RDMA 把 KV 块直接写到 decode 节点的 GPU 显存，不经过 CPU，延迟低、带宽高（IB 200Gb/s 或 RoCE）；② **共享池**：先写到共享的 CPU 内存 / NVMe / 分布式存储（如 Mooncake 的 KV 池），decode 节点再拉取，适合 prefill 和 decode 节点不固定配对的场景；③ **库层抽象**：NIXL、Mooncake Transfer Engine、LMCache 这类负责多网卡聚合、RDMA 传输、完成通知、失败重试。
@@ -968,23 +985,6 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 <sub>![追问 2](assets/badges/follow-2.svg)</sub> **PD 分离下如果 decode 节点挂了怎么办？**  
 **答：** 需要容错设计：① prefill 侧保留已算好的 KV 一段时间（或写到共享池），decode 节点失败后由调度器重新分配一个 decode 节点，从共享池拉取 KV 继续，避免重新 prefill；② 请求级重试：检测到连接断开就把请求重新走一遍流程（要幂等、注意重复计费/重复输出）；③ 健康检查与摘除：负载均衡器把故障节点摘掉，正在它上面的请求迁走；④ 超时与背压：传输超时要能中止并回退。这也是为什么很多团队先用「PD 混部 + chunked prefill」作为简单方案，等规模大了再上真正的 PD 分离。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q47"></a>
-
-### Q47. 【加分】推理引擎里的 overlap scheduling（计算与调度重叠）是什么？为什么 vLLM V1 和 SGLang 都强调它？
-
-**答：** 前面 Q43 说过，decode 每步的 CPU 工作（选请求、算预算、组装元数据、提交 kernel）可能比 GPU 算这一拍还慢。如果串行执行：CPU 花 8ms 准备第 $i$ 拍 → GPU 花 5ms 算第 $i$ 拍 → CPU 再准备第 $i+1$ 拍……GPU 每 13ms 才干活 5ms，利用率只有 38%。
-**overlap scheduling** 就是让两件事并行：**GPU 正在算第 $i$ 拍的同时，CPU 已经在准备第 $i+1$ 拍的元数据**；GPU 一空闲，下一拍的输入已经就绪，立刻提交。这样关键路径从「CPU + GPU」变成「max(CPU, GPU)」，CPU 开销被隐藏掉。vLLM V1 把调度器和执行器解耦成异步流水线（调度器提前一步产出下一批的元数据，执行器在 GPU 上跑当前批，用 future/event 同步），SGLang 有专门的 overlap mode（把采样、调度放到独立 stream 与 GPU 计算重叠）。对小模型、小 batch、CPU 较慢的场景提升特别明显，是「GPU 利用率从 40% 提到 80%」这类优化里的关键一招。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **overlap 会不会破坏正确性？**  
-**答：** 会引入数据依赖问题，必须显式处理：下一拍的调度需要知道上一拍的采样结果（生成了什么 token、哪些请求结束了），但此时上一拍还在 GPU 上算。解决办法：① 把「必须等结果」的部分延迟一步——先用占位/上一步的已知信息做调度，等 GPU 完成再补齐；② 用 CUDA event / stream 做细粒度同步，只同步真正有依赖的环节（比如采样结果回传），其余（如 KV 写入、位置更新）在 GPU 上异步完成；③ 请求结束、取消、抢占这些状态变更要等 GPU 侧确认后再回收 block。实现上是一个状态机 + 异步任务图，vLLM V1 和 SGLang 都在这块踩过不少坑（比如 block 提前释放导致的数据竞争）。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **overlap scheduling 和 CUDA Graph 是什么关系？**  
-**答：** 互补：CUDA Graph 省的是「GPU 侧的 launch 开销」（把几百个小 kernel 合成一次 replay），overlap scheduling 省的是「CPU 侧的准备开销」（把调度与计算并行）。两者叠加：CPU 在准备下一拍的元数据时，GPU 正在 replay 当前拍的图。但要注意，CUDA Graph replay 本身也是 CPU 提交动作，需要放在合适的 stream 上，避免与 overlap 的同步点互相阻塞。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -1250,7 +1250,7 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 **答：** 核心难点是「选 top-k」是**离散、不可导**的操作，梯度没法通过「选了哪些 token」传回给索引器/门控。常见做法：① 先稠密训练，再稀疏化（继续训练/微调），让模型适应；② 用蒸馏把稠密注意力的分布教给索引器（DSA 的 indexer distillation）；③ 把选择做成可微的软门控（NSA 的可学习 gate、Gumbel/straight-through）；④ 设计上保证选块稳定、块大小固定，否则 kernel 利用率低、精度波动大。
 
 <sub>![追问 2](assets/badges/follow-2.svg)</sub> **稀疏注意力对 KV Cache 有影响吗？**  
-**答：** 有，但分两种：如果只是「计算时只看部分 token」（DSA 的 top-k），KV 仍然要存全部（因为不同 query 选的历史不同），省的是计算和读带宽；如果是「永久丢弃不重要 token 的 KV」（驱逐类、压缩类），则同时省显存，但会损失信息、需要小心（attention sink 等，见 Q38）。所以长上下文的显存问题还要靠 MLA/GQA、KV 量化、offload 一起解决。
+**答：** 有，但分两种：如果只是「计算时只看部分 token」（DSA 的 top-k），KV 仍然要存全部（因为不同 query 选的历史不同），省的是计算和读带宽；如果是「永久丢弃不重要 token 的 KV」（驱逐类、压缩类），则同时省显存，但会损失信息、需要小心（attention sink 等，见 Q37）。所以长上下文的显存问题还要靠 MLA/GQA、KV 量化、offload 一起解决。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -1276,7 +1276,29 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 <a id="q63"></a>
 
-### Q63. 【进阶】MoE 推理在 EP 大组（EP64、EP320）下有哪些系统问题？
+### Q63. 【高频】长上下文推理的工程优化组合拳是什么？
+
+**答：** 长上下文（32K–1M）的推理瓶颈是双重的：prefill 的 $O(s^2)$ 计算（TTFT 爆炸）和 decode 的 $O(s)$ KV 读取（显存和带宽爆炸）。所以没有单一银弹，要分五层打组合拳：
+    ① **模型层**：用 MLA/GQA 把 KV 压小（Q29）；用稀疏注意力（DSA/NSA）把 $s^2$ 计算降到近似线性（Q61）；用线性注意力/SSM/混合架构把长上下文的状态压成常数（Q62）。
+    ② **缓存层**：前缀缓存（prefix caching）复用重复前缀、省 prefill（Q24）；KV 量化（FP8 减半）；KV offload（GPU→CPU→SSD 分层缓存，Q36）；分层缓存把冷热 KV 分开。
+    ③ **调度层**：chunked prefill 把长 prefill 切块，避免卡住 decode 的 TPOT（Q26）；按长度分桶/隔离，长短请求不互相拖累；长请求优先或单独排队；抢占策略（recompute/swap，Q41）；PD 分离把 prefill 和 decode 拆池（Q47）。
+    ④ **并行层**：单卡放不下长序列时用 CP/序列并行（Q38）；attention DP（每卡独立处理请求）减少 KV 复制；TP 切分。
+    ⑤ **解码层**：投机解码降低每 token 延迟（Q27）；长 CoT 场景的并行采样、树状验证。
+    核心目标一句话：把 $O(s^2)$ 的计算和 $O(s)$ 的 KV 读取压到 SLO 可接受的范围内，同时用「分层存储 + 量化 + 复用」把显存账算平。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **1M 上下文的单请求要多少显存？**  
+**答：** 按 80 层、GQA 8 头 × 128 维、BF16 算：每 token 每层 $2 \times 8 \times 128 \times 2\ \text{B} = 4\ \text{KB}$，80 层是 320KB/token，1M token 就是 $320\ \text{KB} \times 10^6 \approx 320\ \text{GB}$（约 327GB）。单机 8×80GB=640GB 放不下权重+KV，必须 CP 切分（8 卡各约 40GB）或稀疏化、FP8 量化减半（约 160GB），或者用 MLA（每 token 每层 576 个元素，约 90KB/token，1M 约 90GB，配合 FP8 约 45GB）。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **长上下文为什么 decode 也会变慢？**  
+**答：** 因为每生成一个 token 都要把历史所有 KV 读一遍（ $O(s)$），上下文从 4K 到 128K，KV 读取量涨 32 倍；当 batch 大时，KV 读取可能超过权重读取成为 decode 的主要带宽消耗，TPOT 明显变差。缓解：KV 量化（读的字节减半）、MLA/GQA（KV 本身小）、稀疏注意力（只读被选中的 KV）、prefix cache（不重复算）、offload（但 PCIe 慢）。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q64"></a>
+
+### Q64. 【进阶】MoE 推理在 EP 大组（EP64、EP320）下有哪些系统问题？
 
 **答：** 当模型非常大（DeepSeek-V3 671B，FP8 下约 700GB）时，必须用很多卡做专家并行（EP64 甚至 EP320 跨多机），这时系统问题会集中爆发：
     ① **all-to-all 跨机、跳数多**：decode 每步的 token 很少，消息小，但要在几十张卡、多台机器之间往返，延迟和同步开销被放大；跨机走 IB/RoCE 带宽也低于 NVLink，通信容易成为关键路径。
@@ -1292,28 +1314,6 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 <sub>![追问 2](assets/badges/follow-2.svg)</sub> **EP320 这种超大 EP 组是怎么做到的？**  
 **答：** 靠多机 + 高带宽网络：比如 40 台 8 卡 H800 组成 320 卡 EP 组，机内用 NVLink、跨机用 IB/RoCE；配合 DeepEP 的 RDMA 传输和分组优化、FP8 通信、层级 all-to-all（先机内归并再跨机）。同时要把 attention 与 expert 解耦（attention 用 DP，不参与 EP 通信），并做 EPLB 负载均衡和冗余专家，否则热点专家会拖垮整组。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q64"></a>
-
-### Q64. 【高频】长上下文推理的工程优化组合拳是什么？
-
-**答：** 长上下文（32K–1M）的推理瓶颈是双重的：prefill 的 $O(s^2)$ 计算（TTFT 爆炸）和 decode 的 $O(s)$ KV 读取（显存和带宽爆炸）。所以没有单一银弹，要分五层打组合拳：
-    ① **模型层**：用 MLA/GQA 把 KV 压小（Q29）；用稀疏注意力（DSA/NSA）把 $s^2$ 计算降到近似线性（Q60）；用线性注意力/SSM/混合架构把长上下文的状态压成常数（Q61）。
-    ② **缓存层**：前缀缓存（prefix caching）复用重复前缀、省 prefill（Q24）；KV 量化（FP8 减半）；KV offload（GPU→CPU→SSD 分层缓存，Q37）；分层缓存把冷热 KV 分开。
-    ③ **调度层**：chunked prefill 把长 prefill 切块，避免卡住 decode 的 TPOT（Q26）；按长度分桶/隔离，长短请求不互相拖累；长请求优先或单独排队；抢占策略（recompute/swap，Q41）；PD 分离把 prefill 和 decode 拆池（Q46）。
-    ④ **并行层**：单卡放不下长序列时用 CP/序列并行（Q36）；attention DP（每卡独立处理请求）减少 KV 复制；TP 切分。
-    ⑤ **解码层**：投机解码降低每 token 延迟（Q23）；长 CoT 场景的并行采样、树状验证。
-    核心目标一句话：把 $O(s^2)$ 的计算和 $O(s)$ 的 KV 读取压到 SLO 可接受的范围内，同时用「分层存储 + 量化 + 复用」把显存账算平。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **1M 上下文的单请求要多少显存？**  
-**答：** 按 80 层、GQA 8 头 × 128 维、BF16 算：每 token 每层 $2 \times 8 \times 128 \times 2\ \text{B} = 4\ \text{KB}$，80 层是 320KB/token，1M token 就是 $320\ \text{KB} \times 10^6 \approx 320\ \text{GB}$（约 327GB）。单机 8×80GB=640GB 放不下权重+KV，必须 CP 切分（8 卡各约 40GB）或稀疏化、FP8 量化减半（约 160GB），或者用 MLA（每 token 每层 576 个元素，约 90KB/token，1M 约 90GB，配合 FP8 约 45GB）。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **长上下文为什么 decode 也会变慢？**  
-**答：** 因为每生成一个 token 都要把历史所有 KV 读一遍（ $O(s)$），上下文从 4K 到 128K，KV 读取量涨 32 倍；当 batch 大时，KV 读取可能超过权重读取成为 decode 的主要带宽消耗，TPOT 明显变差。缓解：KV 量化（读的字节减半）、MLA/GQA（KV 本身小）、稀疏注意力（只读被选中的 KV）、prefix cache（不重复算）、offload（但 PCIe 慢）。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -1425,7 +1425,7 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 ### Q70. 【高频】RDMA 与 GPUDirect RDMA 是什么？
 
 **答：** 先看普通网络通信的问题：发送方要经过「用户态 buffer → 内核 socket buffer → 网卡」的拷贝和系统调用，接收方还要中断 CPU、拷贝到用户态——CPU 参与多、延迟高（几十微秒）、占内存带宽。**RDMA（Remote Direct Memory Access，远程直接内存访问）** 的核心是「**绕过内核、绕过 CPU、零拷贝**」：网卡（RNIC）直接读写对端机器的内存，应用程序把内存区域「注册」给网卡后，就可以用「发送/接收队列」直接发起读写，CPU 只需下指令、不需要参与数据搬运。延迟降到微秒级、CPU 占用极低，是 IB 和 RoCE 的基础。
-    **GPUDirect RDMA** 更进一步：既然数据本来就在 GPU 显存里，为什么还要经过 CPU 内存？GPUDirect RDMA 让网卡通过 PCIe BAR 直接读写 **GPU 显存**，数据从一张卡的显存直接到另一张卡的显存，不经过 CPU 内存、不做额外拷贝。用途：跨机传梯度（DP/ZeRO 的 all-reduce 跨机段）、传参数、传 KV Cache（PD 分离，Q46）。配套的还有 **GPUDirect Storage**（存储设备直连 GPU 显存，checkpoint 读写绕过 CPU）。要跑好需要：网卡与 GPU 在同一个 PCIe switch 下（拓扑近）、显存注册（memory registration）、合适的 MTU 与拥塞控制、以及 NCCL 的 `NCCL_NET_GDR_LEVEL` 等参数打开。
+    **GPUDirect RDMA** 更进一步：既然数据本来就在 GPU 显存里，为什么还要经过 CPU 内存？GPUDirect RDMA 让网卡通过 PCIe BAR 直接读写 **GPU 显存**，数据从一张卡的显存直接到另一张卡的显存，不经过 CPU 内存、不做额外拷贝。用途：跨机传梯度（DP/ZeRO 的 all-reduce 跨机段）、传参数、传 KV Cache（PD 分离，Q47）。配套的还有 **GPUDirect Storage**（存储设备直连 GPU 显存，checkpoint 读写绕过 CPU）。要跑好需要：网卡与 GPU 在同一个 PCIe switch 下（拓扑近）、显存注册（memory registration）、合适的 MTU 与拥塞控制、以及 NCCL 的 `NCCL_NET_GDR_LEVEL` 等参数打开。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **没有 GPUDirect RDMA 会怎样？**  
 **答：** 数据路径变成「GPU 显存 → CPU 内存（PCIe 拷贝）→ 网卡 → 对端 CPU 内存 → 对端 GPU 显存」，多两次 PCIe 拷贝、CPU 还要参与搬运与同步。PCIe 4.0 x16 双向共享约 25GB/s（单向约 25GB/s、实际有效更低），而 IB 400G 单向就有 50GB/s、NVLink 450GB/s，所以瓶颈立刻卡在 PCIe 上；同时 CPU 占用上升、延迟增加。在大规模训练和推理（传 KV、传梯度）里这会成为明显瓶颈，所以集群部署时要求 GPU 与网卡同 switch、开 GDR。
@@ -1466,7 +1466,7 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 **答：** 小消息时通信时间主要由**延迟和启动开销**决定（kernel 启动、同步、网络往返延迟、协议开销），数据量太小，传输时间几乎可以忽略，所以算出来的带宽很低。解决办法：增大消息（增大 batch、增大 bucket/分桶大小、梯度累积）、把多个小通信合并成一次、用延迟更低的算法（Tree）、减少同步点；或者在系统层面把能重叠的通信与计算重叠掉。
 
 <sub>![追问 2](assets/badges/follow-2.svg)</sub> **bus bandwidth 和显存带宽是什么关系？**  
-**答：** 完全是两个东西：bus bandwidth 是**通信链路**（NVLink/IB）的带宽；显存带宽是 GPU 访问 HBM 的带宽（H100 约 3.35TB/s）。计算「通信是否打满」看的是链路带宽，计算「kernel 是否带宽受限」看的是显存带宽（见 Q5、Q77）。面试时别把「GPU 显存带宽」和「集合通信总线带宽」混为一谈。
+**答：** 完全是两个东西：bus bandwidth 是**通信链路**（NVLink/IB）的带宽；显存带宽是 GPU 访问 HBM 的带宽（H100 约 3.35TB/s）。计算「通信是否打满」看的是链路带宽，计算「kernel 是否带宽受限」看的是显存带宽（见 Q6、Q77）。面试时别把「GPU 显存带宽」和「集合通信总线带宽」混为一谈。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -1483,7 +1483,7 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 **答：** 换算成时间看是否盖得住：NVLink 单向 450GB/s，448MiB 理论约 $448 / 450 \approx 1\ \text{ms}$/层（实际按 70% 效率约 1.4ms）。如果这一层的前向+反向计算时间比 1ms 还短（小 batch、小模型），TP 的 all-reduce 就成了瓶颈——这就是为什么 TP 必须留在 NVLink 域、并且要用大 batch（或梯度累积、micro-batch）把计算时间撑长来掩盖通信。跨机时链路只有 50GB/s，时间变成约 9ms，完全不可接受，所以跨机 TP 不划算。
 
 <sub>![追问 2](assets/badges/follow-2.svg)</sub> **为什么 TP 的 all-reduce 是 2 次而不是 1 次？**  
-**答：** 因为 Transformer 一层里有两个子层：attention（QKV 投影 → 注意力 → 输出投影）和 FFN（上投影 → 激活 → 下投影），每个子层的输出投影/下投影是行并行（需要一次 all-reduce 把各卡的部分和加起来）。所以标准 Megatron TP 每层 2 次 all-reduce（如果算上 SP 的 all-gather/reduce-scatter 则是另一组通信，见 Q11）。
+**答：** 因为 Transformer 一层里有两个子层：attention（QKV 投影 → 注意力 → 输出投影）和 FFN（上投影 → 激活 → 下投影），每个子层的输出投影/下投影是行并行（需要一次 all-reduce 把各卡的部分和加起来）。所以标准 Megatron TP 每层 2 次 all-reduce（如果算上 SP 的 all-gather/reduce-scatter 则是另一组通信，见 Q16）。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -1495,7 +1495,7 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 **答：** 核心思想：GPU 算的时候，网络/链路可以同时传数据；只要「传的这段时间」被「算的时间」盖住，通信就免费了。具体做法分几种场景：
     ① **DP/ZeRO 的梯度通信**：反向传播是从后往前一层层算梯度的，不用等所有梯度都算完才 all-reduce。把参数按层分成若干 **bucket**（桶），反向算出哪个 bucket 的梯度，就立刻发起这个 bucket 的 all-reduce/reduce-scatter（异步），后面的层继续算，通信和计算并行。FSDP/ZeRO-3 还做 **prefetch**：前向算第 $i$ 层时，提前把第 $i+1$ 层的参数 all-gather 拉过来；反向同理提前拉下一层的梯度通信。DeepSeek 的 DualPipe 也是把前反向与通信交错排布。
-    ② **PP 的点对点通信**：1F1B 调度让不同 micro-batch 的前向、反向交错，第 $k$ 个 micro-batch 的 send/recv 与别的 micro-batch 的计算重叠（见 Q12、Q19）。
+    ② **PP 的点对点通信**：1F1B 调度让不同 micro-batch 的前向、反向交错，第 $k$ 个 micro-batch 的 send/recv 与别的 micro-batch 的计算重叠（见 Q11、Q19）。
     ③ **EP 的 all-to-all**：用双流/多流（一个 stream 跑通信 kernel，一个跑 GEMM），DeepEP 的 hook 机制在计算前后插入通信；把 all-to-all 拆成多段与专家 GEMM 交错。
     ④ **TP 的 all-reduce**：尽量在下一个依赖它的算子之前发起，让它和 LayerNorm/残差等小计算重叠；用 NCCL 的 stream 与计算 stream 分开。
     **坑**：① **SM 与带宽争抢**：通信 kernel 也会占用 GPU 的 SM 和显存带宽，和计算抢资源，重叠后两者都变慢；② **关键路径上的通信盖不住**：比如 TP 的 all-reduce 在每层末尾、下一层马上依赖它，没有「不相干的计算」可以重叠；③ **bucket 太小**：消息小、延迟主导，通信碎片化反而更慢；④ **显存压力**：为了重叠要提前分配 buffer，显存不够时 bucket 变小；⑤ **同步点**：有些算子（LayerNorm、归约）必须等通信结果，无法重叠。
@@ -1504,7 +1504,7 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 **答：** 常见原因：① 通信不在可重叠的位置——它在关键路径上（下一层依赖它），重叠了也没用；② 计算与通信抢同一份 SM/显存带宽，重叠后两者都变慢，净收益为零；③ 消息太小，重叠收益被延迟吃掉；④ bucket 划分不合理，通信太碎；⑤ 实际上没重叠——比如 NCCL 的通信 stream 和计算 stream 没有真正并发（被同步点挡住）。排查方法：用 nsys 看时间线，通信 kernel（NCCL）和计算 kernel 是不是真的并排；再看通信前后的同步点在哪里。
 
 <sub>![追问 2](assets/badges/follow-2.svg)</sub> **梯度分桶（bucket）大小怎么选？**  
-**答：** 太大：要等整个 bucket 的梯度都算完才能发通信，开始得晚、重叠窗口小，还可能显存占用高；太小：消息小、延迟占比高，NCCL 的启动开销和同步次数变多，带宽利用率低。经验上按层或几层一个 bucket（几 MB 到几十 MB），或者按「反向计算时间 ≈ 通信时间」来定；PyTorch DDP 默认按 25MB 分桶，FSDP 按 wrap 的层组（Q14）。实际要结合模型大小、链路带宽和 batch 调。
+**答：** 太大：要等整个 bucket 的梯度都算完才能发通信，开始得晚、重叠窗口小，还可能显存占用高；太小：消息小、延迟占比高，NCCL 的启动开销和同步次数变多，带宽利用率低。经验上按层或几层一个 bucket（几 MB 到几十 MB），或者按「反向计算时间 ≈ 通信时间」来定；PyTorch DDP 默认按 25MB 分桶，FSDP 按 wrap 的层组（Q15）。实际要结合模型大小、链路带宽和 batch 调。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -1578,7 +1578,25 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 <a id="q78"></a>
 
-### Q78. 【必考】warp divergence、bank conflict、register spill 是什么？怎么解决？
+### Q78. 【高频】如何用 nsys 与 Nsight Compute 定位推理慢的原因？
+
+**答：** 两个工具分工不同：**nsys（Nsight Systems）看「整体时间线」，ncu（Nsight Compute）看「单个 kernel 内部」**。
+    **nsys** 给出整个运行过程的时间线：CPU 线程在做什么、GPU 上每个 kernel 什么时候开始/结束、耗时多少、CUDA API 调用、NCCL 通信、内存拷贝、CPU-GPU 同步点。分析推理性能时：① 先看「GPU 时间线有没有空洞（gap）」——如果有大段空白，说明 GPU 在等 CPU（调度、Python、tokenizer、同步），是 CPU 瓶颈（Q43）；② 看「哪个 kernel 最耗时」——排序后找最大的几块（通常是大 GEMM、attention、norm）；③ 看「kernel 之间有没有同步点」、有没有意外的小 kernel 很多（launch 开销）；④ 看 NCCL 通信时间占比（PD 分离传 KV、EP all-to-all）；⑤ 看「一个 decode step 里 kernel 数」和总时长，和理论值对比。常用参数：`nsys profile -t cuda,nvtx,osrt --stats=true`。
+    **ncu** 给出单个 kernel 的详细指标：**SOL**（SM 算力利用率、DRAM 带宽利用率各占峰值多少）、**occupancy**（实际活跃 warp 比例）、**warp stall 原因**（long scoreboard 等内存、short scoreboard、barrier、math pipe throttle、not selected 等）、内存访问模式（合并度、bank conflict、L1/L2 命中率）、指令统计（tensor core 指令占比）、**roofline** 位置。分析单个 kernel：如果 DRAM 高 → 带宽受限，去优化访存；如果 SM 高 → 算力受限；如果都低 → 看 stall 原因和 occupancy。注意 ncu 采集开销大（会重放 kernel），通常用 `--kernel-name` 过滤、`--set full` 或 `--section` 选需要的部分，不要在完整长跑上全量采集。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **推理慢但 GPU 利用率看起来不低，怎么查？**  
+**答：** 利用率是平均值，会掩盖很多问题：① 看每一步的时间构成，是不是被某个非 GEMM kernel 拖住（attention、norm、采样、tokenizer）；② 看 batch 内序列长度差异导致的 **padding 浪费**（很多 kernel 按最长序列算，短序列的算力白费）；③ 看是否频繁**抢占/重算**（Q41）；④ 看是否 CPU 与 GPU 的并行度不够（nsys 里 CPU 线程和 GPU 是否在重叠）；⑤ 看是否「算了很多没用的」——比如 MoE 的 padding、投机解码验证被拒绝、结构化输出 mask 的开销；⑥ 看是否被显存带宽限制但 SM 利用率看着不低（SOL 的 SM% 和 DRAM% 要一起看）。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **nsys 和 ncu 在推理场景怎么配合用？**  
+**答：** 先用 nsys 找到「最值得优化的那 2–3 个 kernel」或「CPU 空泡」，再用 ncu 针对这些 kernel 做深入分析（SOL、stall、访存），改完再回到 nsys 看整体时间有没有下降。不要一上来就对所有 kernel 跑 ncu（慢且抓不住重点）；也不要只看单个 kernel 而忽略整体（一个 kernel 快 2 倍，但只占总时间 3%，没意义）。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q79"></a>
+
+### Q79. 【必考】warp divergence、bank conflict、register spill 是什么？怎么解决？
 
 **答：** 这三个是 CUDA 编程里最经典的三个「性能杀手」，分别对应控制流、shared memory 和寄存器。
     - **warp divergence（线程束分化）**：GPU 以 **warp（32 个线程）**为单位调度执行，同一个 warp 里的 32 个线程执行同一条指令。如果代码里有 `if (threadIdx.x < 16) { A } else { B }`，那么一半线程走 A、一半走 B，硬件没法同时执行两个分支，只能**先执行 A（B 的线程屏蔽）、再执行 B（A 的线程屏蔽）**，总时间是两条路径之和，算力浪费一半。解决办法：① 让分支按 warp 对齐（调整数据布局，让同一个 warp 的线程走同一分支，比如按 warp 而不是按线程分任务）；② 用**谓词执行或无分支写法**（`cond ? a : b` 编译成选择指令，两边都算但选结果，有时比分支快）；③ 把条件提到循环外或 kernel 外；④ 让任务划分时尽量让同 warp 的线程处理相似数据（如按长度排序后再分组）。
@@ -1595,9 +1613,9 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q79"></a>
+<a id="q80"></a>
 
-### Q79. 【高频】为什么 GEMM 要用 tensor core？MMA 的 tile 与 warp 怎么组织？
+### Q80. 【高频】为什么 GEMM 要用 tensor core？MMA 的 tile 与 warp 怎么组织？
 
 **答：** 先看普通 CUDA core 做矩阵乘：一个线程一次做一次 FMA（乘加），算力有限。**Tensor Core** 是 GPU 里专门做小矩阵乘加的硬件单元：一条 **MMA（Matrix Multiply-Accumulate）** 指令让一个 warp（或 warpgroup）一次算一个小矩阵块，比如 Ampere 上 FP16 的 `m16n8k16`（16×8 的输出、K=16，一次算 16×8×16 个乘加）、Hopper 上 `wgmma` 的 `m64nNk16`（warpgroup 级、直接从 shared memory 读描述符）、Blackwell 上 `tcgen05` 的更大异步 MMA。tensor core 的吞吐是 CUDA core 的**数倍到数十倍**（H100 BF16 稠密约 990 TFLOPS，FP32 CUDA core 只有约 67 TFLOPS），而 GEMM 的计算密度（FLOPs/Byte）很高，正好喂得饱 tensor core——所以大模型的矩阵乘（Linear、attention 的 QK^T 和 PV）都用 tensor core。
     **组织方式**（以经典 GEMM 为例）：① 把输出矩阵 C 切成 **block tile**（如 $128 \times 128$），每个 block 负责一块，分给一个 thread block；② block 内再把 tile 切成 **warp tile**（如 $64 \times 64$），每个 warp 负责一块，用 MMA 指令算自己那一小片（warp 内 32 个线程按 MMA 规定的布局分工）；③ 数据搬运：A、B 从全局内存分块读入 **shared memory**（沿 K 维分块，每块 $K_{\text{tile}}$），用 **double buffer + 异步拷贝（cp.async / TMA）** 把下一块的加载和当前块的计算重叠；④ shared memory 用 **swizzle** 避免 bank conflict；⑤ 累加结果放在**寄存器**里（MMA 的累加器），最后 **epilogue** 写回全局内存，epilogue 里可以顺便融合 bias、激活函数、量化缩放。
@@ -1612,9 +1630,9 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q80"></a>
+<a id="q81"></a>
 
-### Q80. 【必考】FlashAttention 在 kernel 层面的优化点有哪些？
+### Q81. 【必考】FlashAttention 在 kernel 层面的优化点有哪些？
 
 **答：** FlashAttention 的算法思想（分块 + online softmax，见 Q30）落到 kernel 实现上，有一整套工程优化：
     ① **分块（tiling）与存储层级利用**：把 Q 的一小块（如 64 或 128 行）常驻在寄存器/SRAM，沿着 K、V 分块流式读入 shared memory，在片上算完部分结果直接累加到输出，**从不把 $s \times s$ 的分数矩阵写回 HBM**——这是它快的根本原因（省掉 $O(s^2)$ 的访存）。
@@ -1635,45 +1653,11 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q81"></a>
-
-### Q81. 【高频】算子融合的收益如何估算？举一个 LLM 中的例子。
-
-**答：** 先理解为什么融合能加速：很多 LLM 里的逐点（element-wise）算子，比如 LayerNorm、SiLU、残差加、dropout，**计算量很小但访存量很大**——每个算子都要把张量从 HBM 读进来、算一下、写回去，下一个算子再读一遍、写一遍。这些算子都是**带宽受限**的，时间几乎全花在搬运上。**算子融合**就是把多个逐点算子合成一个 kernel：读一次输入、在寄存器/shared memory 里连续做完所有计算、写一次输出，把中间结果留在寄存器里不落 HBM。收益估算很直接：如果融合前的访存是 $M_{\text{before}}$ 字节、融合后是 $M_{\text{after}}$ 字节，带宽是 $B$，那么省下的时间约 $t_{\text{save}} \approx (M_{\text{before}} - M_{\text{after}}) / B$，新耗时 $t_{\text{after}} = t_{\text{before}} - t_{\text{save}}$。举个 LLM 的例子：**RMSNorm + 残差加 + 量化** 三个操作原本各读一次写一次，融合后一次读、一次写，访存减少 2/3；**SwiGLU**（`silu(gate) * up`）把 silu 和 mul 融合成一个 kernel，省掉中间激活的读写；**GEMM + bias + 激活** 在 GEMM 的 epilogue 里直接做完，不额外读写输出；**decode 的 QKV 投影融合**减少 kernel launch 次数（decode 小 batch 时 launch 开销占比高）。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **融合的风险是什么？**  
-**答：** ① **资源占用上升**：融合后单 kernel 要用的寄存器、shared memory 变多，occupancy 可能下降，反而变慢；② **tile 不匹配**：不同算子对线程布局、tile 大小的要求不同（比如 GEMM 用 tensor core 的 tile 布局，逐点算子用线性布局），强行融合可能需要重排数据或降低 tensor core 利用率；③ **实现复杂、难维护**：融合 kernel 写起来复杂，改一个算子要动整个 kernel；④ **精度/数值**：融合后的累加顺序、中间精度可能和分开算不同，要验证；⑤ **收益不匹配**：如果某个算子本身是算力受限（不是带宽受限），融合省访存对它没用。所以每个融合都要实测收益，不是融得越多越好。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **torch.compile 是怎么自动做融合的？**  
-**答：** 它的流程是：Dynamo 抓取 Python 层的计算图 → 在图上做优化（常量折叠、死代码消除、算子分解）→ Inductor 后端把逐点算子**融合**成 Triton kernel（把一串 element-wise 操作合成一个 kernel 的循环）、把矩阵乘交给 cuBLAS/CUTLASS → 生成代码并缓存。所以 torch.compile 对「一串逐点算子」的融合效果很好（比如 norm + 激活 + 残差），但对需要精细 warp 分工的复杂算子（attention）通常还是调用现成的手写 kernel。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
 <a id="q82"></a>
 
-### Q82. 【高频】如何用 nsys 与 Nsight Compute 定位推理慢的原因？
+### Q82. 【高频】推理中 attention kernel 的优化点有哪些？
 
-**答：** 两个工具分工不同：**nsys（Nsight Systems）看「整体时间线」，ncu（Nsight Compute）看「单个 kernel 内部」**。
-    **nsys** 给出整个运行过程的时间线：CPU 线程在做什么、GPU 上每个 kernel 什么时候开始/结束、耗时多少、CUDA API 调用、NCCL 通信、内存拷贝、CPU-GPU 同步点。分析推理性能时：① 先看「GPU 时间线有没有空洞（gap）」——如果有大段空白，说明 GPU 在等 CPU（调度、Python、tokenizer、同步），是 CPU 瓶颈（Q43）；② 看「哪个 kernel 最耗时」——排序后找最大的几块（通常是大 GEMM、attention、norm）；③ 看「kernel 之间有没有同步点」、有没有意外的小 kernel 很多（launch 开销）；④ 看 NCCL 通信时间占比（PD 分离传 KV、EP all-to-all）；⑤ 看「一个 decode step 里 kernel 数」和总时长，和理论值对比。常用参数：`nsys profile -t cuda,nvtx,osrt --stats=true`。
-    **ncu** 给出单个 kernel 的详细指标：**SOL**（SM 算力利用率、DRAM 带宽利用率各占峰值多少）、**occupancy**（实际活跃 warp 比例）、**warp stall 原因**（long scoreboard 等内存、short scoreboard、barrier、math pipe throttle、not selected 等）、内存访问模式（合并度、bank conflict、L1/L2 命中率）、指令统计（tensor core 指令占比）、**roofline** 位置。分析单个 kernel：如果 DRAM 高 → 带宽受限，去优化访存；如果 SM 高 → 算力受限；如果都低 → 看 stall 原因和 occupancy。注意 ncu 采集开销大（会重放 kernel），通常用 `--kernel-name` 过滤、`--set full` 或 `--section` 选需要的部分，不要在完整长跑上全量采集。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **推理慢但 GPU 利用率看起来不低，怎么查？**  
-**答：** 利用率是平均值，会掩盖很多问题：① 看每一步的时间构成，是不是被某个非 GEMM kernel 拖住（attention、norm、采样、tokenizer）；② 看 batch 内序列长度差异导致的 **padding 浪费**（很多 kernel 按最长序列算，短序列的算力白费）；③ 看是否频繁**抢占/重算**（Q41）；④ 看是否 CPU 与 GPU 的并行度不够（nsys 里 CPU 线程和 GPU 是否在重叠）；⑤ 看是否「算了很多没用的」——比如 MoE 的 padding、投机解码验证被拒绝、结构化输出 mask 的开销；⑥ 看是否被显存带宽限制但 SM 利用率看着不低（SOL 的 SM% 和 DRAM% 要一起看）。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **nsys 和 ncu 在推理场景怎么配合用？**  
-**答：** 先用 nsys 找到「最值得优化的那 2–3 个 kernel」或「CPU 空泡」，再用 ncu 针对这些 kernel 做深入分析（SOL、stall、访存），改完再回到 nsys 看整体时间有没有下降。不要一上来就对所有 kernel 跑 ncu（慢且抓不住重点）；也不要只看单个 kernel 而忽略整体（一个 kernel 快 2 倍，但只占总时间 3%，没意义）。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q83"></a>
-
-### Q83. 【高频】推理中 attention kernel 的优化点有哪些？
-
-**答：** 先分清 prefill 和 decode：prefill 的 attention 是大矩阵、可以用 FlashAttention 那套（算力受限，Q30、Q80）；**decode 的 attention 是「每个 query 读全部 KV」**，一个 query（或一个 batch 的 query）要和长度为 $s$ 的所有历史 KV 做点积，**访存量正比于 $s$、计算量也正比于 $s$，但每读一个 KV 元素只做很少的计算**，是典型的**带宽受限**算子。所以 decode attention 的优化围绕「**少读、快读、并行度**」：
+**答：** 先分清 prefill 和 decode：prefill 的 attention 是大矩阵、可以用 FlashAttention 那套（算力受限，Q30、Q81）；**decode 的 attention 是「每个 query 读全部 KV」**，一个 query（或一个 batch 的 query）要和长度为 $s$ 的所有历史 KV 做点积，**访存量正比于 $s$、计算量也正比于 $s$，但每读一个 KV 元素只做很少的计算**，是典型的**带宽受限**算子。所以 decode attention 的优化围绕「**少读、快读、并行度**」：
     ① **GQA / MQA / MLA**：让多个 Q 头共享 KV（读一次 KV 给多个 Q 头用），或把 KV 压成 latent（MLA），从源头减少要读的数据量（Q29）。
     ② **split-KV（FlashDecoding / FlashInfer 的 decode 方案）**：decode 时 batch 小、序列长，如果只按 batch 和头并行，GPU 的 SM 根本用不满（比如 batch=1、32 个头，只有 32 个并行单位）。split-KV 把长序列的 KV 切成多段，分给多个 thread block 并行算各自的部分注意力（online softmax 的局部 $m$、 $l$、 $O$），最后再做一个 reduction 合并。这样并行度从「batch × 头数」放大到「batch × 头数 × KV 段数」，能把 GPU 填满。
     ③ **Paged KV 的按块 gather**：KV 存在不连续的 block 里，kernel 内按 block table 解析地址、逐块读入（vLLM 的 paged attention kernel、FlashInfer 的 page attention）。
@@ -1692,9 +1676,42 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
+<a id="q83"></a>
+
+### Q83. 【高频】算子融合的收益如何估算？举一个 LLM 中的例子。
+
+**答：** 先理解为什么融合能加速：很多 LLM 里的逐点（element-wise）算子，比如 LayerNorm、SiLU、残差加、dropout，**计算量很小但访存量很大**——每个算子都要把张量从 HBM 读进来、算一下、写回去，下一个算子再读一遍、写一遍。这些算子都是**带宽受限**的，时间几乎全花在搬运上。**算子融合**就是把多个逐点算子合成一个 kernel：读一次输入、在寄存器/shared memory 里连续做完所有计算、写一次输出，把中间结果留在寄存器里不落 HBM。收益估算很直接：如果融合前的访存是 $M_{\text{before}}$ 字节、融合后是 $M_{\text{after}}$ 字节，带宽是 $B$，那么省下的时间约 $t_{\text{save}} \approx (M_{\text{before}} - M_{\text{after}}) / B$，新耗时 $t_{\text{after}} = t_{\text{before}} - t_{\text{save}}$。举个 LLM 的例子：**RMSNorm + 残差加 + 量化** 三个操作原本各读一次写一次，融合后一次读、一次写，访存减少 2/3；**SwiGLU**（`silu(gate) * up`）把 silu 和 mul 融合成一个 kernel，省掉中间激活的读写；**GEMM + bias + 激活** 在 GEMM 的 epilogue 里直接做完，不额外读写输出；**decode 的 QKV 投影融合**减少 kernel launch 次数（decode 小 batch 时 launch 开销占比高）。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **融合的风险是什么？**  
+**答：** ① **资源占用上升**：融合后单 kernel 要用的寄存器、shared memory 变多，occupancy 可能下降，反而变慢；② **tile 不匹配**：不同算子对线程布局、tile 大小的要求不同（比如 GEMM 用 tensor core 的 tile 布局，逐点算子用线性布局），强行融合可能需要重排数据或降低 tensor core 利用率；③ **实现复杂、难维护**：融合 kernel 写起来复杂，改一个算子要动整个 kernel；④ **精度/数值**：融合后的累加顺序、中间精度可能和分开算不同，要验证；⑤ **收益不匹配**：如果某个算子本身是算力受限（不是带宽受限），融合省访存对它没用。所以每个融合都要实测收益，不是融得越多越好。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **torch.compile 是怎么自动做融合的？**  
+**答：** 它的流程是：Dynamo 抓取 Python 层的计算图 → 在图上做优化（常量折叠、死代码消除、算子分解）→ Inductor 后端把逐点算子**融合**成 Triton kernel（把一串 element-wise 操作合成一个 kernel 的循环）、把矩阵乘交给 cuBLAS/CUTLASS → 生成代码并缓存。所以 torch.compile 对「一串逐点算子」的融合效果很好（比如 norm + 激活 + 残差），但对需要精细 warp 分工的复杂算子（attention）通常还是调用现成的手写 kernel。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
 <a id="q84"></a>
 
-### Q84. 【进阶】persistent kernel 与 warp specialization 是什么？
+### Q84. 【高频】torch.compile 与 Triton 在 LLM 中怎么用？有哪些坑？
+
+**答：** **torch.compile** 是 PyTorch 的图编译工具：用 TorchDynamo 在 Python 执行时**抓取计算图**（把一系列 PyTorch 操作记录成图），后端 TorchInductor 把图编译成高效的 Triton kernel（自动做算子融合、内存规划）或调用 cuBLAS/CUTLASS。在 LLM 里常用于：训练时加速（融合 norm/激活/残差、减少 launch）、prefill 阶段的逐点算子融合、以及减少 Python 开销。**Triton** 是 OpenAI 出的 GPU kernel 编程语言（Python DSL）：用「块（block）编程」的思维写 kernel（比如 `tl.load`、`tl.dot`、`tl.store`，按 tile 处理），不用写 CUDA C++，支持自动调优（autotune），开发效率高、跨 NVIDIA/AMD 后端。在 LLM 里常用于：自定义 fused 算子（RMSNorm、SwiGLU、RoPE、量化反量化）、attention kernel（FlashAttention 的 Triton 实现、vLLM 的 paged attention）、MoE 的 grouped GEMM、以及快速实验新算法。
+    **坑**：① **graph break（图断裂）**：遇到数据依赖的控制流（`if tensor.item() > 0`）、`.item()`、`print`、不支持的算子、某些 Python 副作用，Dynamo 就会在这里断开图，变成分段编译，融合效果大打折扣；② **动态 shape 重编译**：输入长度/batch 变化会触发重新编译（编译很慢，几秒到几十秒），要用 `dynamic=True`、`mark_dynamic` 或限制 shape 范围（vLLM 用 shape 分桶）；③ **编译时间长**：首次调用延迟高，服务冷启动慢；④ **精度**：融合后 fp32 累加、数学等价性、`fast_math` 可能改变结果，要验证；⑤ **分布式兼容**：FSDP/TP 的自定义通信算子、量化算子需要注册 fake/meta 实现（让 Dynamo 知道输出 shape/dtype），否则图断；⑥ **decode 小 kernel 收益有限**：decode 每步 kernel 已经很小，torch.compile 的融合收益不如 CUDA Graph 明显，要配合使用。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **Triton 和手写 CUDA 差多少？**  
+**答：** 多数算子 Triton 能达到手写 CUDA 的 80%–95%：简单算子（逐点、reduction、norm）接近；复杂算子（需要精细 warp 分工、TMA、WGMMA、persistent kernel、复杂 shared memory 布局的）差距明显，可能只有 50%–70% 甚至更低。所以生产里常见分工：**Triton 做快速迭代、中低复杂度算子、以及需要跨平台（NVIDIA + AMD）的算子；CUTLASS/CuTe 或手写 CUDA 做核心 GEMM、FlashAttention 这类极致性能算子**。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **torch.compile 和 CUDA Graph 能一起用吗？**  
+**答：** 可以，而且常见：torch.compile 负责「把图里的算子融合成更少、更快的 kernel」，CUDA Graph 负责「把这些 kernel 的 launch 合成一次 replay」。一般先 compile 再捕获 CUDA Graph（顺序反了不行）；注意捕获时 shape 必须固定（按 batch 分桶），且图里不能有动态分配。vLLM V1 就是 compile + piecewise CUDA Graph 的组合。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q85"></a>
+
+### Q85. 【进阶】persistent kernel 与 warp specialization 是什么？
 
 **答：** 这两个都是 Hopper/Blackwell 时代「把 GPU 榨干」的关键写法，核心是**减少开销、让不同类型的硬件单元同时干活**。
     **persistent kernel（常驻 kernel）**：普通 kernel 是「一个 grid 里有很多 block，每个 block 干一小块活，干完就退出」，如果任务有很多小 tile，就要启动很多次 kernel（launch 开销），而且 block 之间的调度、tile 之间的数据复用都不好做。persistent kernel 让**固定数量（通常等于 SM 数 × 每 SM 的 block 数）的 block 常驻在 SM 上**，每个 block 用循环不断领取下一个 tile 来做（类似线程池里的 worker 不断领任务），直到所有 tile 做完才退出。好处：① 一次 launch 搞定所有 tile，省掉 launch 开销；② 可以在 tile 之间做流水线（算当前 tile 时预取下一个 tile 的数据）和跨 tile 同步（grid 级 barrier，比如 split-K 的 reduction）；③ 更好地控制 SM 上的资源分配。典型例子：CUTLASS 的 persistent GEMM、DeepGEMM、FlashAttention-3 的调度、decode 小 kernel 的合并（把多步小 kernel 合成一个常驻 kernel，减少 launch）。
@@ -1705,23 +1722,6 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 <sub>![追问 2](assets/badges/follow-2.svg)</sub> **mbarrier 是什么？为什么不用普通的 __syncthreads()？**  
 **答：** `__syncthreads()` 是整个 block 所有线程的同步屏障，它要求**所有**线程都到达才能继续，而且不能区分「谁在等谁」；而在 warp specialization 里，生产者 warp 和消费者 warp 是**异步流水**的：消费者只需要等「这一块数据搬好了」就可以开始算，不需要等生产者把后面所有块都搬完；生产者只需要等「这一块 buffer 被消费者用完了」就可以复用。**mbarrier** 是 Hopper 引入的异步事务屏障：可以指定「等多少个线程到达」或「等多少个异步事务（比如 TMA 的字节数）完成」，支持 arrive/wait 分离、支持多阶段流水，正好适合这种生产者-消费者的细粒度同步，比全局 `__syncthreads()` 灵活得多、开销也小。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q85"></a>
-
-### Q85. 【高频】torch.compile 与 Triton 在 LLM 中怎么用？有哪些坑？
-
-**答：** **torch.compile** 是 PyTorch 的图编译工具：用 TorchDynamo 在 Python 执行时**抓取计算图**（把一系列 PyTorch 操作记录成图），后端 TorchInductor 把图编译成高效的 Triton kernel（自动做算子融合、内存规划）或调用 cuBLAS/CUTLASS。在 LLM 里常用于：训练时加速（融合 norm/激活/残差、减少 launch）、prefill 阶段的逐点算子融合、以及减少 Python 开销。**Triton** 是 OpenAI 出的 GPU kernel 编程语言（Python DSL）：用「块（block）编程」的思维写 kernel（比如 `tl.load`、`tl.dot`、`tl.store`，按 tile 处理），不用写 CUDA C++，支持自动调优（autotune），开发效率高、跨 NVIDIA/AMD 后端。在 LLM 里常用于：自定义 fused 算子（RMSNorm、SwiGLU、RoPE、量化反量化）、attention kernel（FlashAttention 的 Triton 实现、vLLM 的 paged attention）、MoE 的 grouped GEMM、以及快速实验新算法。
-    **坑**：① **graph break（图断裂）**：遇到数据依赖的控制流（`if tensor.item() > 0`）、`.item()`、`print`、不支持的算子、某些 Python 副作用，Dynamo 就会在这里断开图，变成分段编译，融合效果大打折扣；② **动态 shape 重编译**：输入长度/batch 变化会触发重新编译（编译很慢，几秒到几十秒），要用 `dynamic=True`、`mark_dynamic` 或限制 shape 范围（vLLM 用 shape 分桶）；③ **编译时间长**：首次调用延迟高，服务冷启动慢；④ **精度**：融合后 fp32 累加、数学等价性、`fast_math` 可能改变结果，要验证；⑤ **分布式兼容**：FSDP/TP 的自定义通信算子、量化算子需要注册 fake/meta 实现（让 Dynamo 知道输出 shape/dtype），否则图断；⑥ **decode 小 kernel 收益有限**：decode 每步 kernel 已经很小，torch.compile 的融合收益不如 CUDA Graph 明显，要配合使用。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **Triton 和手写 CUDA 差多少？**  
-**答：** 多数算子 Triton 能达到手写 CUDA 的 80%–95%：简单算子（逐点、reduction、norm）接近；复杂算子（需要精细 warp 分工、TMA、WGMMA、persistent kernel、复杂 shared memory 布局的）差距明显，可能只有 50%–70% 甚至更低。所以生产里常见分工：**Triton 做快速迭代、中低复杂度算子、以及需要跨平台（NVIDIA + AMD）的算子；CUTLASS/CuTe 或手写 CUDA 做核心 GEMM、FlashAttention 这类极致性能算子**。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **torch.compile 和 CUDA Graph 能一起用吗？**  
-**答：** 可以，而且常见：torch.compile 负责「把图里的算子融合成更少、更快的 kernel」，CUDA Graph 负责「把这些 kernel 的 launch 合成一次 replay」。一般先 compile 再捕获 CUDA Graph（顺序反了不行）；注意捕获时 shape 必须固定（按 batch 分桶），且图里不能有动态分配。vLLM V1 就是 compile + piecewise CUDA Graph 的组合。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -1761,7 +1761,7 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
     实现：vLLM 的 disaggregated prefill（实验性/早期）、SGLang 的 PD 分离（支持多种 KV 传输后端）、TensorRT-LLM 的 disaggregated serving、NVIDIA Dynamo（推理编排框架，含 PD 分离、KV 路由、KV 池化）、以及 Kimi 的 **Mooncake**（以 KV 为中心的架构：把 KV 做成可共享的池、用传输引擎搬、按缓存命中做路由）。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **PD 分离的代价是什么？**  
-**答：** ① **KV 传输开销**：每请求的 KV 要从 prefill 传到 decode，带宽和延迟要算清楚（Q46 的例子：8K 输入约 2.68GB、200Gb/s 下约 130ms）；长输入短输出时传输时间占比高，可能得不偿失；② **两套池的调度与配比**：prefill 池和 decode 池的大小比例要按负载动态调，配比不对会一边排队一边空闲；③ **故障域变大**：任一池故障或网络抖动都影响全链路，需要容错与重试；④ **额外显存与网络资源**：需要 KV 中转缓冲、多网卡；⑤ 短请求多时传输开销占比高，PD 分离不一定划算。所以很多团队先上「混部 + chunked prefill + 前缀缓存」，等规模大了、长上下文多了再上 PD 分离。
+**答：** ① **KV 传输开销**：每请求的 KV 要从 prefill 传到 decode，带宽和延迟要算清楚（Q47 的例子：8K 输入约 2.68GB、200Gb/s 下约 130ms）；长输入短输出时传输时间占比高，可能得不偿失；② **两套池的调度与配比**：prefill 池和 decode 池的大小比例要按负载动态调，配比不对会一边排队一边空闲；③ **故障域变大**：任一池故障或网络抖动都影响全链路，需要容错与重试；④ **额外显存与网络资源**：需要 KV 中转缓冲、多网卡；⑤ 短请求多时传输开销占比高，PD 分离不一定划算。所以很多团队先上「混部 + chunked prefill + 前缀缓存」，等规模大了、长上下文多了再上 PD 分离。
 
 <sub>![追问 2](assets/badges/follow-2.svg)</sub> **PD 分离和 chunked prefill 是什么关系？**  
 **答：** 两者都解决「长 prefill 拖累 decode」的问题，但思路不同：chunked prefill 是在**同一个池子、同一批 GPU** 上把长 prefill 切成小块和 decode 混着算，缓解干扰但两者仍共享资源；PD 分离是**物理上拆到不同 GPU/节点**，彻底隔离，代价是 KV 传输。实践中可以组合：prefill 池内部用 chunked prefill 提高吞吐，decode 池专注 decode，两个池之间传 KV。
@@ -1828,9 +1828,9 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 ### Q91. 【必考】DeepSeek-V3 与 R1 在 infra 上有哪些关键创新？
 
 **答：** DeepSeek-V3（2024 年底发布，671B MoE、37B 激活）和 R1（2025 年初的推理模型）在 infra 上有一批被行业广泛借鉴的创新，可以按「模型结构 / 训练系统 / 推理系统 / RL」来记：
-    **V3 的模型结构**：① **MLA**（Multi-head Latent Attention）：把 KV 压成 576 维 latent，KV Cache 极小（Q58）；② **DeepSeekMoE**：细粒度专家（256 个路由专家 + 1 个共享专家、top-8）+ **aux-loss-free 负载均衡**（用 bias 调负载，不加辅助损失，Q56）；③ **MTP（Multi-Token Prediction，多 token 预测）**：训练时让模型额外预测后面多个 token，推理时可当投机解码的草稿头（Q23）。
-    **V3 的训练系统**：④ **FP8 混合精度训练**：per-block（ $128 \times 128$）缩放 + 高精度累加 + 敏感算子保高精度（Q59），在 2048 张 H800 上训了 14.8T token，训练成本约 557.6 万美元；⑤ **DualPipe**：双向流水线并行，让前向和反向的通信与计算更好地重叠、减少流水线气泡（Q19）；⑥ **DeepEP**：MoE 的 all-to-all 通信库，分高吞吐和低延迟两套 kernel、支持 FP8 发送和计算通信重叠（Q57 后面那题）；⑦ **EPLB**：专家并行负载均衡器 + 冗余专家（Q65）；⑧ **3FS（Fire-Flyer File System）**：分布式文件系统，支撑海量训练数据读取与 checkpoint 高吞吐读写。
-    **R1 的 RL 流水线**：把 RL 训练推理能力做成可复现的流程——**R1-Zero**（纯 RL，不做 SFT 冷启动，直接 GRPO 训练，效果强但可读性差）、**冷启动 SFT**（用少量高质量长 CoT 数据打底，解决格式和可读性）、**面向推理的 RL**（GRPO，大规模 rollout，规则奖励为主）、**拒绝采样 + SFT**（用 RL 模型生成高质量数据再蒸馏）、**全场景 RL 对齐**（兼顾有用性与安全性）；再用这些数据**蒸馏到小稠密模型**（Qwen/Llama 系列）。V3.2 又引入了 **DSA 稀疏注意力**（Q60）。
+    **V3 的模型结构**：① **MLA**（Multi-head Latent Attention）：把 KV 压成 576 维 latent，KV Cache 极小（Q58）；② **DeepSeekMoE**：细粒度专家（256 个路由专家 + 1 个共享专家、top-8）+ **aux-loss-free 负载均衡**（用 bias 调负载，不加辅助损失，Q56）；③ **MTP（Multi-Token Prediction，多 token 预测）**：训练时让模型额外预测后面多个 token，推理时可当投机解码的草稿头（Q27）。
+    **V3 的训练系统**：④ **FP8 混合精度训练**：per-block（ $128 \times 128$）缩放 + 高精度累加 + 敏感算子保高精度（Q59），在 2048 张 H800 上训了 14.8T token，训练成本约 557.6 万美元；⑤ **DualPipe**：双向流水线并行，让前向和反向的通信与计算更好地重叠、减少流水线气泡（Q19）；⑥ **DeepEP**：MoE 的 all-to-all 通信库，分高吞吐和低延迟两套 kernel、支持 FP8 发送和计算通信重叠（Q60）；⑦ **EPLB**：专家并行负载均衡器 + 冗余专家（Q65）；⑧ **3FS（Fire-Flyer File System）**：分布式文件系统，支撑海量训练数据读取与 checkpoint 高吞吐读写。
+    **R1 的 RL 流水线**：把 RL 训练推理能力做成可复现的流程——**R1-Zero**（纯 RL，不做 SFT 冷启动，直接 GRPO 训练，效果强但可读性差）、**冷启动 SFT**（用少量高质量长 CoT 数据打底，解决格式和可读性）、**面向推理的 RL**（GRPO，大规模 rollout，规则奖励为主）、**拒绝采样 + SFT**（用 RL 模型生成高质量数据再蒸馏）、**全场景 RL 对齐**（兼顾有用性与安全性）；再用这些数据**蒸馏到小稠密模型**（Qwen/Llama 系列）。V3.2 又引入了 **DSA 稀疏注意力**（Q61）。
     这些让「MoE + FP8 + 长上下文 + RL」的组合在工程上跑通，成为 2025 年后的行业参考架构。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **R1 的 RL 流水线为什么分多阶段？**  
@@ -1874,7 +1874,7 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
     ② **训练侧**：**MoE 大 EP**（EP64–EP320）、**FP8/FP4 低精度训练**、**DualPipe 类流水线**、**RL 训练基础设施**（GRPO、Agentic RL、verl/rLLM、沙箱）、**长上下文训练**（CP/Ring/Ulysses、稀疏注意力）、**超大规模容错与弹性训练**。
     ③ **硬件与互联**：**GB200 NVL72 超节点**（72 卡 NVLink 域、机柜级 scale-up）、**Blackwell tcgen05 / TMEM**、**CPO 与光互联**、**RDMA 与高性能存储**（3FS）、**国产芯片生态**。
     ④ **系统软件**：vLLM V1、SGLang、TensorRT-LLM、NVIDIA Dynamo 的竞争与融合；**CUDA Graph 与编译**（torch.compile、Inductor、Triton）；**Agent 沙箱**（Firecracker、gVisor、E2B）；**可观测性与 SLO 调度**。
-    ⑤ **模型架构对 infra 的反作用**：**线性注意力 / SSM / 混合架构**（省 KV，Q61）、**稀疏 MoE**（细粒度专家）、**多模态与视频生成**（DiT，Q94）、**扩散语言模型**（并行解码）。
+    ⑤ **模型架构对 infra 的反作用**：**线性注意力 / SSM / 混合架构**（省 KV，Q62）、**稀疏 MoE**（细粒度专家）、**多模态与视频生成**（DiT，Q94）、**扩散语言模型**（并行解码）。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **为什么「KV Cache 管理」反复成为热点？**  
 **答：** 因为推理成本结构里，**KV 的显存占用和读取量都随上下文线性增长**：长上下文（128K–1M）和 Agent 场景（几万 token 的历史）让 KV 成为第一瓶颈。谁能把 KV 处理得好，谁就能把单位 token 成本打下来：**存得省**（MLA、GQA、KV 量化、稀疏注意力）、**放得对**（分层缓存、offload、KV 池化）、**复用得好**（前缀缓存、缓存感知路由、会话亲和）、**传得快**（PD 分离、GPUDirect RDMA、NIXL/Mooncake 传输引擎）。所以 2025 年后的推理优化，很大程度上是「KV Cache 的生命周期管理」。
@@ -1934,27 +1934,7 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 <a id="q96"></a>
 
-### Q96. 【必考】手写带因果 mask 的 Multi-Head Attention。
-
-**一句话讲清：** 把「每个词去问其他词该看多少」这件事用矩阵一次算完：拆头 → 缩放点积 → 因果 mask → softmax → 加权求和再合并头。
-
-**答：** <sub>![需求与容量估算](assets/badges/sec-req-cap.svg)</sub> 200 租户、总 300 QPS、平均输入 2K / 输出 300 token；SLO：TTFT P99 不超过 1.5s、TPOT P99 不超过 80ms（约 12.5 token/s）。折算需求：prefill $300 \times 2\text{K} = 600\text{K}$ token/s，decode $300 \times 300 = 90\text{K}$ token/s。按 70B、TP=2、H800 估：prefill 每 token 约 $2N = 140\ \text{GFLOPs}$，单卡有效算力 400 TFLOPS → 约 2850 token/s，600K 需要约 210 卡；decode 受带宽限制，单卡 batch 128 时约 2.5K token/s，90K 需要约 36 卡。合计约 250 卡，prefill 占七成，所以优化重点是缓存命中与分块 prefill。  
-<sub>![架构](assets/badges/sec-arch.svg)</sub> 接入网关（鉴权、租户配额、限流、按模型与长度路由）→ 调度层（全局队列、按租户权重公平排队、SLO 感知优先级、长请求 chunked prefill 可被打断）→ 推理池（按 模型×精度 分池；PD 分离时 prefill 池与 decode 池独立扩缩）→ KV 与前缀缓存（按租户命名空间隔离，块级 LRU）→ 存储（权重与 LoRA 放本地 NVMe 或共享存储）→ 观测（TTFT/TPOT/排队时长/显存水位/缓存命中率，按租户打标）。  
-<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①隔离 vs 利用率：物理分池隔离最好但利用率低，共享实例加令牌桶限流、KV 配额与命名空间隔离利用率高，按租户等级混合。②PD 分离 vs 混部：长输入多时分离能保护 TPOT，代价是 KV 传输与两套池的弹性复杂度。③批大小 vs 延迟：连续 batching 的批上限由 SLO 反推，SLO 宽松的租户进低优先级大 batch 池填谷。④扩缩容粒度：整副本加载权重是分钟级，必须预留缓冲池。  
-
-<sub>![追问 1](assets/badges/follow-1.svg)</sub> **多租户怎么防 noisy neighbor？**  
-**答：** 三层：准入控制（按租户 token 速率限流、并发上限）、调度隔离（权重公平排队，超配额降级到低优先级池，长请求分块让短请求可插入）、资源隔离（KV 缓存按租户配额与 LRU 隔离、显存水位保护，必要时物理分池）。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **为什么 KV 缓存不能跨租户复用？**  
-**答：** 前缀命中等于把别的租户 prompt 的 KV 暴露给当前请求，可被侧信道推断内容，必须按租户或会话做命名空间隔离；只有公共 system prompt 可以放共享命名空间。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q97"></a>
-
-### Q97. 【必考】手写数值稳定的 softmax，并解释为什么要减最大值。
+### Q96. 【必考】手写数值稳定的 softmax，并解释为什么要减最大值。
 
 **一句话讲清：** 把一组数变成「加起来等于 1 的权重」：先取指数放大差距，再除以总和；减最大值是为了防止 exp 溢出。
 
@@ -1972,49 +1952,9 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q98"></a>
+<a id="q97"></a>
 
-### Q98. 【高频】手写 GQA（分组 KV 共享）的 attention，KV 头如何映射到 Q 头。
-
-**一句话讲清：** MHA 每个 Q 头配一份 KV 太贵，GQA 让几个 Q 头共用一份 KV：代码上只要把 KV 的头数按组映射（repeat）到 Q 头即可。
-
-**答：** <sub>![需求与收益估算](assets/badges/sec-req-benefit.svg)</sub> 目标是在不造成热点实例的前提下最大化前缀缓存命中率，省掉重复 prefill。收益估算：70B TP2 的 prefill 约 2850 token/s（单实例约 5700 token/s），8K 系统提示词命中一次省约 1.4s TTFT；命中率从 20% 提到 70%，TTFT P50 可降一半以上。  
-<sub>![架构](assets/badges/sec-arch.svg)</sub> ①块级索引：按 64 token 一块做链式哈希（父块哈希加本块 token），全局路由表记录「块哈希 → 实例列表」，本地缓存用 LRU 加引用计数；②路由打分：请求进来先算前缀块哈希序列，查表得候选实例，按 $\text{score} = \alpha \times \text{hit blocks} - \beta \times \text{queue length} - \gamma \times \text{memory level}$ 选实例，全部不命中时回退到最少连接；③亲和维持：会话粘性，同一会话固定实例；④扩缩容联动：热门前缀多副本预热（cache warming），缩容先 drain；⑤失效：权重版本号进哈希 key，旧条目惰性过期。  
-<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①命中率 vs 均衡：纯亲和会让共享同一 system prompt 的流量全打到少数实例造成雪崩，所以热门前缀要多副本预热并按命中收益与排队成本加权。②索引规模：百万级块哈希的全局表内存与更新延迟高，可退化为本地 LRU 加全局布隆过滤器近似。③一致性 vs 时效：路由表异步更新会漏命中，强一致代价高。  
-
-<sub>![追问 1](assets/badges/follow-1.svg)</sub> **为什么用链式哈希而不是整段哈希？**  
-**答：** 前缀是逐块增长的，链式哈希让「前 k 块」的哈希只依赖前缀本身，可任意长度截断匹配，也天然支持树状分支（多轮对话共享历史），整段哈希做不到增量匹配。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **多副本部署下怎么保证路由不抖动？**  
-**答：** 用带权重的稳定映射（同一前缀加同一租户哈希到固定副本组）加滑动窗口负载统计；抖动会让缓存反复失效，比不做亲和更糟。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q99"></a>
-
-### Q99. 【高频】手写 RoPE（旋转位置编码）。
-
-**一句话讲清：** 把向量两两配对当成二维向量、旋转一个与位置成正比的角度；两个位置旋转后的点积只和它们的距离有关，这就是相对位置。
-
-**答：** <sub>![需求与容量估算](assets/badges/sec-req-cap.svg)</sub> 以 7B 策略、GRPO 为例：每步 512 prompt × 8 条采样 × 平均 2K token = 8.2M token 生成。7B 在单卡上 rollout 约 3–5K token/s，8.2M / 4K ≈ 2050 卡·秒，8 卡要跑约 256s；训练侧 8 卡 FSDP， $6ND = 6 \times 7 \times 10^9 \times 8.2 \times 10^6 \approx 3.4 \times 10^{17}\ \text{FLOPs}$，按 8×400 TFLOPS 有效算约 107s。rollout 占七成以上，是主要瓶颈。  
-<sub>![架构](assets/badges/sec-arch.svg)</sub> Prompt 队列 → Rollout 引擎（vLLM/SGLang，n 采样，返回 token id、logprob、reward 特征）→ 奖励与验证（规则 verifier、reward model、代码沙箱执行）→ 训练引擎（FSDP/Megatron，算 ratio、clip、KL、熵后更新）→ 权重同步（训练完把权重 reshard 并广播到推理引擎，同时让旧 KV 失效）→ 监控（reward、KL、clip ratio、长度分布、熵、通过率）。  
-<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①colocate（训练与推理共用 GPU，省卡但每步要切权重与卸载显存，切换 10–60s）vs 分离部署（吞吐高但卡多）；②同步 on-policy（等全部采样完再更新，稳定）vs 异步 off-policy（流水化但策略滞后，需重要性采样或 clip 修正）；③采样温度与长度控制影响稳定性；④长尾：单条超长生成拖慢整批，需要 max_len 截断、长度分桶与动态 batching。  
-
-<sub>![追问 1](assets/badges/follow-1.svg)</sub> **权重同步为什么是瓶颈？**  
-**答：** 训练侧权重是 FSDP 或 Megatron 分片（如 8 卡各 1/8），推理引擎要按 TP 布局加载，需 all-gather、重切分、序列化传输；7B BF16 约 14GB，跨节点 200Gb/s 约 1s，再加重新加载与 CUDA Graph 重捕获，每步 10–30s。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **GRPO 为什么常取 n=8 以上？**  
-**答：** 优势是组内归一化 $(r - \text{mean}) / \text{std}$，n 太小方差大、梯度噪声大；n 大则均值方差估计稳，但显存与采样时间线性增长，实践 8–16。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q100"></a>
-
-### Q100. 【高频】手写 RMSNorm，并说明它比 LayerNorm 省在哪。
+### Q97. 【高频】手写 RMSNorm，并说明它比 LayerNorm 省在哪。
 
 **一句话讲清：** LayerNorm 的简化版：不减均值、只除以均方根，少一次归约和减法，效果差不多、速度更快。
 
@@ -2032,9 +1972,29 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q101"></a>
+<a id="q98"></a>
 
-### Q101. 【高频】手写 top-k 与 top-p（nucleus）采样。
+### Q98. 【高频】手写 RoPE（旋转位置编码）。
+
+**一句话讲清：** 把向量两两配对当成二维向量、旋转一个与位置成正比的角度；两个位置旋转后的点积只和它们的距离有关，这就是相对位置。
+
+**答：** <sub>![需求与容量估算](assets/badges/sec-req-cap.svg)</sub> 以 7B 策略、GRPO 为例：每步 512 prompt × 8 条采样 × 平均 2K token = 8.2M token 生成。7B 在单卡上 rollout 约 3–5K token/s，8.2M / 4K ≈ 2050 卡·秒，8 卡要跑约 256s；训练侧 8 卡 FSDP， $6ND = 6 \times 7 \times 10^9 \times 8.2 \times 10^6 \approx 3.4 \times 10^{17}\ \text{FLOPs}$，按 8×400 TFLOPS 有效算约 107s。rollout 占七成以上，是主要瓶颈。  
+<sub>![架构](assets/badges/sec-arch.svg)</sub> Prompt 队列 → Rollout 引擎（vLLM/SGLang，n 采样，返回 token id、logprob、reward 特征）→ 奖励与验证（规则 verifier、reward model、代码沙箱执行）→ 训练引擎（FSDP/Megatron，算 ratio、clip、KL、熵后更新）→ 权重同步（训练完把权重 reshard 并广播到推理引擎，同时让旧 KV 失效）→ 监控（reward、KL、clip ratio、长度分布、熵、通过率）。  
+<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①colocate（训练与推理共用 GPU，省卡但每步要切权重与卸载显存，切换 10–60s）vs 分离部署（吞吐高但卡多）；②同步 on-policy（等全部采样完再更新，稳定）vs 异步 off-policy（流水化但策略滞后，需重要性采样或 clip 修正）；③采样温度与长度控制影响稳定性；④长尾：单条超长生成拖慢整批，需要 max_len 截断、长度分桶与动态 batching。  
+
+<sub>![追问 1](assets/badges/follow-1.svg)</sub> **权重同步为什么是瓶颈？**  
+**答：** 训练侧权重是 FSDP 或 Megatron 分片（如 8 卡各 1/8），推理引擎要按 TP 布局加载，需 all-gather、重切分、序列化传输；7B BF16 约 14GB，跨节点 200Gb/s 约 1s，再加重新加载与 CUDA Graph 重捕获，每步 10–30s。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **GRPO 为什么常取 n=8 以上？**  
+**答：** 优势是组内归一化 $(r - \text{mean}) / \text{std}$，n 太小方差大、梯度噪声大；n 大则均值方差估计稳，但显存与采样时间线性增长，实践 8–16。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q99"></a>
+
+### Q99. 【高频】手写 top-k 与 top-p（nucleus）采样。
 
 **一句话讲清：** 从模型输出的概率分布里挑 token：top-k 只留概率最大的 k 个，top-p 留累计概率刚好达到 p 的最小集合，然后重新归一化再采样。
 
@@ -2052,9 +2012,64 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
+<a id="q100"></a>
+
+### Q100. 【必考】手写带因果 mask 的 Multi-Head Attention。
+
+**一句话讲清：** 把「每个词去问其他词该看多少」这件事用矩阵一次算完：拆头 → 缩放点积 → 因果 mask → softmax → 加权求和再合并头。
+
+**答：** <sub>![需求与容量估算](assets/badges/sec-req-cap.svg)</sub> 200 租户、总 300 QPS、平均输入 2K / 输出 300 token；SLO：TTFT P99 不超过 1.5s、TPOT P99 不超过 80ms（约 12.5 token/s）。折算需求：prefill $300 \times 2\text{K} = 600\text{K}$ token/s，decode $300 \times 300 = 90\text{K}$ token/s。按 70B、TP=2、H800 估：prefill 每 token 约 $2N = 140\ \text{GFLOPs}$，单卡有效算力 400 TFLOPS → 约 2850 token/s，600K 需要约 210 卡；decode 受带宽限制，单卡 batch 128 时约 2.5K token/s，90K 需要约 36 卡。合计约 250 卡，prefill 占七成，所以优化重点是缓存命中与分块 prefill。  
+<sub>![架构](assets/badges/sec-arch.svg)</sub> 接入网关（鉴权、租户配额、限流、按模型与长度路由）→ 调度层（全局队列、按租户权重公平排队、SLO 感知优先级、长请求 chunked prefill 可被打断）→ 推理池（按 模型×精度 分池；PD 分离时 prefill 池与 decode 池独立扩缩）→ KV 与前缀缓存（按租户命名空间隔离，块级 LRU）→ 存储（权重与 LoRA 放本地 NVMe 或共享存储）→ 观测（TTFT/TPOT/排队时长/显存水位/缓存命中率，按租户打标）。  
+<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①隔离 vs 利用率：物理分池隔离最好但利用率低，共享实例加令牌桶限流、KV 配额与命名空间隔离利用率高，按租户等级混合。②PD 分离 vs 混部：长输入多时分离能保护 TPOT，代价是 KV 传输与两套池的弹性复杂度。③批大小 vs 延迟：连续 batching 的批上限由 SLO 反推，SLO 宽松的租户进低优先级大 batch 池填谷。④扩缩容粒度：整副本加载权重是分钟级，必须预留缓冲池。  
+
+<sub>![追问 1](assets/badges/follow-1.svg)</sub> **多租户怎么防 noisy neighbor？**  
+**答：** 三层：准入控制（按租户 token 速率限流、并发上限）、调度隔离（权重公平排队，超配额降级到低优先级池，长请求分块让短请求可插入）、资源隔离（KV 缓存按租户配额与 LRU 隔离、显存水位保护，必要时物理分池）。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **为什么 KV 缓存不能跨租户复用？**  
+**答：** 前缀命中等于把别的租户 prompt 的 KV 暴露给当前请求，可被侧信道推断内容，必须按租户或会话做命名空间隔离；只有公共 system prompt 可以放共享命名空间。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q101"></a>
+
+### Q101. 【高频】手写 GQA（分组 KV 共享）的 attention，KV 头如何映射到 Q 头。
+
+**一句话讲清：** MHA 每个 Q 头配一份 KV 太贵，GQA 让几个 Q 头共用一份 KV：代码上只要把 KV 的头数按组映射（repeat）到 Q 头即可。
+
+**答：** <sub>![需求与收益估算](assets/badges/sec-req-benefit.svg)</sub> 目标是在不造成热点实例的前提下最大化前缀缓存命中率，省掉重复 prefill。收益估算：70B TP2 的 prefill 约 2850 token/s（单实例约 5700 token/s），8K 系统提示词命中一次省约 1.4s TTFT；命中率从 20% 提到 70%，TTFT P50 可降一半以上。  
+<sub>![架构](assets/badges/sec-arch.svg)</sub> ①块级索引：按 64 token 一块做链式哈希（父块哈希加本块 token），全局路由表记录「块哈希 → 实例列表」，本地缓存用 LRU 加引用计数；②路由打分：请求进来先算前缀块哈希序列，查表得候选实例，按 $\text{score} = \alpha \times \text{hit blocks} - \beta \times \text{queue length} - \gamma \times \text{memory level}$ 选实例，全部不命中时回退到最少连接；③亲和维持：会话粘性，同一会话固定实例；④扩缩容联动：热门前缀多副本预热（cache warming），缩容先 drain；⑤失效：权重版本号进哈希 key，旧条目惰性过期。  
+<sub>![关键取舍](assets/badges/sec-tradeoff.svg)</sub> ①命中率 vs 均衡：纯亲和会让共享同一 system prompt 的流量全打到少数实例造成雪崩，所以热门前缀要多副本预热并按命中收益与排队成本加权。②索引规模：百万级块哈希的全局表内存与更新延迟高，可退化为本地 LRU 加全局布隆过滤器近似。③一致性 vs 时效：路由表异步更新会漏命中，强一致代价高。  
+
+<sub>![追问 1](assets/badges/follow-1.svg)</sub> **为什么用链式哈希而不是整段哈希？**  
+**答：** 前缀是逐块增长的，链式哈希让「前 k 块」的哈希只依赖前缀本身，可任意长度截断匹配，也天然支持树状分支（多轮对话共享历史），整段哈希做不到增量匹配。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **多副本部署下怎么保证路由不抖动？**  
+**答：** 用带权重的稳定映射（同一前缀加同一租户哈希到固定副本组）加滑动窗口负载统计；抖动会让缓存反复失效，比不做亲和更糟。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
 <a id="q102"></a>
 
-### Q102. 【进阶】手写 PagedAttention 的 block allocator（含引用计数与 fork）。
+### Q102. 【高频】手写 LoRA 层（含合并到基座权重）。
+
+**一句话讲清：** 冻结基座权重，旁路加一个低秩矩阵 $B A$，只训练这两个小矩阵；推理时可以合并回基座权重，零额外延迟。
+
+**答：** ①先确认是 hang（卡住不返回）还是慢（超时）：看日志里的 rank、超时时间与最后一条 collective；②查节点与网络：dmesg 与 Xid、NVLink 状态、ibstat/iblinkinfo、交换机端口错误与丢包、GPUDirect 是否生效；③查是否「所有 rank 都到了集合通信点」：常见是某个 rank 在数据加载、保存 checkpoint 或异常分支没进入 collective，导致其他 rank 干等；④设 NCCL_DEBUG=INFO、NCCL_DEBUG_SUBSYS=COLL,NET 复现，看阻塞在哪个 rank；⑤常见坑：NCCL 超时时间太长（默认 1800s，训练可调到几分钟快速失败）、不同 rank 的 tensor 形状不一致、CUDA 流顺序错乱、P2P 与 SHM 配置问题。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **为什么 NCCL hang 往往是一个 rank 的问题？**  
+**答：** 集合通信要求所有 rank 参与同一顺序的 collective；若某个 rank 提前退出、抛异常、或卡在别的 kernel 与 IO 上，其他 rank 就在原地等。所以排查要按 rank 逐个看它在做什么（py-spy、日志、GPU kernel 时间线）。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q103"></a>
+
+### Q103. 【进阶】手写 PagedAttention 的 block allocator（含引用计数与 fork）。
 
 **一句话讲清：** 像操作系统给进程分页一样给请求分 KV 块：分配、释放、引用计数、fork（共享前缀，写时复制）。
 
@@ -2072,9 +2087,9 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q103"></a>
+<a id="q104"></a>
 
-### Q103. 【进阶】手写 LRU 前缀缓存（prefix cache）。
+### Q104. 【进阶】手写 LRU 前缀缓存（prefix cache）。
 
 **一句话讲清：** 用哈希表存「前缀 → KV」，容量满了就淘汰最久没用的那个；命中就跳过对应 prefill。
 
@@ -2092,9 +2107,9 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q104"></a>
+<a id="q105"></a>
 
-### Q104. 【高频】手写 CUDA reduction（warp shuffle 版）。
+### Q105. 【高频】手写 CUDA reduction（warp shuffle 版）。
 
 **一句话讲清：** 把一个数组求和分给很多线程并行算，再用 warp shuffle 在寄存器里归约，不用 shared memory 来回倒。
 
@@ -2107,9 +2122,9 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q105"></a>
+<a id="q106"></a>
 
-### Q105. 【高频】手写 CUDA softmax（one warp per row 版）。
+### Q106. 【高频】手写 CUDA softmax（one warp per row 版）。
 
 **一句话讲清：** 一行交给一个 warp：先在寄存器里求最大值，再求 exp 的和，最后归一化，整行在寄存器里算完不落显存。
 
@@ -2122,9 +2137,9 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q106"></a>
+<a id="q107"></a>
 
-### Q106. 【高频】手写 C++ 无锁 SPSC ring buffer。
+### Q107. 【高频】手写 C++ 无锁 SPSC ring buffer。
 
 **一句话讲清：** 单生产者单消费者的无锁队列：读指针和写指针各自推进，靠原子操作和内存序保证不冲突。
 
@@ -2132,21 +2147,6 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 <sub>![追问](assets/badges/follow.svg)</sub> **KV 池没满但还 OOM 是什么原因？**  
 **答：** 常见是显存碎片（非 KV 的大块临时分配失败）、激活峰值（大 batch prefill）、CUDA Graph 预留，或某次异常请求的超长 KV 把池吃满后没释放；看引擎的 allocated 与 reserved、以及 block 使用率的差异。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q107"></a>
-
-### Q107. 【高频】手写 LoRA 层（含合并到基座权重）。
-
-**一句话讲清：** 冻结基座权重，旁路加一个低秩矩阵 $B A$，只训练这两个小矩阵；推理时可以合并回基座权重，零额外延迟。
-
-**答：** ①先确认是 hang（卡住不返回）还是慢（超时）：看日志里的 rank、超时时间与最后一条 collective；②查节点与网络：dmesg 与 Xid、NVLink 状态、ibstat/iblinkinfo、交换机端口错误与丢包、GPUDirect 是否生效；③查是否「所有 rank 都到了集合通信点」：常见是某个 rank 在数据加载、保存 checkpoint 或异常分支没进入 collective，导致其他 rank 干等；④设 NCCL_DEBUG=INFO、NCCL_DEBUG_SUBSYS=COLL,NET 复现，看阻塞在哪个 rank；⑤常见坑：NCCL 超时时间太长（默认 1800s，训练可调到几分钟快速失败）、不同 rank 的 tensor 形状不一致、CUDA 流顺序错乱、P2P 与 SHM 配置问题。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **为什么 NCCL hang 往往是一个 rank 的问题？**  
-**答：** 集合通信要求所有 rank 参与同一顺序的 collective；若某个 rank 提前退出、抛异常、或卡在别的 kernel 与 IO 上，其他 rank 就在原地等。所以排查要按 rank 逐个看它在做什么（py-spy、日志、GPU kernel 时间线）。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -2203,37 +2203,7 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 <a id="q111"></a>
 
-### Q111. 【高频】设计 RLHF 与 GRPO 训练系统。
-
-**一句话讲清：** 采样 → 打分 → 训练 → 同步权重 的闭环，关键是让 rollout 和训练高效衔接、不互相等。
-
-**答：** ①看接受率：草稿模型与目标模型分布差异大、温度高、任务类型不匹配（长 CoT 自我纠错、开放式创作）都会让接受率低；②看 batch：大 batch 下目标模型已接近算力受限，验证 $k+1$ 个位置的额外计算变贵，收益消失；③看草稿开销：草稿模型太大或太慢、草稿与目标没共享 KV 与前缀导致重复计算；④看实现：验证的 tree attention 与 mask 是否有额外拷贝、是否破坏了 CUDA Graph、是否引入了额外同步；⑤看端到端：投机改变了输出分布，若输出变长则总耗时反而增加。修复：调小 $k$、按任务与温度自适应开关、换同源 MTP 或 EAGLE 草稿、限制在小 batch 使用。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **投机解码在什么 batch 下最划算？**  
-**答：** 小 batch、低并发时 decode 是纯带宽受限，验证多 token 几乎不增加权重读取，收益最大；batch 大到算力受限后收益递减甚至为负，所以要按 batch 动态开关或调 $k$。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q112"></a>
-
-### Q112. 【高频】设计千卡训练任务的容错与断点续训。
-
-**一句话讲清：** 故障是常态：检测（DCGM/心跳/NCCL）→ 隔离 → 从 checkpoint 恢复 → 弹性续训。
-
-**答：** ①看日志：dmesg 里的 NVRM 与 Xid 号、nvidia-smi -q 的 ECC 与 row remap、DCGM 的 GPU 健康字段；②常见 Xid：13/31 多为非法访问或应用 bug，48/63/64 与 ECC 或行重映射相关，74 是 NVLink 错误，79 是 GPU 掉总线，94/95 是 ECC 错误，119/120 与 GSP 固件相关；③止损：把节点置为不可调度、迁移或重启任务、必要时重启节点；④确认硬件：dcgmi diag 跑诊断、ECC 计数是否增长、NVLink 错误是否持续，持续增长就报修换卡；⑤预防：定期健康检查、checkpoint 与自动续训、故障节点隔离与重调度、冗余与热备。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **ECC 错误一定要换卡吗？**  
-**答：** 单次可纠正错误（corrected）可以观察；持续增长或出现不可纠正错误（uncorrectable、DBE）通常要隔离该卡并报修，因为会静默污染训练结果。看 row remap 是否耗尽也是判断依据。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q113"></a>
-
-### Q113. 【高频】设计一个 Agent 推理服务。
+### Q111. 【高频】设计一个 Agent 推理服务。
 
 **一句话讲清：** 模型 + 工具 + 沙箱 + 多轮状态管理，核心是长轨迹的调度、缓存与隔离。
 
@@ -2246,9 +2216,9 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q114"></a>
+<a id="q112"></a>
 
-### Q114. 【加分】设计一个支持 100 万 token 上下文的推理服务。
+### Q112. 【加分】设计一个支持 100 万 token 上下文的推理服务。
 
 **一句话讲清：** 显存和计算都随长度爆炸，要靠稀疏注意力、MLA、KV 量化/offload、CP 并行一起扛。
 
@@ -2256,6 +2226,36 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 <sub>![追问](assets/badges/follow.svg)</sub> **变长序列还要分桶吗？**  
 **答：** 要：packing 解决「一条序列内塞多个样本」，分桶（按长度分组、动态 batch）解决「一个 batch 内样本长度差异大导致 padding 浪费」；两者常一起用：先按长度分桶，再在桶内 packing，并配合动态 batch 让每批 token 数接近。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q113"></a>
+
+### Q113. 【高频】设计 RLHF 与 GRPO 训练系统。
+
+**一句话讲清：** 采样 → 打分 → 训练 → 同步权重 的闭环，关键是让 rollout 和训练高效衔接、不互相等。
+
+**答：** ①看接受率：草稿模型与目标模型分布差异大、温度高、任务类型不匹配（长 CoT 自我纠错、开放式创作）都会让接受率低；②看 batch：大 batch 下目标模型已接近算力受限，验证 $k+1$ 个位置的额外计算变贵，收益消失；③看草稿开销：草稿模型太大或太慢、草稿与目标没共享 KV 与前缀导致重复计算；④看实现：验证的 tree attention 与 mask 是否有额外拷贝、是否破坏了 CUDA Graph、是否引入了额外同步；⑤看端到端：投机改变了输出分布，若输出变长则总耗时反而增加。修复：调小 $k$、按任务与温度自适应开关、换同源 MTP 或 EAGLE 草稿、限制在小 batch 使用。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **投机解码在什么 batch 下最划算？**  
+**答：** 小 batch、低并发时 decode 是纯带宽受限，验证多 token 几乎不增加权重读取，收益最大；batch 大到算力受限后收益递减甚至为负，所以要按 batch 动态开关或调 $k$。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q114"></a>
+
+### Q114. 【高频】设计千卡训练任务的容错与断点续训。
+
+**一句话讲清：** 故障是常态：检测（DCGM/心跳/NCCL）→ 隔离 → 从 checkpoint 恢复 → 弹性续训。
+
+**答：** ①看日志：dmesg 里的 NVRM 与 Xid 号、nvidia-smi -q 的 ECC 与 row remap、DCGM 的 GPU 健康字段；②常见 Xid：13/31 多为非法访问或应用 bug，48/63/64 与 ECC 或行重映射相关，74 是 NVLink 错误，79 是 GPU 掉总线，94/95 是 ECC 错误，119/120 与 GSP 固件相关；③止损：把节点置为不可调度、迁移或重启任务、必要时重启节点；④确认硬件：dcgmi diag 跑诊断、ECC 计数是否增长、NVLink 错误是否持续，持续增长就报修换卡；⑤预防：定期健康检查、checkpoint 与自动续训、故障节点隔离与重调度、冗余与热备。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **ECC 错误一定要换卡吗？**  
+**答：** 单次可纠正错误（corrected）可以观察；持续增长或出现不可纠正错误（uncorrectable、DBE）通常要隔离该卡并报修，因为会静默污染训练结果。看 row remap 是否耗尽也是判断依据。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -2303,44 +2303,7 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 <a id="q117"></a>
 
-### Q117. 【必考】线上 TTFT 抖动、P99 飙升怎么查？
-
-**答：** TTFT 抖动、P99 飙升意味着「少数请求等了很久」，先分**请求侧**和**系统侧**两条线查：
-    **请求侧**：① 输入长度分布是否变长（长 prompt 的请求变多了？prefill 是 $s^2$ 的 attention，长 prompt 的 TTFT 涨得很快）；② 前缀缓存命中率是否下降（system prompt 模板变了、带了时间戳/随机 ID、或者流量变得随机导致前缀不再重复）；③ 是否有突发流量（QPS 突然翻倍，排队变长）；④ 是否有超长输出请求占用资源。
-    **系统侧**：① **队列等待时间**（请求在等待队列里排了多久）是否变长——这通常是最主要的来源；② batch 内 token 数、**抢占次数**是否上涨（KV 池不够时抢占、重算，TTFT 和 TPOT 都变差）；③ prefill 是否被 decode 拖住（chunked prefill 是否生效、token budget 是否合理）；④ **KV 池使用率**是否接近满；⑤ **CPU 是否瓶颈**（overlap scheduling 与 CUDA Graph 是否生效，CPU 调度慢会让 GPU 空泡、每拍变长）；⑥ 是否与某次发布相关（新模型、新量化、新调度参数、新并行配置）。
-    排查手段：按输入长度分桶看 P99（是长请求拖累还是所有请求都变差）；按实例看是否只有个别实例异常（负载不均、热点实例）；用 nsys 看单步时间线（CPU 空泡、抢占、kernel 变慢）；看引擎日志里的调度统计（每拍 token 数、preempted 数、cache hit rate）。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **为什么扩容之后 P99 反而更差？**  
-**答：** 常见三个原因：① **路由把长请求集中到了少数实例**（比如按轮询或按会话哈希，长请求碰巧落到同一台）；② **前缀缓存命中率因扩容被打散**——缓存是实例本地的，加机器后同一个前缀的请求被分到不同实例，命中率下降、prefill 重算变多；③ **新实例没预热**（权重加载、CUDA Graph 捕获、torch.compile 编译、前缀缓存为空），刚上线的实例处理第一批请求很慢。所以扩容要配合「前缀感知路由 + 预热 + 按负载/长度均衡」。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **TTFT 和 TPOT 哪个更容易受抖动影响？**  
-**答：** TTFT 更容易受排队和 prefill 影响：新请求要排队、长 prompt 要算很久、前缀缓存不命中就要完整 prefill，所以 TTFT 的方差很大；TPOT 主要受每拍计算量（batch 大小、prefill 插入、抢占）影响，相对稳定但也会因为长 prefill 插入而抖动。用户对 TTFT 的容忍度通常更低（等很久没反应），所以线上更关注 TTFT 的 P99。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q118"></a>
-
-### Q118. 【必考】推理服务 OOM 怎么定位？
-
-**答：** 先分清 OOM 发生在**什么时候**：① **启动时 OOM**：权重 + 运行时开销 + 配置的 `gpu_memory_utilization` 超过了显存（比如 70B BF16 140GB 想单卡 80GB 跑，或者 utilization 设 0.95 但运行时还需要更多）；② **运行中 OOM**：KV 池耗尽（并发太高、上下文太长、请求数超过预期）、某类超长请求把池吃满、CUDA Graph 捕获占显存、torch.compile 编译缓存、内存碎片；③ **某类请求触发**：超长输入、多模态（图像 token 多）、大 batch prefill 的激活峰值、多 LoRA 加载。
-    排查手段：`nvidia-smi` 或 DCGM 看显存曲线（是缓慢上涨还是瞬间打满）；引擎日志看 **KV 池使用率、block 分配、抢占次数**；`torch.cuda.memory_summary()` 看 allocated vs reserved（是否碎片）；对比正常与异常请求的特征；限制 `max_model_len`、`max_num_seqs` 看能否复现。
-    修复方向：调低 `gpu_memory_utilization` 给运行时留余量（比如 0.9）；限制最大上下文长度和并发；开 KV 量化（FP8）或 offload；减少 CUDA Graph 分桶数（省显存）；排查泄漏（请求结束后 block 没释放、异常路径没清理）；排查是否有超大 batch 的 prefill（chunked prefill 限制每拍 token 数）。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **KV 池没满但还 OOM 是什么原因？**  
-**答：** 因为显存不只有 KV 池：还有权重、激活、CUDA Graph、临时 workspace、通信 buffer、torch 的 caching allocator 碎片。常见情况：① **显存碎片**：KV 池是预分配的大块，但非 KV 的大块临时分配（大 batch prefill 的激活、logits）找不到连续空间；② **激活峰值**：prefill 时 batch 内 token 数很大，中间激活（MLP 中间层、logits）瞬间占用大量显存；③ **CUDA Graph 预留**：每个 batch 分桶的图都要占显存；④ 某次异常请求的超长 KV 把池吃满后没释放（泄漏）。看引擎的 allocated 与 reserved 差异、以及 block 使用率就能区分。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **为什么 vLLM 启动时 nvidia-smi 就显示显存 90%？**  
-**答：** 因为 vLLM 启动时先加载权重，然后跑一次 profiling 估算激活峰值，接着把「剩余显存的 90%（按 `gpu_memory_utilization` 配置）」**一次性预分配**成 KV block pool。所以 nvidia-smi 看到的 90% 是提前占好的池子，空闲 block 也算占用，这是设计行为不是泄漏——好处是运行期不再向系统申请显存，避免碎片和 OOM。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q119"></a>
-
-### Q119. 【必考】NCCL hang 或超时怎么查？
+### Q117. 【必考】NCCL hang 或超时怎么查？
 
 **答：** 先分清是 **hang（卡住永远不返回）** 还是 **慢（超时）**：看日志里的超时信息——NCCL 超时日志会打印哪个 rank、哪个 collective、超时时间，这通常直接指向问题。
     ① **看日志**：训练框架日志里最后一条输出停在哪、NCCL 的 warning/error、`dmesg` 里的 NVRM/Xid、容器是否 OOM kill。
@@ -2359,9 +2322,9 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q120"></a>
+<a id="q118"></a>
 
-### Q120. 【必考】loss spike 或 NaN 的排查流程？
+### Q118. 【必考】loss spike 或 NaN 的排查流程？
 
 **答：** 先分清现象：**spike 后恢复**（loss 突然升高又降回来，常见于数据问题、学习率、数值不稳定）还是**持续 NaN**（一直 NaN，通常是数值溢出、算子 bug、初始化问题）。
     ① **定位 step**：记录每个 step 的 loss、grad norm、各层激活/梯度范数、学习率，找到**第一次**异常的那一步（之后的都是污染）。
@@ -2381,22 +2344,57 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
+<a id="q119"></a>
+
+### Q119. 【高频】GPU 掉卡、Xid 报错、ECC 错误怎么排查与止损？
+
+**答：** 先认识几个现象：**掉卡**是 GPU 从总线上消失（`nvidia-smi` 看不到卡、或显示 ERR）；**Xid** 是 NVIDIA 驱动报告的错误码（在 `dmesg` 里能看到 `NVRM: Xid (PCI:...): 79` 这样的日志）；**ECC** 是显存纠错码错误（分 corrected 可纠正 / uncorrectable 不可纠正）。
+    排查步骤：① **看日志**：`dmesg | grep -i xid`、`nvidia-smi -q` 看 ECC 计数、row remap（行重映射）状态、GPU 是否掉线、温度/功耗；DCGM 的 GPU 健康指标（`dcgmi dmon`、`dcgmi health`）。② **认 Xid 号**：Xid 13/31 常与非法内存访问、应用 bug 有关；Xid 48/63/64 与 ECC 或行重映射相关；Xid 74 是 NVLink 错误；Xid 79 是 GPU 掉总线（掉卡）；Xid 94/95 是 ECC 错误；Xid 119/120 与 GSP 固件相关。③ **止损**：把节点标记为不可调度（drain）、把任务迁走或重启、必要时重启节点；如果是训练任务，从最近 checkpoint 恢复。④ **确认硬件**：对可疑节点跑 `dcgmi diag` 做 GPU 诊断、看 ECC 计数是否持续增长、NVLink 错误是否持续（`nvidia-smi nvlink -e`），持续异常就报修换卡。⑤ **预防**：定期健康检查（上线前 diag）、checkpoint + 自动续训、故障节点隔离与重调度、热备节点。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **ECC 错误一定要换卡吗？**  
+**答：** 不一定：**单次、可纠正（corrected）**的 ECC 错误（单比特错误）可以观察，看计数是否持续增长；**不可纠正（uncorrectable / DBE，双比特错误）**会直接导致数据损坏或进程崩溃，通常要隔离该卡并报修。另外看 **row remap**（行重映射）是否耗尽：显存有坏行时硬件会重映射到备用行，重映射次数用完了再出错就危险了。判断标准：错误计数是否持续增长、是否出现不可纠正错误、row remap 是否接近上限。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **掉卡后训练任务怎么恢复？**  
+**答：** 训练框架通常有自动重启（torchrun elastic、K8s 重启策略、自研调度器）：检测到进程退出/超时 → 把故障节点隔离 → 在剩余节点（或替换的热备节点）上重新拉起任务 → 从最近的 checkpoint 加载 → 继续训练。如果卡数变了（少了一张卡），需要弹性训练支持（调整 batch、学习率、并行度）或者用相同卡数替换节点。恢复时间 = 检测 + 调度 + 加载 checkpoint + 重算从 checkpoint 到故障点的步数，所以 checkpoint 频率和热备节点很关键。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q120"></a>
+
+### Q120. 【高频】训练 loss 正常但评测指标明显掉点，怎么排查是不是数据或流程问题？
+
+**答：** 「训练 loss 正常」只说明模型在**训练集分布**上拟合得不错，但评测掉点可能是**评测流程、数据、训练配置**里的任意一环。按顺序排查：
+    ① **先确认评测本身有没有问题**（最常见、最容易被忽略）：评测脚本/版本是否变了？few-shot 示例是否一致？prompt 模板、chat template 是否和训练时匹配？tokenizer 版本是否一致？评测集是否被改动或泄漏进训练集？解码参数（温度、top_p、max_len、stop token）是否一致？——**两个模型的评测必须用完全相同的评测流程**才有可比性。
+    ② **数据问题**：训练集与评测集**泄漏**（评测题出现在训练数据里，会导致评测虚高，反过来也可能是去重/过滤误删了评测相关的能力）；训练数据**分布偏移**（新数据配比变了，某类能力被挤掉）；**模板/格式错**：SFT 的 loss mask 错位（把 user 的话也算进 loss，模型学会复读 prompt）、chat template 和推理时不一致、EOS 位置错、多轮 role 顺序错；**去重过度**（把有用的重复模式删了）或**质量过滤太狠**（把难样本/长尾删了）。
+    ③ **流程/配置问题**：数据配比与采样权重变了；课程学习/退火阶段的数据没按计划切换；**checkpoint 选点**（选了训练 loss 最低但泛化差的点，过拟合）；混合精度/量化改变；并行配置改变导致有效 batch size、学习率 schedule 变了；训练步数/学习率不对。
+    ④ **模型侧**：过拟合（训练集 loss 一直降但验证集/评测升）；**灾难性遗忘**（只训某个领域，通用能力被挤掉——混入通用数据缓解）；RL/微调把某些能力挤掉（对齐税）。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **怎么快速判断是数据问题还是训练问题？**  
+**答：** 做对照实验：用**同一评测脚本**分别评测「旧 checkpoint、新 checkpoint、旧数据训的模型、新数据训的模型」四个组合，看掉点跟谁走：跟数据走就是数据问题，跟 checkpoint 走就是训练过程问题。同时：① 看训练 loss 和**验证集**曲线是否分叉（分叉=过拟合）；② 抽查训练样本与评测样本的重叠（n-gram 匹配查泄漏）和格式；③ 如果 loss 正常但**所有任务普降**，优先怀疑评测流程/模板/数据模板问题，而不是模型能力问题。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **为什么 loss 正常也可能模型变差？**  
+**答：** 因为 loss 是「平均的交叉熵」，它对**简单的高频 token** 很敏感（模型把常见句式学好，loss 就降得很好），但对**评测真正考的能力**（长推理、代码、指令遵循、事实性）不一定敏感。比如 SFT loss mask 错位时，模型学会了复读 prompt，loss 反而可能更低，但评测全崩；再比如训练数据里简单样本占比高，loss 降得很好，但难任务能力没提升甚至退化。所以评测一定要按能力维度看，不能只看 loss。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
 <a id="q121"></a>
 
-### Q121. 【高频】量化上线后精度掉点怎么定位？
+### Q121. 【必考】线上 TTFT 抖动、P99 飙升怎么查？
 
-**答：** 先控制变量：**用同一套评测脚本、同样的采样参数（温度、top_p、max_len）、同样的 prompt 模板**，对比 BF16 原模型和量化模型，确认掉点是真的、且掉在哪些任务上（通用对话、数学、代码、长上下文、多语言，还是特定能力）。
-    ① **看掉点范围**：是所有任务都掉一点，还是某个任务明显掉（比如长上下文、代码）？长上下文掉点常是 **KV 量化**叠加导致；数学/代码掉点常是 **权重或激活量化**导致。
-    ② **分层排查**：是只压权重（W4A16/W8A16）还是权重+激活都压（W8A8）？激活量化更容易掉点（outlier 问题，见 Q50）；group size 是否太小（精度差）还是太大（kernel 慢）？scale 是否 per-tensor 导致 outlier 被截断？是否有敏感层（第一层、最后一层、lm_head、attention 的某些投影）应该保留高精度？
-    ③ **看推理侧**：KV 量化是否和权重量化叠加；量化后模型输出是否变长、重复、格式不稳（质量下降的间接表现）。
-    ④ **对比工具**：逐层输出误差（余弦相似度、相对误差）、困惑度（perplexity）、任务指标；用校准数据分布 vs 线上分布分别测。
-    ⑤ **修复**：换量化算法（AWQ/GPTQ 调参、SmoothQuant 调 $\alpha$）；调 group size（128 → 64）；混合精度（敏感层保 BF16/FP8）；用更贴近线上分布的校准数据；上 FP8 替代 INT4；必要时 QAT 微调。
+**答：** TTFT 抖动、P99 飙升意味着「少数请求等了很久」，先分**请求侧**和**系统侧**两条线查：
+    **请求侧**：① 输入长度分布是否变长（长 prompt 的请求变多了？prefill 是 $s^2$ 的 attention，长 prompt 的 TTFT 涨得很快）；② 前缀缓存命中率是否下降（system prompt 模板变了、带了时间戳/随机 ID、或者流量变得随机导致前缀不再重复）；③ 是否有突发流量（QPS 突然翻倍，排队变长）；④ 是否有超长输出请求占用资源。
+    **系统侧**：① **队列等待时间**（请求在等待队列里排了多久）是否变长——这通常是最主要的来源；② batch 内 token 数、**抢占次数**是否上涨（KV 池不够时抢占、重算，TTFT 和 TPOT 都变差）；③ prefill 是否被 decode 拖住（chunked prefill 是否生效、token budget 是否合理）；④ **KV 池使用率**是否接近满；⑤ **CPU 是否瓶颈**（overlap scheduling 与 CUDA Graph 是否生效，CPU 调度慢会让 GPU 空泡、每拍变长）；⑥ 是否与某次发布相关（新模型、新量化、新调度参数、新并行配置）。
+    排查手段：按输入长度分桶看 P99（是长请求拖累还是所有请求都变差）；按实例看是否只有个别实例异常（负载不均、热点实例）；用 nsys 看单步时间线（CPU 空泡、抢占、kernel 变慢）；看引擎日志里的调度统计（每拍 token 数、preempted 数、cache hit rate）。
 
-<sub>![追问](assets/badges/follow.svg)</sub> **为什么离线困惑度正常但线上任务掉点？**  
-**答：** 因为**分布不一致**：线上输入是长上下文、带系统提示、带工具返回、多语言、结构化格式，而校准集通常是通用语料；量化误差在分布外的输入上更容易放大（离群激活、长序列累积误差）。另外线上还有采样（温度、top_p）、结构化输出约束、多轮对话，量化会改变概率分布的尾部（低概率 token 的排序变了，采样结果就不同）。所以校准集要覆盖线上场景，评测要按业务指标（不是只看困惑度），并且要做线上 A/B。
+<sub>![追问](assets/badges/follow.svg)</sub> **为什么扩容之后 P99 反而更差？**  
+**答：** 常见三个原因：① **路由把长请求集中到了少数实例**（比如按轮询或按会话哈希，长请求碰巧落到同一台）；② **前缀缓存命中率因扩容被打散**——缓存是实例本地的，加机器后同一个前缀的请求被分到不同实例，命中率下降、prefill 重算变多；③ **新实例没预热**（权重加载、CUDA Graph 捕获、torch.compile 编译、前缀缓存为空），刚上线的实例处理第一批请求很慢。所以扩容要配合「前缀感知路由 + 预热 + 按负载/长度均衡」。
 
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **怎么判断是量化的问题还是 prompt/版本的问题？**  
-**答：** 做 A/B 对照：同一份评测集、同一个 prompt 模板、同一个采样参数，只切换「BF16 vs 量化」这一个变量；如果掉点只出现在量化版本，就是量化问题；如果两个版本都掉，就是 prompt 模板、评测集、或模型版本变了。最好保留上一个版本的模型和评测基线，每次上线都跑回归。
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **TTFT 和 TPOT 哪个更容易受抖动影响？**  
+**答：** TTFT 更容易受排队和 prefill 影响：新请求要排队、长 prompt 要算很久、前缀缓存不命中就要完整 prefill，所以 TTFT 的方差很大；TPOT 主要受每拍计算量（batch 大小、prefill 插入、抢占）影响，相对稳定但也会因为长 prefill 插入而抖动。用户对 TTFT 的容忍度通常更低（等很久没反应），所以线上更关注 TTFT 的 P99。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -2404,7 +2402,48 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 <a id="q122"></a>
 
-### Q122. 【高频】扩容后吞吐不升反降怎么查？
+### Q122. 【必考】推理服务 OOM 怎么定位？
+
+**答：** 先分清 OOM 发生在**什么时候**：① **启动时 OOM**：权重 + 运行时开销 + 配置的 `gpu_memory_utilization` 超过了显存（比如 70B BF16 140GB 想单卡 80GB 跑，或者 utilization 设 0.95 但运行时还需要更多）；② **运行中 OOM**：KV 池耗尽（并发太高、上下文太长、请求数超过预期）、某类超长请求把池吃满、CUDA Graph 捕获占显存、torch.compile 编译缓存、内存碎片；③ **某类请求触发**：超长输入、多模态（图像 token 多）、大 batch prefill 的激活峰值、多 LoRA 加载。
+    排查手段：`nvidia-smi` 或 DCGM 看显存曲线（是缓慢上涨还是瞬间打满）；引擎日志看 **KV 池使用率、block 分配、抢占次数**；`torch.cuda.memory_summary()` 看 allocated vs reserved（是否碎片）；对比正常与异常请求的特征；限制 `max_model_len`、`max_num_seqs` 看能否复现。
+    修复方向：调低 `gpu_memory_utilization` 给运行时留余量（比如 0.9）；限制最大上下文长度和并发；开 KV 量化（FP8）或 offload；减少 CUDA Graph 分桶数（省显存）；排查泄漏（请求结束后 block 没释放、异常路径没清理）；排查是否有超大 batch 的 prefill（chunked prefill 限制每拍 token 数）。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **KV 池没满但还 OOM 是什么原因？**  
+**答：** 因为显存不只有 KV 池：还有权重、激活、CUDA Graph、临时 workspace、通信 buffer、torch 的 caching allocator 碎片。常见情况：① **显存碎片**：KV 池是预分配的大块，但非 KV 的大块临时分配（大 batch prefill 的激活、logits）找不到连续空间；② **激活峰值**：prefill 时 batch 内 token 数很大，中间激活（MLP 中间层、logits）瞬间占用大量显存；③ **CUDA Graph 预留**：每个 batch 分桶的图都要占显存；④ 某次异常请求的超长 KV 把池吃满后没释放（泄漏）。看引擎的 allocated 与 reserved 差异、以及 block 使用率就能区分。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **为什么 vLLM 启动时 nvidia-smi 就显示显存 90%？**  
+**答：** 因为 vLLM 启动时先加载权重，然后跑一次 profiling 估算激活峰值，接着把「剩余显存的 90%（按 `gpu_memory_utilization` 配置）」**一次性预分配**成 KV block pool。所以 nvidia-smi 看到的 90% 是提前占好的池子，空闲 block 也算占用，这是设计行为不是泄漏——好处是运行期不再向系统申请显存，避免碎片和 OOM。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q123"></a>
+
+### Q123. 【高频】GPU 利用率低但请求在排队，怎么查？
+
+**答：** 这个现象很矛盾：「有请求在排队」说明系统还有活干，「GPU 利用率低」说明 GPU 在空转——说明**调度器认为不能把更多请求塞进 GPU**，或者**GPU 在等某些东西**。按下面几条查：
+    ① **CPU 瓶颈**：调度循环、Python 开销、tokenizer/detokenizer、采样在 CPU 上跑，GPU 每拍算完要等 CPU 准备下一拍。用 nsys 看 GPU 时间线的空泡、CPU 线程在干什么；用 `pidstat` 看是不是单核打满。优化：CUDA Graph、overlap scheduling、把热路径下沉到 C++、异步 detokenize（Q43）。
+    ② **同步点**：每步里的 `.item()`、`torch.cuda.synchronize()`、日志/指标采集同步、把 GPU 结果读回 CPU 做判断，都会让 CPU 和 GPU 串行化。
+    ③ **KV 不足**：调度器为了安全把 batch 压小（`max_num_seqs` 太大但 KV 池不够），或者频繁抢占/重算。看 **KV 池使用率**是否接近 100%、**preempted 计数**是否上涨（Q41）。
+    ④ **负载不均**：长请求占满某些实例，短请求在其他实例排队；或者某些实例被热点前缀/热点用户压住。
+    ⑤ **PD 分离配比失衡**：prefill 池空转等 decode，或 decode 池空转等 prefill。
+    ⑥ **kernel 太小/太多**：小模型 decode 的 kernel launch 开销占比高（每拍要 launch 几百个 kernel），上 CUDA Graph、算子融合、persistent kernel（Q42、Q85）。
+    ⑦ **batch 内长度差异**：长序列的 attention 拖慢整拍，短请求被拖累；padding 浪费算力。
+
+<sub>![追问](assets/badges/follow.svg)</sub> **怎么区分「CPU 瓶颈」和「KV 不足」？**  
+**答：** 看指标：① **KV 池使用率**接近 100%、`preempted` 计数持续上涨、TTFT/TPOT 尾部变差 → KV 不足；② GPU 时间线有大段空泡、CPU 单核打满、nsys 里 CPU 线程在跑调度/采样、ITL 远大于单步计算时间 → CPU 瓶颈。也可以做对照实验：临时调大 `max_num_seqs`（如果 KV 够，batch 会变大、吞吐上升，说明之前是被配置限制）或关掉 CUDA Graph（如果吞吐明显下降，说明之前 CPU launch 开销占比高）。
+
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **排队指标看哪个？**  
+**答：** 看「等待队列长度」和「排队等待时间」（从请求进入到开始 prefill 的时间），以及「每实例并发数」和「batch 内 token 数」。如果等待队列长但 GPU 利用率低，基本可以确定是上面某个「调度器不敢塞」或「CPU 喂不饱」的问题；如果等待队列长且 GPU 利用率高，那才是真的容量不够，需要扩容或优化。
+
+<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
+
+---
+
+<a id="q124"></a>
+
+### Q124. 【高频】扩容后吞吐不升反降怎么查？
 
 **答：** 扩容（加实例/加卡）后吞吐反而下降，通常是「新增的资源没有和原有系统协同好」，按下面几条查：
     ① **路由与负载均衡**：是不是按前缀缓存感知路由的？如果没有，请求被随机分散，导致缓存命中率下降（见下）；是否有热点实例（某些实例分到大部分长请求）或长请求集中；负载均衡器是否把新实例当成了「已预热」的实例。
@@ -2425,36 +2464,13 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q123"></a>
+<a id="q125"></a>
 
-### Q123. 【高频】GPU 利用率低但请求在排队，怎么查？
-
-**答：** 这个现象很矛盾：「有请求在排队」说明系统还有活干，「GPU 利用率低」说明 GPU 在空转——说明**调度器认为不能把更多请求塞进 GPU**，或者**GPU 在等某些东西**。按下面几条查：
-    ① **CPU 瓶颈**：调度循环、Python 开销、tokenizer/detokenizer、采样在 CPU 上跑，GPU 每拍算完要等 CPU 准备下一拍。用 nsys 看 GPU 时间线的空泡、CPU 线程在干什么；用 `pidstat` 看是不是单核打满。优化：CUDA Graph、overlap scheduling、把热路径下沉到 C++、异步 detokenize（Q43）。
-    ② **同步点**：每步里的 `.item()`、`torch.cuda.synchronize()`、日志/指标采集同步、把 GPU 结果读回 CPU 做判断，都会让 CPU 和 GPU 串行化。
-    ③ **KV 不足**：调度器为了安全把 batch 压小（`max_num_seqs` 太大但 KV 池不够），或者频繁抢占/重算。看 **KV 池使用率**是否接近 100%、**preempted 计数**是否上涨（Q41）。
-    ④ **负载不均**：长请求占满某些实例，短请求在其他实例排队；或者某些实例被热点前缀/热点用户压住。
-    ⑤ **PD 分离配比失衡**：prefill 池空转等 decode，或 decode 池空转等 prefill。
-    ⑥ **kernel 太小/太多**：小模型 decode 的 kernel launch 开销占比高（每拍要 launch 几百个 kernel），上 CUDA Graph、算子融合、persistent kernel（Q42、Q84）。
-    ⑦ **batch 内长度差异**：长序列的 attention 拖慢整拍，短请求被拖累；padding 浪费算力。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **怎么区分「CPU 瓶颈」和「KV 不足」？**  
-**答：** 看指标：① **KV 池使用率**接近 100%、`preempted` 计数持续上涨、TTFT/TPOT 尾部变差 → KV 不足；② GPU 时间线有大段空泡、CPU 单核打满、nsys 里 CPU 线程在跑调度/采样、ITL 远大于单步计算时间 → CPU 瓶颈。也可以做对照实验：临时调大 `max_num_seqs`（如果 KV 够，batch 会变大、吞吐上升，说明之前是被配置限制）或关掉 CUDA Graph（如果吞吐明显下降，说明之前 CPU launch 开销占比高）。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **排队指标看哪个？**  
-**答：** 看「等待队列长度」和「排队等待时间」（从请求进入到开始 prefill 的时间），以及「每实例并发数」和「batch 内 token 数」。如果等待队列长但 GPU 利用率低，基本可以确定是上面某个「调度器不敢塞」或「CPU 喂不饱」的问题；如果等待队列长且 GPU 利用率高，那才是真的容量不够，需要扩容或优化。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
-<a id="q124"></a>
-
-### Q124. 【高频】投机解码上线后反而变慢怎么查？
+### Q125. 【高频】投机解码上线后反而变慢怎么查？
 
 **答：** 投机解码的理论加速依赖三个条件：**接受率高、验证成本低、batch 不大**。任何一个不满足，就可能变慢。逐条查：
     ① **看接受率 $\alpha$**：草稿模型和目标模型分布差异大（比如草稿太小、不是同源）、温度高（采样随机性大、更难猜）、任务类型不匹配（长 CoT 自我纠错、开放式创作、数学推理的转折），都会让接受率低、猜了白猜。监控指标：每步平均接受的 token 数、拒绝率、每请求实际加速比。
-    ② **看 batch**：batch 很大时目标模型已经接近算力受限，验证 $k+1$ 个位置要多做 $k$ 倍的计算，草稿省下的带宽优势消失，甚至变慢。投机解码在小 batch、低并发时收益最大（Q23）。
+    ② **看 batch**：batch 很大时目标模型已经接近算力受限，验证 $k+1$ 个位置要多做 $k$ 倍的计算，草稿省下的带宽优势消失，甚至变慢。投机解码在小 batch、低并发时收益最大（Q27）。
     ③ **看草稿开销**：草稿模型太大/太慢（比如草稿是 7B、目标是 70B，草稿开销占比高）；草稿与目标没有共享 KV 或前缀，导致草稿要重复算前缀；草稿的 kernel 没有优化（没用 CUDA Graph、没融合）。
     ④ **看实现**：验证用的 tree attention / mask 是否有额外拷贝和内存开销；投机是否破坏了 CUDA Graph（导致每步重新 capture 或回退 eager）；是否引入了额外的 CPU-GPU 同步（比如每步要把接受结果读回 CPU 决定下一步）。
     ⑤ **看端到端**：投机改变了输出分布（虽然数学上等价，但采样实现细节可能让输出变长/变短），如果输出变长则总耗时反而增加。
@@ -2470,38 +2486,22 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 
 ---
 
-<a id="q125"></a>
-
-### Q125. 【高频】GPU 掉卡、Xid 报错、ECC 错误怎么排查与止损？
-
-**答：** 先认识几个现象：**掉卡**是 GPU 从总线上消失（`nvidia-smi` 看不到卡、或显示 ERR）；**Xid** 是 NVIDIA 驱动报告的错误码（在 `dmesg` 里能看到 `NVRM: Xid (PCI:...): 79` 这样的日志）；**ECC** 是显存纠错码错误（分 corrected 可纠正 / uncorrectable 不可纠正）。
-    排查步骤：① **看日志**：`dmesg | grep -i xid`、`nvidia-smi -q` 看 ECC 计数、row remap（行重映射）状态、GPU 是否掉线、温度/功耗；DCGM 的 GPU 健康指标（`dcgmi dmon`、`dcgmi health`）。② **认 Xid 号**：Xid 13/31 常与非法内存访问、应用 bug 有关；Xid 48/63/64 与 ECC 或行重映射相关；Xid 74 是 NVLink 错误；Xid 79 是 GPU 掉总线（掉卡）；Xid 94/95 是 ECC 错误；Xid 119/120 与 GSP 固件相关。③ **止损**：把节点标记为不可调度（drain）、把任务迁走或重启、必要时重启节点；如果是训练任务，从最近 checkpoint 恢复。④ **确认硬件**：对可疑节点跑 `dcgmi diag` 做 GPU 诊断、看 ECC 计数是否持续增长、NVLink 错误是否持续（`nvidia-smi nvlink -e`），持续异常就报修换卡。⑤ **预防**：定期健康检查（上线前 diag）、checkpoint + 自动续训、故障节点隔离与重调度、热备节点。
-
-<sub>![追问](assets/badges/follow.svg)</sub> **ECC 错误一定要换卡吗？**  
-**答：** 不一定：**单次、可纠正（corrected）**的 ECC 错误（单比特错误）可以观察，看计数是否持续增长；**不可纠正（uncorrectable / DBE，双比特错误）**会直接导致数据损坏或进程崩溃，通常要隔离该卡并报修。另外看 **row remap**（行重映射）是否耗尽：显存有坏行时硬件会重映射到备用行，重映射次数用完了再出错就危险了。判断标准：错误计数是否持续增长、是否出现不可纠正错误、row remap 是否接近上限。
-
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **掉卡后训练任务怎么恢复？**  
-**答：** 训练框架通常有自动重启（torchrun elastic、K8s 重启策略、自研调度器）：检测到进程退出/超时 → 把故障节点隔离 → 在剩余节点（或替换的热备节点）上重新拉起任务 → 从最近的 checkpoint 加载 → 继续训练。如果卡数变了（少了一张卡），需要弹性训练支持（调整 batch、学习率、并行度）或者用相同卡数替换节点。恢复时间 = 检测 + 调度 + 加载 checkpoint + 重算从 checkpoint 到故障点的步数，所以 checkpoint 频率和热备节点很关键。
-
-<p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
-
----
-
 <a id="q126"></a>
 
-### Q126. 【高频】训练 loss 正常但评测指标明显掉点，怎么排查是不是数据或流程问题？
+### Q126. 【高频】量化上线后精度掉点怎么定位？
 
-**答：** 「训练 loss 正常」只说明模型在**训练集分布**上拟合得不错，但评测掉点可能是**评测流程、数据、训练配置**里的任意一环。按顺序排查：
-    ① **先确认评测本身有没有问题**（最常见、最容易被忽略）：评测脚本/版本是否变了？few-shot 示例是否一致？prompt 模板、chat template 是否和训练时匹配？tokenizer 版本是否一致？评测集是否被改动或泄漏进训练集？解码参数（温度、top_p、max_len、stop token）是否一致？——**两个模型的评测必须用完全相同的评测流程**才有可比性。
-    ② **数据问题**：训练集与评测集**泄漏**（评测题出现在训练数据里，会导致评测虚高，反过来也可能是去重/过滤误删了评测相关的能力）；训练数据**分布偏移**（新数据配比变了，某类能力被挤掉）；**模板/格式错**：SFT 的 loss mask 错位（把 user 的话也算进 loss，模型学会复读 prompt）、chat template 和推理时不一致、EOS 位置错、多轮 role 顺序错；**去重过度**（把有用的重复模式删了）或**质量过滤太狠**（把难样本/长尾删了）。
-    ③ **流程/配置问题**：数据配比与采样权重变了；课程学习/退火阶段的数据没按计划切换；**checkpoint 选点**（选了训练 loss 最低但泛化差的点，过拟合）；混合精度/量化改变；并行配置改变导致有效 batch size、学习率 schedule 变了；训练步数/学习率不对。
-    ④ **模型侧**：过拟合（训练集 loss 一直降但验证集/评测升）；**灾难性遗忘**（只训某个领域，通用能力被挤掉——混入通用数据缓解）；RL/微调把某些能力挤掉（对齐税）。
+**答：** 先控制变量：**用同一套评测脚本、同样的采样参数（温度、top_p、max_len）、同样的 prompt 模板**，对比 BF16 原模型和量化模型，确认掉点是真的、且掉在哪些任务上（通用对话、数学、代码、长上下文、多语言，还是特定能力）。
+    ① **看掉点范围**：是所有任务都掉一点，还是某个任务明显掉（比如长上下文、代码）？长上下文掉点常是 **KV 量化**叠加导致；数学/代码掉点常是 **权重或激活量化**导致。
+    ② **分层排查**：是只压权重（W4A16/W8A16）还是权重+激活都压（W8A8）？激活量化更容易掉点（outlier 问题，见 Q50）；group size 是否太小（精度差）还是太大（kernel 慢）？scale 是否 per-tensor 导致 outlier 被截断？是否有敏感层（第一层、最后一层、lm_head、attention 的某些投影）应该保留高精度？
+    ③ **看推理侧**：KV 量化是否和权重量化叠加；量化后模型输出是否变长、重复、格式不稳（质量下降的间接表现）。
+    ④ **对比工具**：逐层输出误差（余弦相似度、相对误差）、困惑度（perplexity）、任务指标；用校准数据分布 vs 线上分布分别测。
+    ⑤ **修复**：换量化算法（AWQ/GPTQ 调参、SmoothQuant 调 $\alpha$）；调 group size（128 → 64）；混合精度（敏感层保 BF16/FP8）；用更贴近线上分布的校准数据；上 FP8 替代 INT4；必要时 QAT 微调。
 
-<sub>![追问](assets/badges/follow.svg)</sub> **怎么快速判断是数据问题还是训练问题？**  
-**答：** 做对照实验：用**同一评测脚本**分别评测「旧 checkpoint、新 checkpoint、旧数据训的模型、新数据训的模型」四个组合，看掉点跟谁走：跟数据走就是数据问题，跟 checkpoint 走就是训练过程问题。同时：① 看训练 loss 和**验证集**曲线是否分叉（分叉=过拟合）；② 抽查训练样本与评测样本的重叠（n-gram 匹配查泄漏）和格式；③ 如果 loss 正常但**所有任务普降**，优先怀疑评测流程/模板/数据模板问题，而不是模型能力问题。
+<sub>![追问](assets/badges/follow.svg)</sub> **为什么离线困惑度正常但线上任务掉点？**  
+**答：** 因为**分布不一致**：线上输入是长上下文、带系统提示、带工具返回、多语言、结构化格式，而校准集通常是通用语料；量化误差在分布外的输入上更容易放大（离群激活、长序列累积误差）。另外线上还有采样（温度、top_p）、结构化输出约束、多轮对话，量化会改变概率分布的尾部（低概率 token 的排序变了，采样结果就不同）。所以校准集要覆盖线上场景，评测要按业务指标（不是只看困惑度），并且要做线上 A/B。
 
-<sub>![追问 2](assets/badges/follow-2.svg)</sub> **为什么 loss 正常也可能模型变差？**  
-**答：** 因为 loss 是「平均的交叉熵」，它对**简单的高频 token** 很敏感（模型把常见句式学好，loss 就降得很好），但对**评测真正考的能力**（长推理、代码、指令遵循、事实性）不一定敏感。比如 SFT loss mask 错位时，模型学会了复读 prompt，loss 反而可能更低，但评测全崩；再比如训练数据里简单样本占比高，loss 降得很好，但难任务能力没提升甚至退化。所以评测一定要按能力维度看，不能只看 loss。
+<sub>![追问 2](assets/badges/follow-2.svg)</sub> **怎么判断是量化的问题还是 prompt/版本的问题？**  
+**答：** 做 A/B 对照：同一份评测集、同一个 prompt 模板、同一个采样参数，只切换「BF16 vs 量化」这一个变量；如果掉点只出现在量化版本，就是量化问题；如果两个版本都掉，就是 prompt 模板、评测集、或模型版本变了。最好保留上一个版本的模型和评测基线，每次上线都跑回归。
 
 <p align="right"><a href="#map"><img src="assets/badges/top.svg" alt="回顶" height="18"></a></p>
 
@@ -2614,9 +2614,9 @@ vLLM 默认优先 recompute（因为配合前缀缓存重算代价低），显�
 **答：** 长上下文（32K、128K、甚至 1M）训练和普通训练最大的不同是：**长样本天然稀少、计算成本随长度平方增长**。所以数据和系统都要特殊处理：
     ① **长度上采样**：真实语料里长文档（书、代码仓库、长论文）很少，如果不加处理，模型很少见到长序列，长上下文能力学不好。做法是按长度分桶、**提高长样本的采样比例**（把长文档多采几次），或者用长文档拼接构造长序列。
     ② **packing 与边界**：长文本按**文档边界**拼接（不能把两篇无关文章拼成一条然后让它们互相注意），用 varlen 的 `cu_seqlens` 隔离不同文档、position id 每条重置；长上下文时 packing 要谨慎，别把一条 100K 的文档和别的拼在一起超过长度上限。
-    ③ **课程学习 / 阶段式训练**：先短后长——先在 4K 上训练打好基础，再逐步扩到 32K、128K（继续训练）。扩长度时要配合 **RoPE base 调整 / 位置插值 / YaRN**（Q35），否则模型没见过那么远的位置编码。长上下文阶段通常数据量不需要那么大（几 B 到几十 B token 就够），但要高质量。
+    ③ **课程学习 / 阶段式训练**：先短后长——先在 4K 上训练打好基础，再逐步扩到 32K、128K（继续训练）。扩长度时要配合 **RoPE base 调整 / 位置插值 / YaRN**（Q33），否则模型没见过那么远的位置编码。长上下文阶段通常数据量不需要那么大（几 B 到几十 B token 就够），但要高质量。
     ④ **数据构造**：长文档、书籍、代码仓库（跨文件依赖）、多轮长对话、以及合成的 **needle-in-a-haystack（大海捞针）**、长文摘要/问答数据，专门训练长距离检索和推理能力。
-    ⑤ **显存与并行**：长序列的 attention 是 $O(s^2)$、激活显存也大，需要 FlashAttention、**CP/序列并行**（Q36）、激活重计算、变长 kernel；数据加载上长样本的 IO 也更重。
+    ⑤ **显存与并行**：长序列的 attention 是 $O(s^2)$、激活显存也大，需要 FlashAttention、**CP/序列并行**（Q38）、激活重计算、变长 kernel；数据加载上长样本的 IO 也更重。
     ⑥ **评测**：要覆盖不同位置（开头、中间、结尾）和不同长度的召回（lost in the middle 现象：模型对中间位置的信息记得差），以及长文推理、代码跨文件理解。
 
 <sub>![追问](assets/badges/follow.svg)</sub> **长上下文训练最贵的部分是什么？**  

@@ -1,6 +1,29 @@
 # 更新日志
 
-> 版本记录：[v1.3](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.3) · [v1.2](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.2) · [v1.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.1) · [v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+> 版本记录：[v1.4](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.4) · [v1.3](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.3) · [v1.2](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.2) · [v1.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.1) · [v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+
+## v1.4 — 2026-12-30
+
+题序重排：**每章内部按「子主题分类汇集 + 由浅入深」重新排序**，题量、标签分布、章节区间与版式均不变（仍为 135 题 / 14 专题，必考 40 / 高频 65 / 进阶 20 / 加分 10）。
+
+### 重排（章内分类汇集、由简到难）
+
+- 一、显存与计算量估算：显存估算基础（训练显存 → KV 显存 → 推理显存 → 激活显存）→ 计算量与 roofline → 综合预算题（8 卡 ZeRO-3 上限）。
+- 二、并行策略与分布式训练：并行范式与切分（DP/TP/PP）→ 显存优化与训练技巧（ZeRO、混合精度、梯度累积、FSDP）→ 序列/上下文并行 → MoE 与 3D 并行、前沿调度（DualPipe）。
+- 三、推理基础与指标：计算特性与指标 → 吞吐延迟权衡 → KV 管理与前缀复用 → 引擎与调度 → 投机解码与容量规划。
+- 四、KV Cache 与注意力优化：注意力结构（MHA/GQA/MLA）→ FlashAttention 系列 → RoPE → KV 量化/复用/offload/驱逐 → 长上下文并行（CP）收尾。
+- 五、推理引擎与调度：引擎架构与批处理 → 执行优化（CUDA Graph、CPU 瓶颈、overlap scheduling）→ 功能扩展（结构化输出、多 LoRA）→ PD 分离与 KV 传输。
+- 六、量化与低精度、八、通信网络与集群、十、前沿热点、十二、系统设计、十四、数据与训练工程：原顺序已按子主题递进，保持不动。
+- 七、MoE 与长上下文：MoE 基础 → DeepSeek 关键系统（MLA/FP8/DeepEP）→ 长上下文与稀疏注意力（组合拳并入本组）→ MoE 系统与推理优化（EP 大组、EPLB、grouped GEMM）。
+- 九、Kernel 与 GPU 性能调优：方法论与工具（流程、nsys/ncu）→ 常见性能坑 → GEMM 与 tensor core → Attention kernel → 融合与编译 → 进阶硬件特性。
+- 十一、手撕代码：基础算子（softmax / RMSNorm / RoPE / 采样）→ 注意力与微调（MHA / GQA / LoRA）→ 系统组件（block allocator / 前缀缓存）→ CUDA 与并发（reduction / softmax / SPSC ring buffer）。
+- 十三、排查 Case：训练任务排查（吞吐掉 30%、NCCL hang、loss spike、掉卡、评测掉点）→ 推理服务排查（TTFT 抖动、OOM、GPU 利用率低、扩容变慢、投机变慢、量化掉点）。
+
+### 同步
+
+- 全篇重排 Q1–Q135（61 题题号变化），目录 135 条、14 处章节区间、135 个题号锚点与回顶按钮同步；章节区间与知识地图计数不变，知识地图 SVG 无需改动。
+- 正文 75 处「见 Qxx」交叉引用按新题号重映射，并修正 9 处旧引用错位（前缀缓存、投机解码、chunked prefill、稀疏注意力、线性注意力、warp specialization、RoPE 等）。
+- 公式仍为 432 处，结构校验与 GitHub 渲染复核通过（432/432、无残留 `$`、无 `<em>`）。
 
 ## v1.3 — 2026-12-30
 
