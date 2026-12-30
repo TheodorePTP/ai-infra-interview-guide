@@ -1,6 +1,29 @@
 # 更新日志
 
-> 版本记录：[v1.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.1) · [v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+> 版本记录：[v1.2](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.2) · [v1.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.1) · [v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+
+## v1.2 — 2026-12-30
+
+内容大幅改版：**150 → 135 题**，删掉 15 道重复或低价值题，其余逐题重写为「一句人话 → 关键公式与数字 → 面试口径与易错点」，热点补到 2025–2026。
+
+### 甄选（150 → 135）
+
+- 删除 15 题并合并其要点：70B 至少 2 卡（并入 Q4 追问）、GQA 头数与 TP（并入 Q58 追问）、负载均衡与路由（并入 Q110 前缀感知路由）、显存碎片与 OOM（并入 Q118）、引擎性能评估（并入 Q28 压测）、量化与投机解码叠加 / 蒸馏与量化 / 量化精度回归（并入 Q52、Q121）、多机训练变慢（并入 Q116）、CUDA Graph 原理（并入 Q42）、GRPO 系统难点（并入 Q88）、面试准备路径（非知识题）、灰度发布与回滚（通用 SRE）、变长分桶（并入 Q127 packing）、tokenizer 影响（偏模型）。
+- 保留 135 题并重排编号 Q1–Q135，14 个专题与顺序不变；必考 40 / 高频 65 / 进阶 20 / 加分 10。
+
+### 重写
+
+- 第一至十、十三、十四章共 115 题逐题重写，追问同步重写；第十一章手撕代码 12 题（代码与自测不变）与第十二章系统设计 8 题沿用原文，只重排编号。
+- 更通俗：每题先用一句人话讲清直觉（如「显存的大头不是权重，而是每个参数要养四份状态」），再落到公式、数字与机制，最后给面试口径与易错点。
+- 更热点：DeepSeek-V3/R1/V3.2（MLA、FP8、DeepEP、DualPipe、EPLB、MTP、DSA）、NSA、EAGLE-3 / Medusa、Mooncake / LMCache / Dynamo、NVFP4 / MXFP4、GB200 NVL72、Blackwell tcgen05、Agentic RL 与沙箱、长 CoT 与并行采样、线性与混合注意力。
+- 更专业：统一 GQA / MLA 比例口径（128 头 MHA 32768、GQA 8 组 2048、MLA 576，即 1/57 与 1/3.6；70B 同尺寸 MHA 16384 对应 1/28）；MLA 补「128 头 × 128 维」前提；TP 通信量换算到每层约 0.6ms；400B / 1024 卡给出每卡静态状态 6.25GB 的推导；FA2 改为「A100 峰值 60%–70%、比 FA1 快约 2 倍」等。
+
+### 同步
+
+- 标题改为「135 问」，徽章改为 questions-135 / 必考-40 / 高频-65 / 进阶-20 / 加分-10。
+- 知识地图 SVG 重算 14 张卡片的题号区间与层合计（① 19 题 · 必考 9，② 35 题 · 必考 13，③ 32 题 · 必考 8，④ 49 题 · 必考 10），由 `gen_knowledge_map_v3.py` 重新生成。
+- 目录 135 条、14 处章节标题区间、135 枚回顶按钮、135 个题号锚点全部重排；「仓库结构」的题量同步。
+- 公式沿用 LaTeX 行内数学（220 处），GitHub 渲染接口复核 220/220 全部渲染、无残留 `$`。
 
 ## v1.1 — 2026-12-29
 
