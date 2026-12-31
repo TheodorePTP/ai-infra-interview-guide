@@ -1,6 +1,25 @@
 # 更新日志
 
-> 版本记录：[v2.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v2.0) · [v1.6](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.6) · [v1.5](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.5) · [v1.4](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.4) · [v1.3](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.3) · [v1.2](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.2) · [v1.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.1) · [v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+> 版本记录：[v2.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v2.1) · [v2.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v2.0) · [v1.6](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.6) · [v1.5](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.5) · [v1.4](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.4) · [v1.3](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.3) · [v1.2](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.2) · [v1.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.1) · [v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+
+## v2.1 — 2026-12-31
+
+逐题精修与题目优选版（150 → 152 问）：对全部 150 题做逐题去重、口径统一与过时表述清理，替换 1 道高度重叠题、合并 1 对数据科学侧重叠题、新增 3 道 2026–2027 顶级 AI Infra 必杀题，并修复 7 处技术口径/过时描述与重复追问。标签分布：必考 43 / 高频 77 / 进阶 22 / 加分 10。
+
+### 题目优选（替换 1 题 + 合并 2→1 + 新增 3 题）
+
+- **替换 Q37**：原《多轮对话与 Agent 场景 KV Cache 如何复用？》与 Q25/Q43/Q106 高度重叠，替换为《滑动窗口注意力（SWA）与选择性 KV 加载（DuoAttention / Quest）怎么做？混合注意力架构的 KV 管理有哪些坑？》（补齐 Gemma-3/Llama-4 环形缓冲、vLLM V1 Hybrid KV Cache Manager 与动态页级选择）。
+- **合并 Q145 + 原 Q150**：将两道偏数据科学侧的题合并精炼为 Q148《大规模预训练与合成数据流水线（去重、配比、过滤、去污染与防模型塌缩）如何工程化？》，补充 PB 级 MinHash 去重内存/Shuffle 工程化与动态防污染追问。
+- **新增 Q49【高频】**：《确定性推理（Batch-Invariance / Determinism）为什么难？为什么 temperature=0 换个 batch 结果也会变，如何解决？》——直击浮点非结合律、GEMM Split-K、FlashDecoding Split-KV 与 RL Train-Inference Mismatch 根治方案。
+- **新增 Q82【高频】**：《AI 分布式存储（3FS / Lustre / 对象存储 + 本地 NVMe 缓存）怎么设计？如何撑住万卡数据读取与 TB 级 Checkpoint 写入？》——补齐存储系统板块（3FS 无客户端读缓存 + CRAQ + `io_uring`/RDMA + 万卡写洪峰治理）。
+- **新增 Q103【高频】**：《国产算力与异构卡（昇腾 NPU / AMD ROCm / 跨厂商混训）适配大模型训推有哪些核心挑战与工程实践？》——Cube/Vector、ACLGraph/MC2、Wavefront 64、HCCL/RCCL、逐层精度对齐五步法与异构 PD 分离/混训架构。
+
+### 逐题修复与深度打磨
+
+- **统一硬件口径**：全篇 H100 BF16 Dense 算力统一为精确口径 989 TFLOPS（原 Q6/Q7 写 990）；修复 Q32 把 H100 片上 SRAM 带宽写成 A100 口径（20TB/s）的问题，对齐为 A100 ~19TB/s / H100 ~33TB/s。
+- **清理过时表述**：修复 Q96 中「vLLM disaggregated prefill（实验性/早期）」的过时描述（更新为 vLLM V1 + NIXL / llm-d 生产方案）；更新 Q56 中「2025 年主流」时间口径至 2026–2027。
+- **消除内容与追问重复**：重写 Q21 使其聚焦两阶段系统动力学与批处理拐点（不再重复 Q6 的 140GB/42ms 算例）；升级 Q20 补齐 DualPipe 最核心的「双向权重显存翻倍（及 DualPipeV 变体）」代价；替换 Q139 追问 1（原与 Q142 重复）为 TTFT 四段耗时拆解；替换 Q140 追问 2（原与 Q3 重复）为 `expandable_segments` 显存碎片定位与解法。
+- **全量校验**：152 题连续、152 锚点/回顶按钮/目录项、334 处交叉引用重映射、知识地图 SVG 与标签徽章同步、0 公式异常、0 死链。
 
 ## v2.0 — 2026-12-31
 
