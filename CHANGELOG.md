@@ -1,6 +1,35 @@
 # 更新日志
 
-> 版本记录：[v1.6](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.6) · [v1.5](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.5) · [v1.4](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.4) · [v1.3](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.3) · [v1.2](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.2) · [v1.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.1) · [v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+> 版本记录：[v2.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v2.0) · [v1.6](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.6) · [v1.5](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.5) · [v1.4](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.4) · [v1.3](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.3) · [v1.2](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.2) · [v1.1](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.1) · [v1.0](https://github.com/TheodorePTP/ai-infra-interview-guide/releases/tag/v1.0)
+
+## v2.0 — 2026-12-31
+
+竞争力大升级版（141 → 150 问）：补齐 9 道 2026–2027 面试高含金量盲区题（含 4 段硬核手撕代码 + 1 道 671B MoE 系统设计 + 1 道 RL/GRPO 排查 Case）、新增 3 张自适应深浅色 SVG 架构图（16 → 19 张配图）、深度升级 10 道已有核心题并补齐全部缺失的二阶追问；保持原有 14 专题、四层知识地图与统一排版格式不变。标签分布：必考 43 / 高频 74 / 进阶 23 / 加分 10。
+
+### 新增 9 题（精准补齐高频/必考盲区）
+
+- Q43【高频】SGLang 的 RadixAttention 与 vLLM 的前缀缓存有什么区别？基数树怎么实现复用与淘汰？——压缩前缀树、叶子 LRU 淘汰、Longest Prefix Match 缓存感知调度，附对比图 `assets/diagrams/q-radix.svg`。
+- Q82【高频】GPU 集群调度（Slurm vs Kubernetes）有什么区别？Gang Scheduling 与拓扑感知调度怎么做？——补齐集群调度大块空白（Slurm / K8s Volcano / Kueue / DRA / NVLink & Leaf 拓扑亲和 / 潮汐混部 / Ray 分层）。
+- Q83【必考】GPU 硬件架构（SM、SRAM、L2、HBM）怎么影响 LLM 性能？H100、H200、B200 的算力与带宽拐点怎么算？——存储金字塔 + H100/H200/B200 Dense 规格与 Roofline 拐点速算口诀，附架构对比图 `assets/diagrams/q-gpu-hw.svg`。
+- Q110【必考】手写 FlashAttention 前向（分块 Tiling + Online Softmax）——新增 `code/flash_attention.py`，对照 `torch.nn.functional.scaled_dot_product_attention` 自测。
+- Q111【高频】手写 MoE Router（Top-K 路由、稀疏分发与负载均衡损失）——新增 `code/moe_layer.py`，含 Switch aux loss 下界与梯度自测、追问 aux-loss-free 改法。
+- Q115【高频】手写投机解码的拒绝采样与残差修正——新增 `code/speculative_sampling.py`，4 万次蒙特卡洛自测证明严格无偏。
+- Q118【进阶】手写 Triton 融合 RMSNorm Kernel（含访存分析与 mask 处理）——新增 `code/triton_rmsnorm.py`，补齐 Triton GPU 编程手撕题。
+- Q122【必考】设计一个超大规模 MoE 模型（如 671B DeepSeek-V3）的线上推理部署架构——PD 分离 + DP Attention + 大 EP + DeepEP + EPLB + MTP，附架构图 `assets/diagrams/q-moe-serving.svg`。
+- Q135【高频】RL / GRPO 训练不收敛、reward 塌缩、KL 爆炸或 rollout 吞吐暴跌怎么排查？——六条核心曲线 + Train-Inference Logprob Mismatch + 权重同步清 Prefix Cache + Dynamic Sampling。
+
+### 深度升级与补齐二阶追问
+
+- Q15 升级为 FSDP / FSDP2（per-parameter DTensor、去掉 FlatParameter、FP8 all-gather、PyTorch DCP）。
+- Q26 更新 vLLM V1 / llm-d、SGLang Router、TensorRT-LLM PyTorch 后端与 NVIDIA Dynamo 2026–2027 格局。
+- Q30 升级压测与容量规划，补充开环 vs 闭环压测、Goodput 饱和拐点与 GenAI-Perf/AIPerf。
+- Q33 升级为 FlashAttention-2 / FA3 / FA4 三代演进，补齐 Blackwell `tcgen05` / TMEM / CuTe-DSL 与 `exp2` SFU 瓶颈分析。
+- 为原仅含 1 条追问的非手撕题（Q24、Q26、Q27、Q28、Q30、Q45、Q48、Q142）全部补齐高含金量第 2 条追问（含 PagedAttention 寻址开销、chunked prefill 重读 KV、投机解码无偏性证明、piecewise vs 全图 CUDA Graph、XGrammar 词表拆分、sequence packing 全局 token 归一化）。
+
+### 全文同步与校验
+
+- 全文重编号 Q1–Q150，重映射正文与标题 327 处 `Qxx` 交叉引用；同步 14 处章节区间、目录 150 条、知识地图 `assets/knowledge-map.svg`、`code/README.md` 与所有徽章计数。
+- 全面复核 150 题连续性、锚点与回顶按钮、19 张配图文件存在性、LaTeX 公式平衡与 GitHub 渲染兼容性。
 
 ## v1.6 — 2026-12-31
 

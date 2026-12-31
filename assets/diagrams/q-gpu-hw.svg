@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-label="GPU 显存层次与 H100 H200 B200 关键规格对比">
+<title>GPU 显存层次与 H100 / H200 / B200 规格及拐点对比</title>
+<desc>左侧展示 GPU 内存金字塔（寄存器、SRAM、L2、HBM、NVLink），右侧对比 H100、H200、B200 的容量、带宽、算力与算术强度拐点</desc>
+<style>
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif}
+.m{fill:#1F2328}.s{fill:#57606A}.ttl{fill:#1F2328;font-weight:600}
+.bx{fill:#FFFFFF;stroke:#D0D7DE;stroke-width:1.2}
+.bx-b{fill:#E8F0F7;stroke:#5B7C99;stroke-width:1.2}
+.bx-g{fill:#E4F1EE;stroke:#4F8A80;stroke-width:1.2}
+.bx-o{fill:#F8EDE3;stroke:#A0714F;stroke-width:1.2}
+.bx-p{fill:#EEEAF6;stroke:#7A6A9E;stroke-width:1.2}
+.bx-r{fill:#FAE9E7;stroke:#B4544A;stroke-width:1.2}
+.tx-b{fill:#2F5573}.tx-g{fill:#2F6B62}.tx-o{fill:#7A4F2E}.tx-p{fill:#54467A}.tx-r{fill:#8E3B32}
+.hdr{fill:#F2F6FA;stroke:#D0D7DE;stroke-width:1}
+.row{fill:#FFFFFF;stroke:#E4E9EE;stroke-width:1}
+@media (prefers-color-scheme: dark){
+.m{fill:#E6EDF3}.s{fill:#9198A1}.ttl{fill:#E6EDF3}
+.bx{fill:#0D1117;stroke:#30363D}
+.bx-b{fill:#132536;stroke:#5B7C99}
+.bx-g{fill:#0F2623;stroke:#4F8A80}
+.bx-o{fill:#2E2017;stroke:#A0714F}
+.bx-p{fill:#1F1A2E;stroke:#7A6A9E}
+.bx-r{fill:#331A17;stroke:#B4544A}
+.tx-b{fill:#A9C4DB}.tx-g{fill:#9BCBC2}.tx-o{fill:#D3B294}.tx-p{fill:#BCB0DA}.tx-r{fill:#E8A39A}
+.hdr{fill:#161B22;stroke:#30363D}
+.row{fill:#0D1117;stroke:#21262D}
+}
+</style>
+
+<text x="24" y="26" class="ttl" font-size="13">GPU 显存金字塔与主流 AI 加速卡（H100 / H200 / B200）算力、带宽与 Roofline 拐点</text>
+
+<!-- Left: Memory Pyramid -->
+<rect x="20" y="42" width="268" height="224" rx="10" class="bx"/>
+<text x="154" y="64" class="tx-b" font-size="12" text-anchor="middle" font-weight="700">GPU 存储层次（越往上越快、越小）</text>
+
+<rect x="86" y="76" width="136" height="32" rx="6" class="bx-r"/>
+<text x="154" y="96" class="tx-r" font-size="10.5" text-anchor="middle" font-weight="600">Register / TMEM（~256KB/SM）</text>
+
+<rect x="66" y="114" width="176" height="32" rx="6" class="bx-o"/>
+<text x="154" y="134" class="tx-o" font-size="10.5" text-anchor="middle" font-weight="600">Shared Mem / L1（~228KB/SM · ~33TB/s）</text>
+
+<rect x="48" y="152" width="212" height="32" rx="6" class="bx-g"/>
+<text x="154" y="172" class="tx-g" font-size="10.5" text-anchor="middle" font-weight="600">L2 Cache（50–128MB · ~12TB/s）</text>
+
+<rect x="34" y="190" width="240" height="32" rx="6" class="bx-b"/>
+<text x="154" y="210" class="tx-b" font-size="10.5" text-anchor="middle" font-weight="600">HBM3 / HBM3e（80–192GB · 3.35–8TB/s）</text>
+
+<rect x="28" y="228" width="252" height="28" rx="6" class="bx-p"/>
+<text x="154" y="246" class="tx-p" font-size="10" text-anchor="middle" font-weight="600">NVLink 4/5（900–1800 GB/s）· IB/RoCE（50–100 GB/s）</text>
+
+<!-- Right: Spec Table -->
+<rect x="302" y="42" width="438" height="224" rx="10" class="bx"/>
+<text x="521" y="64" class="tx-g" font-size="12" text-anchor="middle" font-weight="700">H100 / H200 / B200 关键规格（SXM · Dense 无稀疏）</text>
+
+<!-- Table Header -->
+<rect x="314" y="76" width="414" height="28" rx="4" class="hdr"/>
+<text x="372" y="94" class="m" font-size="10.5" text-anchor="middle" font-weight="700">指标</text>
+<text x="478" y="94" class="tx-b" font-size="10.5" text-anchor="middle" font-weight="700">H100 SXM</text>
+<text x="572" y="94" class="tx-g" font-size="10.5" text-anchor="middle" font-weight="700">H200 SXM</text>
+<text x="674" y="94" class="tx-o" font-size="10.5" text-anchor="middle" font-weight="700">B200 SXM</text>
+
+<!-- Row 1 -->
+<rect x="314" y="106" width="414" height="28" class="row"/>
+<text x="372" y="124" class="s" font-size="10.5" text-anchor="middle">HBM 容量 / 带宽</text>
+<text x="478" y="124" class="m" font-size="10.5" text-anchor="middle">80GB · 3.35TB/s</text>
+<text x="572" y="124" class="m" font-size="10.5" text-anchor="middle">141GB · 4.8TB/s</text>
+<text x="674" y="124" class="m" font-size="10.5" text-anchor="middle">192GB · 8.0TB/s</text>
+
+<!-- Row 2 -->
+<rect x="314" y="134" width="414" height="28" class="row"/>
+<text x="372" y="152" class="s" font-size="10.5" text-anchor="middle">BF16 峰值算力</text>
+<text x="478" y="152" class="m" font-size="10.5" text-anchor="middle">989 TFLOPS</text>
+<text x="572" y="152" class="m" font-size="10.5" text-anchor="middle">989 TFLOPS</text>
+<text x="674" y="152" class="m" font-size="10.5" text-anchor="middle">~2250 TFLOPS</text>
+
+<!-- Row 3 -->
+<rect x="314" y="162" width="414" height="28" class="row"/>
+<text x="372" y="180" class="s" font-size="10.5" text-anchor="middle">FP8 / FP4 峰值</text>
+<text x="478" y="180" class="m" font-size="10.5" text-anchor="middle">1979 / —</text>
+<text x="572" y="180" class="m" font-size="10.5" text-anchor="middle">1979 / —</text>
+<text x="674" y="180" class="m" font-size="10.5" text-anchor="middle">4500 / 9000</text>
+
+<!-- Row 4 -->
+<rect x="314" y="190" width="414" height="28" class="row"/>
+<text x="372" y="208" class="s" font-size="10.5" text-anchor="middle">NVLink 双向带宽</text>
+<text x="478" y="208" class="m" font-size="10.5" text-anchor="middle">900 GB/s</text>
+<text x="572" y="208" class="m" font-size="10.5" text-anchor="middle">900 GB/s</text>
+<text x="674" y="208" class="m" font-size="10.5" text-anchor="middle">1800 GB/s</text>
+
+<!-- Row 5 -->
+<rect x="314" y="218" width="414" height="36" class="bx-b"/>
+<text x="372" y="234" class="tx-b" font-size="10.5" text-anchor="middle" font-weight="700">BF16 / FP8 拐点</text>
+<text x="372" y="248" class="s" font-size="9.5" text-anchor="middle">(FLOP / Byte)</text>
+<text x="478" y="240" class="tx-b" font-size="10.5" text-anchor="middle" font-weight="700">295 / 590</text>
+<text x="572" y="240" class="tx-g" font-size="10.5" text-anchor="middle" font-weight="700">206 / 412</text>
+<text x="674" y="240" class="tx-o" font-size="10.5" text-anchor="middle" font-weight="700">281 / 562</text>
+
+<text x="24" y="290" class="m" font-size="11">面试速算口诀：算术强度拐点 = 峰值算力 ÷ HBM 带宽（例：H100 BF16 为 989T ÷ 3.35TB/s ≈ 295 FLOP/Byte，</text>
+<text x="24" y="307" class="m" font-size="11">意味着每从 HBM 读 1 个 BF16 权重（2B），decode 至少要凑到约 295 个 token 的 batch 才能从带宽受限进入算力受限）。</text>
+</svg>
